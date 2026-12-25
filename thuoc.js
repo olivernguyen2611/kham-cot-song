@@ -328,7 +328,7 @@ const dsNhomTC=()=>`<ul class="muc coanh">${THUTUTC.map(x=>`<li><a href="#/thuoc
    Sửa nội dung thuốc sau ngày duyệt thì đặt lại null. */
 const DUYET=null,daDuyet=()=>!!(DUYET&&DUYET.ten&&DUYET.ngay);
 const CHUDUYET=()=>daDuyet()?`${DUYET.ten} duyệt ngày ${DUYET.ngay}${DUYET.ban?', bản '+DUYET.ban:''}`:'chưa ghi tên người duyệt';
-const LOITHUOC=()=>daDuyet()?`<p class="phu">Nội dung thuốc: ${CHUDUYET()}. Không thấy cảnh báo không có nghĩa là dùng được. Đối chiếu nhãn thuốc.</p>`:'<div class="gap gd-mocanh" role="note"><b>Hỗ trợ quyết định cho bác sĩ, không phải đơn thuốc.</b><p>App không kê đơn, không tính liều. Nội dung có dẫn nguồn, chưa ghi tên người duyệt. Khi các nguồn mâu thuẫn, app theo phác đồ Bộ Y tế 2014 và ghi kèm nguồn khác. Soát chỉ gồm các mục đã có nguồn, nên không thấy nhãn không có nghĩa là dùng được.</p></div>';
+const LOITHUOC=()=>daDuyet()?`<p class="phu">Nội dung thuốc: ${CHUDUYET()}. Không thấy cảnh báo không có nghĩa là dùng được. Đối chiếu nhãn thuốc.</p>`:'<div class="gap gd-mocanh" role="note"><b>Ứng dụng chỉ hỗ trợ bác sĩ ra quyết định lâm sàng, không thay thế chẩn đoán và điều trị!</b></div>';
 /* nội dung hai tab Thuốc và Công cụ tính trong Hướng dẫn */
 function tabThuoc(){nhomTruoc='';return `<h2 style="margin-top:1.2rem">Thuốc theo triệu chứng</h2>${thanhNB()}${veCanhThuoc(Object.keys(THUOC))}${dsNhomTC()}<div class="cuoi">${LOITHUOC()}</div>`}
 const NHOMTINH=[['Gãy do chấn thương',['tlics','aosis','slic']],['Không chấn thương',['viem','of','sins','meyerding']]];
