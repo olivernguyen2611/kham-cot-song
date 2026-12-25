@@ -1,6 +1,6 @@
 /* Dùng ngoại tuyến. Mỗi lần đổi ?v= trong index.html thì đổi V cho khớp. */
-const V='1',C='kcs-'+V;
-const F=['./','style.css?v='+V,'than.js?v='+V,'tinh.js?v='+V,'data.js?v='+V,'hinh.js?v='+V,'app.js?v='+V,'manifest.webmanifest','icon-192.png','icon-180.png','font/ar-l.woff2','font/ar-v.woff2','font/bv-l400.woff2','font/bv-v400.woff2','font/bv-l600.woff2','font/bv-v600.woff2'];
+const V='2',C='kcs-'+V;
+const F=['./','style.css?v='+V,'than.js?v='+V,'tinh.js?v='+V,'data.js?v='+V,'hinh.js?v='+V,'mo-hinh.js?v='+V,'mo.js?v='+V,'luudo.js?v='+V,'app.js?v='+V,'manifest.webmanifest','icon-192.png','icon-180.png','font/ar-l.woff2','font/ar-v.woff2','font/bv-l400.woff2','font/bv-v400.woff2','font/bv-l600.woff2','font/bv-v600.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 /* cùng tên miền còn các app khác, chỉ dọn bộ nhớ đệm của trang này */
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('kcs-')&&n!=C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
