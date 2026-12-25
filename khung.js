@@ -58,7 +58,7 @@ function thuoc(o){
 function gim(...ns){const d=el('<div class="gim"></div>');d.append(...ns);document.body.append(d);document.body.classList.add('cogim');const cu=don;don=()=>{cu?.();d.remove();document.body.classList.remove('cogim')};return d}
 
 /* ================= Sân khấu ================= */
-const BAN3D='?m=2',GOC3D='3d/';
+const BAN3D='?m=3',GOC3D='3d/';
 const MAUDA={mat:'#d85c48',chon1:'#9c1f19',giam:'#eda695',nhe:'#f0d3c6',dn:'#e2aa35',sau:'#4a86bd'};
 const SAN=(()=>{
   const hop=el('<div class="san-khung"><canvas role="img"></canvas><div class="meo" hidden></div></div>'),cv=$('canvas',hop),meo=$('.meo',hop);
