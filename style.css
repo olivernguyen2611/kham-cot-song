@@ -175,6 +175,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .dotg{display:grid;gap:.75rem;margin-top:.9rem}.dotg>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.35rem,1fr));gap:.4rem}.dotg p{grid-column:1/-1;color:var(--phu);font-size:.86rem;margin-bottom:-.15rem}
 .dotg button{border:1px solid var(--ke);background:var(--mat);border-radius:.5rem;padding:.4rem .1rem .34rem;line-height:1.2;min-height:3.1rem}.dotg b{display:block;font:600 1.05rem var(--cd)}.dotg small{color:var(--phu);font-size:.76rem}.dotg button[aria-pressed=true]{background:var(--domat);border-color:var(--domat);color:#fff}.dotg button[aria-pressed=true] small{color:#ffe9e3}
 
+/* sơ đồ cả cột sống và tủy */
+.doi{display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:1.1rem;align-items:center;margin-top:1rem}.doi svg{margin:0!important}
+.dk{cursor:pointer;fill:var(--xuong);stroke:var(--vxuong);stroke-width:1.1}.dk.dang{fill:var(--domat);stroke:var(--domat)}.noi{stroke:var(--domat);stroke-width:1.8;fill:none}.hinh svg text.doant{font:600 14px var(--cd);text-anchor:start;fill:var(--son)}
+
 /* ---------- thẻ khám ---------- */
 .the{border:0;padding:0;margin:auto 0 0;width:100%;max-width:none;max-height:90svh;background:var(--nen);color:var(--muc);border-radius:1.15rem 1.15rem 0 0;overflow:auto;overscroll-behavior:contain;transition:transform .16s}
 .the:focus{outline:0}.the::backdrop{background:rgb(5 28 28/.56)}.the[open]{animation:len .24s cubic-bezier(.2,.8,.3,1)}@keyframes len{from{transform:translateY(3rem);opacity:0}}

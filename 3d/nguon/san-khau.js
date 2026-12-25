@@ -102,6 +102,8 @@ export class SanKhau{
     if(B.X)this.nhanXuong(B,g);
     if(B.C&&g<.9&&t.phuDe){x.globalAlpha=1-g;x.textAlign='center';x.fillStyle='#f6f1e4';x.font=`600 ${15.5*this.cl}px ${CHU}`;x.fillText(t.phuDe[0],B.C[0],B.C[1]-2);x.fillStyle='rgba(226,238,232,.78)';x.font=`400 ${11.5*this.cl}px BeVN,"Be Vietnam Pro",sans-serif`;x.fillText(t.phuDe[1],B.C[0],B.C[1]+14*this.cl);x.globalAlpha=1}
     if(B.P&&g<.98)this.veDay(B.P,1-g);
+    // bên phải, bên trái người bệnh, đặt hai bên đầu; mờ đi khi đang xoay
+    if(B.T&&g<.6&&!this.chiXuong){const mo=(1-g/.6)*kep(1-Math.abs(a.xoay)*2.2);if(mo>.02){x.font=`500 ${kep(B.T[2]*.083,9.5,13)}px BeVN,sans-serif`;x.textAlign='center';x.fillStyle='rgba(226,238,232,.86)';x.globalAlpha=mo;for(const sau of [0,1]){this.dungNguoi(sau);const r=sau?B.S:B.T;for(const q of [-1,1]){const o=this.chieu(v3.set(q*.185,1.565,0),this.cN,r);x.fillText((q<0)!==!!sau?'Phải':'Trái',o.x,o.y)}}x.globalAlpha=1}}
     // điểm thử
     if(g<.6&&!this.chiXuong&&t.diem&&this.lop==='da')for(const [k,b,nh] of t.diem){const m=KHO.DM[k];if(!m)continue;const s=b==='L'?-1:1,p=new Vector3(XM+(m[1]-XM)*s,m[2],m[3]),n=new Vector3(m[4]*s,m[5],m[6]);
       for(const sau of [0,1]){this.dungNguoi(sau);const e=this.nguoi;e.updateMatrixWorld();const q=n.clone().applyEuler(e.rotation);if((m[0]==='B')!==!!sau&&q.z<.35)continue;if(q.z<.05)continue;const w=p.clone().applyMatrix4(e.matrixWorld),r=sau?B.S:B.T,o=this.chieu(w,this.cN,r),phai=o.x>r[0]+r[2]/2;
