@@ -170,16 +170,16 @@ const LD=[
    Câu trả lời Chưa rõ đi cùng đường với câu trả lời nguy hiểm hơn. Mỗi nút kết thúc có dòng dặn quay lại.
    Nút dùng chung nội dung với lưu đồ phù tủy lấy từ NDC, không chép hai lần. */
 const DAN=s=>`<br><b>Dặn quay lại ngay khi:</b> ${s}.`;
-const DUOINGUA_LK=['Mở lưu đồ nghi đuôi ngựa','#/luudo/duoingua'],CODO_LK=['Hỏi cờ đỏ ở Định khu','#/tim'];
+const DUOINGUA_LK=['Mở lưu đồ nghi đuôi ngựa','#/luudo/duoingua'],CODO_LK=['Hỏi 🚩 ở Định khu','#/tim'];
 LD.push(
-{id:'daulung',nhom:'kct',t:'Đau lưng không chấn thương: tầm soát cờ đỏ',ng:'Hỏi dấu khẩn và cờ đỏ trước, rồi chia theo triệu chứng chính',dau:'a',n:{
- a:{k:'hoi',t:'Có dấu cơ tròn, tê yên ngựa, đau rễ hai bên hoặc luân phiên, mới hoặc nặng lên?',ra:[['Có','a1'],['Chưa rõ','a1'],['Không','b']],ng:['finucane','girft']},
+{id:'daulung',nhom:'kct',t:'Đau lưng không chấn thương: tầm soát 🚩',ng:'Hỏi dấu khẩn và 🚩 trước, rồi chia theo triệu chứng chính',dau:'a',n:{
+ a:{k:'hoi',t:'Có dấu cơ thắt, tê yên ngựa, đau rễ hai bên hoặc luân phiên, mới hoặc nặng lên?',ra:[['Có','a1'],['Chưa rõ','a1'],['Không','b']],ng:['finucane','girft']},
  a1:{k:'gap',t:'Nghi đuôi ngựa: đi theo lưu đồ đuôi ngựa',nd:'Khám nhanh, đo nước tiểu tồn lưu, chụp cộng hưởng từ cấp cứu trong 4 giờ.',lk:[DUOINGUA_LK],ng:['girft']},
  b:{k:'hoi',t:'Có yếu cơ mới hoặc nặng dần, hoặc dấu tủy (Babinski, rung giật, đi loạng choạng)?',ra:[['Có','b1'],['Chưa rõ','b1'],['Không','c']],ng:['finucane']},
  b1:{k:'gap',t:'Đánh giá khẩn, cộng hưởng từ',nd:'Có dấu tháp thì chụp cả cột sống cổ và ngực vì chỗ ép có thể cao hơn.',lk:[['Lưu đồ phù tủy','#/luudo/phutuy']],ng:['finucane']},
  c:{k:'hoi',t:'Tiền sử ung thư, đau gợi ý di căn, hoặc sụt cân không giải thích?',nd:'Đau gợi ý di căn: nặng dần, đau đêm, đau khi nằm, tăng khi ho rặn.',ra:[['Có','c1'],['Chưa rõ','cx'],['Không','d']],ng:['finucane','nice234']},
  c1:{k:'gap',t:'Nghi di căn: đi theo lưu đồ nghi di căn',lk:[['Mở lưu đồ nghi di căn','#/luudo/dican']],ng:['nice234']},
- cx:{k:'xong',t:'Hỏi đủ cờ đỏ trước khi đi tiếp',nd:'Chưa rõ cờ đỏ thì chưa xếp vào đau lưng không đặc hiệu. Hỏi bốn nhóm ở Định khu: ung thư, nhiễm trùng, gãy không chấn thương, đau không điển hình.'+DAN('sốt, sụt cân, đau đêm, yếu chân, rối loạn tiểu'),lk:[CODO_LK],ng:['finucane']},
+ cx:{k:'xong',t:'Hỏi đủ 🚩 trước khi đi tiếp',nd:'Chưa rõ 🚩 thì chưa xếp vào đau lưng không đặc hiệu. Hỏi bốn nhóm ở Định khu: ung thư, nhiễm trùng, gãy không chấn thương, đau không điển hình.'+DAN('sốt, sụt cân, đau đêm, yếu chân, rối loạn tiểu'),lk:[CODO_LK],ng:['finucane']},
  d:{k:'hoi',t:'Sốt, ức chế miễn dịch, tiêm chích, mới thủ thuật cột sống, nhiễm trùng huyết gần đây?',ra:[['Có','d1'],['Chưa rõ','cx'],['Không','e']],ng:['finucane','idsa15']},
  d1:{k:'gap',t:'Nghi nhiễm trùng: đi theo lưu đồ nghi nhiễm trùng',nd:'Không sốt không làm yên tâm: sốt vắng ở khoảng một nửa số ca.',lk:[['Mở lưu đồ nghi nhiễm trùng','#/luudo/nhiemtrung']],ng:['idsa15','finucane']},
  e:{k:'hoi',t:'Nghi gãy không chấn thương?',nd:'Loãng xương, corticoid kéo dài, đau đột ngột sau ho hoặc cúi, ấn đau đường giữa.',ra:[['Có','e1'],['Chưa rõ','cx'],['Không','f']],ng:['finucane']},
@@ -188,13 +188,13 @@ LD.push(
  f1:{k:'xong',t:'Đi tiếp lưu đồ đau thần kinh tọa',lk:[['Mở lưu đồ đau thần kinh tọa','#/luudo/thankinhtoa']],ng:['ng59']},
  f2:{k:'xong',t:'Đi tiếp lưu đồ khập khiễng',lk:[['Mở lưu đồ khập khiễng','#/luudo/khapkhieng']],ng:['nass13']},
  g:{k:'xong',t:'Đau thắt lưng không đặc hiệu',nd:'Không chụp thường quy. Cân nhắc phân tầng nguy cơ. Tập luyện, trị liệu bằng tay chỉ khi đi cùng tập. Cân nhắc NSAID uống, không dùng paracetamol đơn độc, opioid yếu chỉ khi đau cấp và NSAID không dùng được. Không hàn xương, không thay đĩa đệm. Đây là khuyến cáo của Anh, đối chiếu phác đồ tại cơ sở.'+DAN('yếu chân, rối loạn tiểu, tê vùng yên ngựa, sốt, sụt cân'),lk:[['Đã biết có trượt đốt sống','#/luudo/truot']],ng:['ng59']}}},
-{id:'thankinhtoa',nhom:'kct',t:'Đau thần kinh tọa, thoát vị đĩa thắt lưng',ng:'Đuôi ngựa trước, yếu nặng, cờ đỏ, rồi điều trị không mổ',dau:'a',n:{
+{id:'thankinhtoa',nhom:'kct',t:'Đau thần kinh tọa, thoát vị đĩa thắt lưng',ng:'Đuôi ngựa trước, yếu nặng, 🚩, rồi điều trị không mổ',dau:'a',n:{
  a:{k:'hoi',t:'Có dấu đuôi ngựa?',nd:'Rối loạn tiểu, tê yên ngựa, đau rễ hai bên hoặc luân phiên, mới hoặc nặng lên.',ra:[['Có','a1'],['Chưa rõ','a1'],['Không','b']],ng:['girft']},
  a1:{k:'gap',t:'Nghi đuôi ngựa: đi theo lưu đồ đuôi ngựa',lk:[DUOINGUA_LK],ng:['girft']},
  b:{k:'hoi',t:'Yếu cơ chính nặng hoặc nặng dần?',ra:[['Có','b1'],['Chưa rõ','b1'],['Không','c']],ng:['wfns24']},
  b1:{k:'gap',t:'Cộng hưởng từ và hội chẩn ngoại khoa ngay',nd:'<b>Yếu từ 3/5 trở xuống:</b> khuyên mổ trong 3 ngày. <br><b>Yếu 4/5 làm giảm chức năng</b> (ví dụ không lên được cầu thang): cân nhắc mổ sớm, khoảng trong 8 ngày. <br><b>Yếu 4/5 không ảnh hưởng chức năng:</b> điều trị không mổ, khám lại sức cơ. <br>Số liệu từ sổ bệnh, không có nhóm bảo tồn đối chứng. NASS 2014 ghi chưa đủ chứng cứ cho mổ khẩn khi yếu.',lk:[['Lấy nhân đĩa từng thì','#/mo/nhandia'],DUOINGUA_LK],ng:['kogl24','wfns24','nass14']},
- c:{k:'hoi',t:'Đã hỏi cờ đỏ toàn thân?',ra:[['Đã hỏi, không có','d'],['Có cờ đỏ','c1'],['Chưa hỏi','c1']],ng:['finucane']},
- c1:{k:'xong',t:'Đi theo lưu đồ đau lưng từ bước cờ đỏ',nd:'Có cờ đỏ hoặc chưa hỏi thì chưa chọn điều trị bảo tồn.'+DAN('yếu chân, rối loạn tiểu, sốt'),lk:[['Mở lưu đồ đau lưng','#/luudo/daulung'],CODO_LK],ng:['finucane']},
+ c:{k:'hoi',t:'Đã hỏi 🚩 toàn thân?',ra:[['Đã hỏi, không có','d'],['Có 🚩','c1'],['Chưa hỏi','c1']],ng:['finucane']},
+ c1:{k:'xong',t:'Đi theo lưu đồ đau lưng từ bước 🚩',nd:'Có 🚩 hoặc chưa hỏi thì chưa chọn điều trị bảo tồn.'+DAN('yếu chân, rối loạn tiểu, sốt'),lk:[['Mở lưu đồ đau lưng','#/luudo/daulung'],CODO_LK],ng:['finucane']},
  d:{k:'lam',t:'Điều trị không mổ',nd:'Đa số cải thiện, khối thoát vị thường nhỏ lại (đồng thuận NASS). Giữ hoạt động. Tập có cấu trúc thời gian ngắn là một lựa chọn khi nhẹ đến vừa. <br><b>Không khuyên dùng</b> gabapentin, pregabalin, thuốc chống động kinh khác, corticoid uống, benzodiazepine. Không dùng opioid khi đau mạn. <br>Tiêm ngoài màng cứng qua lỗ liên hợp giảm đau 2–4 tuần ở một phần người bệnh (NASS mức A), tiêm dưới màn huỳnh quang có thuốc cản quang. Không chụp thường quy. Đối chiếu phác đồ tại cơ sở.',tiep:'e',ng:['ng59','precise','wfns24','nass14']},
  e:{k:'hoi',t:'Sau thời gian điều trị không mổ, đau hoặc chức năng có cải thiện?',nd:'Không có mốc tuần bắt buộc. NICE: khi điều trị không mổ không cải thiện. NASS gợi ý mổ trước 6 tháng ở người có triệu chứng đủ nặng để mổ, mổ sớm hồi phục nhanh hơn (mức B).',ra:[['Cải thiện','f'],['Không cải thiện','g'],['Chưa rõ','g']],ng:['ng59','nass14']},
  f:{k:'xong',t:'Tiếp tục điều trị không mổ',nd:'Theo dõi sức cơ và đau.'+DAN('yếu chân, rối loạn tiểu, tê vùng yên ngựa, đau cả hai chân'),lk:[DUOINGUA_LK],ng:['ng59']},
@@ -204,7 +204,7 @@ LD.push(
  i2:{k:'xong',t:'Cân nhắc giải ép qua đường Wiltse',nd:'Như thoát vị cạnh trung tâm. Thoát vị ngoài lỗ L4–5 ép rễ L4 thoát ra. Mổ sớm hết đau nhanh hơn, kết quả 1 và 2 năm tương đương bảo tồn (Peul).'+DAN('yếu chân, rối loạn tiểu, tê vùng yên ngựa'),lk:[['Đường Wiltse từng thì','#/mo/wiltse'],DUOINGUA_LK],ng:['ng59','peul08']},
  j:{k:'xong',t:'Hình ảnh không khớp: khám lại định khu',nd:'Nghĩ bệnh dây thần kinh ngoại biên, khớp háng, khớp cùng chậu, mạch máu. Điện cơ chỉ để tìm bệnh đi kèm khi nghi, không dùng thay hình ảnh (đồng thuận NASS).'+DAN('yếu chân, rối loạn tiểu, tê vùng yên ngựa'),lk:[DUOINGUA_LK],ng:['nass14']}}},
 {id:'khapkhieng',nhom:'kct',t:'Khập khiễng cách hồi, hẹp ống sống thắt lưng',ng:'Khám mạch trước, rồi phân biệt thần kinh với mạch máu',dau:'a',n:{
- a:{k:'hoi',t:'Dấu cơ tròn, yếu nặng dần?',ra:[['Có','a1'],['Chưa rõ','a1'],['Không','b']],ng:['wfns20']},
+ a:{k:'hoi',t:'Dấu cơ thắt, yếu nặng dần?',ra:[['Có','a1'],['Chưa rõ','a1'],['Không','b']],ng:['wfns20']},
  a1:{k:'gap',t:'Đánh giá mổ ngay: đi theo lưu đồ đuôi ngựa',lk:[DUOINGUA_LK],ng:['wfns20','girft']},
  b:{k:'hoi',t:'Mạch mu chân và chày sau?',ra:[['Chưa khám','b0'],['Yếu hoặc mất','c'],['Rõ hai bên','d']],ng:['tomkins16']},
  b0:{k:'hoi',t:'Khám mạch hai bên trước khi kết luận',nd:'Mạch có và đều hai bên là một trong bảy câu đồng thuận chẩn đoán hẹp ống sống.',ra:[['Yếu hoặc mất','c'],['Không chắc','c'],['Rõ hai bên','d']],ng:['tomkins16']},
@@ -225,7 +225,7 @@ LD.push(
  i1:{k:'xong',t:'Đi tiếp lưu đồ trượt đốt sống',lk:[['Mở lưu đồ trượt đốt sống','#/luudo/truot']],ng:['wfns20']},
  j:{k:'xong',t:'Giải ép đơn thuần',nd:'Đau chân trội, không mất vững: giải ép đơn thuần (NASS mức B, WFNS). Chọn đường mổ là quyết định của phẫu thuật viên.'+DAN('yếu chân, rối loạn tiểu, tê vùng yên ngựa'),lk:[['Lấy nhân đĩa, giải ép từng thì','#/mo/nhandia']],ng:['nass13','wfns20']}}},
 {id:'truot',nhom:'kct',t:'Trượt đốt sống thắt lưng do thoái hóa',ng:'Meyerding, mất vững, giải ép đơn thuần hay kèm hàn',dau:'a',n:{
- a:{k:'hoi',t:'Dấu cơ tròn, yếu nặng dần, cờ đỏ toàn thân?',ra:[['Có','a1'],['Chưa rõ','a1'],['Không','b']],ng:['finucane']},
+ a:{k:'hoi',t:'Dấu cơ thắt, yếu nặng dần, 🚩 toàn thân?',ra:[['Có','a1'],['Chưa rõ','a1'],['Không','b']],ng:['finucane']},
  a1:{k:'gap',t:'Đi theo lưu đồ đau lưng từ bước đầu',lk:[['Mở lưu đồ đau lưng','#/luudo/daulung']],ng:['finucane']},
  b:{k:'hoi',t:'Tuổi?',ra:[['Dưới 16','b1'],['Từ 16 trở lên','c']],ng:['ng59']},
  b1:{k:'xong',t:'Ngoài phạm vi app',nd:'Trượt eo ở trẻ em và thiếu niên: khám chuyên khoa. Không áp nội dung người lớn.'+DAN('yếu chân, rối loạn tiểu, dáng đi thay đổi')},
@@ -243,15 +243,15 @@ LD.push(
  k:{k:'xong',t:'Giải ép kèm hàn',nd:'NASS gợi ý hàn cải thiện kết quả hơn giải ép đơn thuần (mức B). Nẹp vít làm tăng tỉ lệ liền xương nhưng không cải thiện kết quả lâm sàng (mức B). Chưa có định nghĩa mất vững thống nhất. Chọn đường mổ là quyết định của phẫu thuật viên.'+DAN('yếu chân, rối loạn tiểu'),lk:[['TLIF','#/mo/tlif'],['PLIF','#/mo/plif'],['OLIF','#/mo/olif'],['ALIF','#/mo/alif']],ng:['nass16','wfns20']},
  l:{k:'xong',t:'Giải ép đơn thuần là lựa chọn mặc định',nd:'Thử nghiệm NORDSTEN-DS 2021 (trượt một tầng từ 3 mm): giải ép đơn thuần không kém giải ép kèm hàn sau 2 năm, mổ lại 12,5% so với 9,1%. WFNS 2020 cũng gợi ý giải ép đơn thuần khi ổn định. NASS 2016 (dựa trên chứng cứ trước 2013) gợi ý hàn: quan điểm cũ hơn. Bàn với người bệnh về nguy cơ mổ lại.'+DAN('yếu chân, rối loạn tiểu'),lk:[['Giải ép từng thì','#/mo/nhandia']],ng:['nordsten','wfns20','nass16']},
  lc:{k:'xong',t:'Giải ép đơn thuần là lựa chọn mặc định',nd:'Chưa rõ mất vững: chưa có định nghĩa mất vững thống nhất, hội chẩn khi phim không kết luận được. Thử nghiệm NORDSTEN-DS 2021: giải ép đơn thuần không kém giải ép kèm hàn sau 2 năm, mổ lại 12,5% so với 9,1%. NASS 2016 gợi ý hàn: quan điểm cũ hơn. Bàn với người bệnh về nguy cơ mổ lại.'+DAN('yếu chân, rối loạn tiểu'),lk:[['Giải ép từng thì','#/mo/nhandia']],ng:['nordsten','wfns20','nass16']}}},
-{id:'reco',nhom:'kct',t:'Bệnh rễ cổ',ng:'Loại trừ chấn thương, dấu tủy, cờ đỏ, yếu nặng trước',dau:'a',n:{
+{id:'reco',nhom:'kct',t:'Bệnh rễ cổ',ng:'Loại trừ chấn thương, dấu tủy, 🚩, yếu nặng trước',dau:'a',n:{
  a:{k:'hoi',t:'Có chấn thương gần đây hoặc nghi mất vững cổ?',ra:[['Có','a1'],['Chưa rõ','a1'],['Không','b']],ng:['nice41']},
  a1:{k:'gap',t:'Không làm Spurling: đi theo lưu đồ chấn thương',nd:'Không làm Spurling khi nghi gãy hoặc mất vững cổ.',lk:[['Mở lưu đồ chấn thương','#/luudo/bandau']],ng:['nice41']},
  b:{k:'hoi',t:'Có dấu tủy: Hoffmann, Babinski, rung giật, đi loạng choạng, tay vụng?',ra:[['Có','b1'],['Chưa rõ','b1'],['Không','c']],ng:['dcm17']},
  b1:{k:'xong',t:'Đi tiếp lưu đồ bệnh lý tủy cổ',nd:'Chấm mJOA.'+DAN('yếu tăng, đi khó hơn, rối loạn tiểu'),lk:[['Mở lưu đồ bệnh lý tủy cổ','#/luudo/tuycotk'],['Chấm mJOA','#/diem/mjoa']],ng:['dcm17']},
- c:{k:'hoi',t:'Cờ đỏ toàn thân?',ra:[['Ung thư','c1'],['Nhiễm trùng','c2'],['Đã hỏi, không có','d'],['Chưa hỏi','c3']],ng:['finucane']},
+ c:{k:'hoi',t:'🚩 Toàn thân?',ra:[['Ung thư','c1'],['Nhiễm trùng','c2'],['Đã hỏi, không có','d'],['Chưa hỏi','c3']],ng:['finucane']},
  c1:{k:'gap',t:'Đi theo lưu đồ nghi di căn',lk:[['Mở lưu đồ nghi di căn','#/luudo/dican']],ng:['nice234']},
  c2:{k:'gap',t:'Đi theo lưu đồ nghi nhiễm trùng',lk:[['Mở lưu đồ nghi nhiễm trùng','#/luudo/nhiemtrung']],ng:['idsa15']},
- c3:{k:'xong',t:'Hỏi cờ đỏ toàn thân trước',nd:'Chưa hỏi thì chưa chọn điều trị bảo tồn.'+DAN('sốt, sụt cân, đau đêm, yếu tăng'),lk:[CODO_LK],ng:['finucane']},
+ c3:{k:'xong',t:'Hỏi 🚩 toàn thân trước',nd:'Chưa hỏi thì chưa chọn điều trị bảo tồn.'+DAN('sốt, sụt cân, đau đêm, yếu tăng'),lk:[CODO_LK],ng:['finucane']},
  d:{k:'hoi',t:'Yếu cơ chính nặng hoặc nặng dần?',ra:[['Có','d1'],['Chưa rõ','d1'],['Không','e']],ng:['gebre23']},
  d1:{k:'gap',t:'Cộng hưởng từ cổ và hội chẩn ngoại khoa sớm',nd:'Khi yếu từ 3/5 trở xuống hoặc yếu nặng dần. Yếu kéo dài hoặc nặng dần là lý do mổ hay dùng nhất, nhưng chưa có mốc giờ có chứng cứ. Chưa có ngưỡng thời gian, áp theo cách làm với rễ thắt lưng.',ng:['gebre23','kogl24']},
  e:{k:'lam',t:'Điều trị không mổ',nd:'Nhóm soạn NASS đồng thuận rằng đa số tự giới hạn (đồng thuận, không phải chứng cứ mức cao).',tiep:'f',ng:['nass11']},
@@ -289,9 +289,9 @@ LD.push(
  j:{k:'gap',t:'Hội chẩn mổ',lk:[['Vít cuống từng thì','#/mo/vitcuong'],['Cắt thân đốt từng thì','#/mo/thandot']],ng:['idsa15']},
  k:{k:'xong',t:'Theo dõi đáp ứng',nd:'Tốc độ lắng hoặc CRP sau khoảng 4 tuần cùng khám lâm sàng. Không chụp lại cộng hưởng từ thường quy khi đáp ứng tốt. Còn đau hoặc hình ảnh còn tổn thương chưa chắc là thất bại.'+DAN('sốt lại, đau tăng, yếu, tê'),ng:['idsa15']}}},
 {id:'dican',nhom:'kct',t:'Nghi di căn cột sống',ng:'Mốc 24 giờ và 1 tuần, SINS, khung NOMS',dau:'a',n:{
- a:{k:'hoi',t:'Có dấu ép tủy hoặc đuôi ngựa?',nd:'Rối loạn cơ tròn, đi khó, yếu chi, tê, đau rễ.',ra:[['Có','b'],['Chưa rõ','b'],['Không','c']],ng:['nice234']},
+ a:{k:'hoi',t:'Có dấu ép tủy hoặc đuôi ngựa?',nd:'Rối loạn cơ thắt, đi khó, yếu chi, tê, đau rễ.',ra:[['Có','b'],['Chưa rõ','b'],['Không','c']],ng:['nice234']},
  b:{k:'gap',...NDC.dican},
- c:{k:'hoi',t:'Có hoặc từng có ung thư?',ra:[['Có','c1'],['Không, chỉ có cờ đỏ khác','d']],ng:['nice234']},
+ c:{k:'hoi',t:'Có hoặc từng có ung thư?',ra:[['Có','c1'],['Không, chỉ có 🚩 khác','d']],ng:['nice234']},
  c1:{k:'lam',t:'Hỏi ý kiến bác sĩ ung bướu trong 24 giờ',nd:'Bác sĩ ung bướu trực hoặc khoa ung bướu tại cơ sở, không có thì liên hệ tuyến có ung bướu và xạ trị. Tiền sử ung thư xa vẫn tính.',tiep:'d',ng:['nice234']},
  d:{k:'lam',t:'Cộng hưởng từ toàn cột sống trong 1 tuần',nd:'Không dùng corticoid thường quy khi không có dấu thần kinh. Nghi lymphoma hoặc đa u tủy: hỏi huyết học trước khi dùng corticoid.',tiep:'e',ng:['nice234']},
  e:{k:'hoi',t:'Kết quả hình ảnh?',ra:[['Có ép tủy','b'],['Di căn, không ép tủy','f'],['Không thấy di căn','g']],ng:['nice234']},
