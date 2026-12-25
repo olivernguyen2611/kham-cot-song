@@ -223,3 +223,62 @@ const CANH={
  nangchan:(g=0)=>`<svg viewBox="0 0 300 176" class="canh" aria-hidden="true">${MTX}${giuong(158,0,300)}<path class="cung" d="M${110+168*Math.cos(-30*Math.PI/180)} ${136+168*Math.sin(-30*Math.PI/180)}A168 168 0 0 0 ${110+168*Math.cos(-70*Math.PI/180)} ${136+168*Math.sin(-70*Math.PI/180)}"/>${['ov','of'].map(c=>`<path class="${c} xa" d="${cap(20,132,15,22,132,15)}"/><path class="${c} xa" d="${cap(54,136,18,104,138,19)}"/><path class="${c} xa" d="${cap(110,142,15,182,145,10)}"/><path class="${c} xa" d="${cap(182,145,10,244,146,7)}"/><path class="${c} xa" d="${cap(250,142,7,254,124,5)}"/>`).join('')}<g transform="rotate(${-g} 110 136)">${['ov','of'].map(c=>`<path class="${c}" d="${cap(110,136,17,184,136,12)}"/><path class="${c}" d="${cap(184,136,12,248,136,8)}"/><path class="${c}" d="${cap(254,132,8,258,112,5.5)}"/>`).join('')}<path class="v-reo2${g>=30?' on':''}" d="M74 128Q100 142 130 140T244 140"/></g><text x="60" y="60" class="so">${g}°</text></svg>`,
  cangdui:()=>canh('220 140',[{s:[[20,104,13,22,104,13],[50,106,16,98,108,17]],l:'xa'},{p:[104,108],tu:0,den:-14,s:[[104,108,16,154,112,11]],c:[{p:[156,110],tu:-20,den:-104,s:[[156,110,11,200,112,7],[206,116,7,212,126,5]]}]}],kh('M196 60Q192 34 168 22'),giuong(128,0,220)),
 };
+
+/* ================= GD8 · TH41: ba hình có thanh kéo (sơ đồ giản lược, không đúng tỉ lệ) ================= */
+/* H1 · cắt dọc giữa L3–S1, phía trước ở bên trái. t: 0 cúi người, 0,5 đứng thẳng, 1 ưỡn lưng */
+function catHep(t){
+  const e=t-.5; // âm khi cúi, dương khi ưỡn
+  const dia=[{y:90,b:3+5*t,lf:2+6*t},{y:160,b:4+11*t,lf:3+14*t}]; // L3–4, L4–5: đĩa lồi ra sau, dây chằng vàng phồng vào
+  const than=[[30,80,'L3'],[100,150,'L4'],[170,220,'L5']];let h='';
+  /* cung sau: khi ưỡn các mỏm gai sát lại, khi cúi tách ra */
+  than.forEach(([a,b],i)=>{const g=(i-1)*e*-10;h+=`<path class="v-xuong" d="M222 ${a+6+g}H262L300 ${a+14+g}V${b-14+g}L262 ${b-6+g}H222Z"/>`});
+  than.forEach(([a,b,ten])=>{h+=`<rect class="v-xuong" x="60" y="${a}" width="90" height="${b-a}" rx="7"/><text class="nho" x="105" y="${(a+b)/2+4}">${ten}</text>`});
+  dia.forEach(({y,b})=>{h+=`<path class="v-dia" d="M62 ${y-10}H148Q${tron1(150+b*1.6)} ${y} 148 ${y+10}H62Z"/>`});
+  /* bao màng cứng: mép trước theo đĩa, mép sau theo dây chằng vàng */
+  const tr=y=>{let x=155;for(const d of dia){const k=Math.max(0,1-Math.abs(y-d.y)/14);x+=d.b*k*1.5}return tron1(x)};
+  const sa=y=>{let x=214;for(const d of dia){const k=Math.max(0,1-Math.abs(y-d.y)/16);x-=d.lf*k*1.9}return tron1(x)};
+  const Y=[];for(let y=14;y<=240;y+=6)Y.push(y);
+  h+=`<path class="v-bao2" d="M${Y.map(y=>tr(y)+' '+y).join('L')}L${[...Y].reverse().map(y=>sa(y)+' '+y).join('L')}Z"/>`;
+  dia.forEach(({y,lf})=>{h+=`<path class="v-vang" d="M222 ${y-16}Q${tron1(220-lf*1.9)} ${y} 222 ${y+16}Z"/>`});
+  /* rễ đuôi ngựa trong bao: đổi màu khi bao hẹp dưới ngưỡng ở L4–5 */
+  const hep=sa(160)-tr(160),bi=t>=.7;
+  [0,1,2,3].forEach(i=>{const x=y=>tron1(tr(y)+(sa(y)-tr(y))*(.2+.2*i));h+=`<path class="v-reo2${bi?' on':''}" d="M${Y.map(y=>x(y)+' '+y).join('L')}"/>`});
+  if(t>.7)h+=`<ellipse class="v-ton" cx="${tron1((tr(160)+sa(160))/2)}" cy="160" rx="7" ry="13" style="opacity:${tron1((t-.7)/.3*.6)}"/>`;
+  return {svg:`<svg viewBox="40 6 280 252" role="img" aria-label="Cột sống thắt lưng cắt dọc, bên trái hình là phía trước">${h}<text class="nho" x="52" y="252">Trước</text><text class="nho" x="300" y="252">Sau</text><text class="nho" x="272" y="164">Dây chằng vàng</text></svg>`,hep:tron1(hep)}}
+
+/* H2 · trượt đốt sống nhìn nghiêng, phía trước ở bên trái. p: phần trăm trượt 0–120. kieu: th (L4 trên L5) hoặc eo (L5 trên S1) */
+function catTruot(p,kieu){
+  const W=110,x0=110,yD=150,P=Math.max(0,Math.min(120,p||0)),dx=W*P/100,xu=x0-dx,rot=P>100?(P-100)*.4:0;
+  const [tren,duoi]=kieu==='eo'?['L5','S1']:['L4','L5'];let h='';
+  /* đốt dưới, cố định */
+  h+=kieu==='eo'?`<path class="v-xuong" d="M${x0} ${yD}H${x0+W}L${x0+W-10} ${yD+70}H${x0+18}Z"/>`:`<rect class="v-xuong" x="${x0}" y="${yD}" width="${W}" height="56" rx="6"/>`;
+  h+=`<path class="v-xuong" d="M${x0+W+6} ${yD+6}H${x0+W+50}L${x0+W+86} ${yD+16}V${yD+40}L${x0+W+50} ${yD+50}H${x0+W+6}Z"/>`;
+  /* vạch 25, 50, 75, 100% trên mặt trên thân đốt dưới, tính từ bờ sau */
+  [25,50,75,100].forEach(q=>{const x=tron1(x0+W-W*q/100);h+=`<path class="noi" d="M${x} ${yD-3}V${yD+10}" style="stroke-dasharray:2 2"/><text class="nho" x="${x}" y="${yD+20}">${q}</text>`});
+  /* đĩa và đốt trên dịch ra trước */
+  h+=`<path class="v-dia" d="M${tron1(Math.max(xu,x0-20))} ${yD-2}H${x0+W}L${tron1(xu+W)} ${yD-14}H${tron1(xu)}Z" style="opacity:${P>60?.5:1}"/>`;
+  h+=`<g transform="rotate(${tron1(rot)} ${tron1(xu+W/2)} ${yD-40})"><rect class="v-xuong" x="${tron1(xu)}" y="${yD-70}" width="${W}" height="56" rx="6"/><text class="nho" x="${tron1(xu+W/2)}" y="${yD-38}">${tren}</text></g>`;
+  /* cung sau: thoái hóa thì đi theo thân đốt, khớp liên mấu phì đại. Eo thì cung sau ở lại, khe hở ở eo */
+  const xc=kieu==='eo'?x0:xu;
+  h+=`<path class="v-xuong" d="M${tron1(xc+W+6)} ${yD-64}H${tron1(xc+W+50)}L${tron1(xc+W+86)} ${yD-54}V${yD-30}L${tron1(xc+W+50)} ${yD-20}H${tron1(xc+W+6)}Z"/>`;
+  if(kieu==='eo')h+=`<path class="gay" d="M${tron1(xu+W+4)} ${yD-60}L${tron1(x0+W+4)} ${yD-60}M${tron1(xu+W+4)} ${yD-24}L${tron1(x0+W+4)} ${yD-24}"/><text class="nho" x="${tron1((xu+x0)/2+W+4)}" y="${yD-66}">Khe ở eo</text>`;
+  else h+=`<ellipse class="gaix" cx="${tron1(xu+W+48)}" cy="${yD-14}" rx="${tron1(7+3*Math.min(1,P/50))}" ry="6"/>`;
+  /* thước đo: bờ sau đốt dưới tới bờ sau đốt trên */
+  if(P>0)h+=`<path class="lo" d="M${x0+W} ${yD-80}H${tron1(xu+W+3)}" marker-end="url(#mtx)"/><text class="nho" x="${tron1(x0+W-dx/2)}" y="${yD-86}">${Math.round(p)}%</text>`;
+  h+=`<text class="nho" x="${x0+W/2}" y="${yD+(kieu==='eo'?52:44)}">${duoi}</text><text class="nho" x="${x0+W/2}" y="${yD+(kieu==='eo'?84:72)}">Vạch: phần trăm thân đốt dưới</text>`;
+  return `<svg viewBox="-30 40 360 200" role="img" aria-label="Trượt đốt sống nhìn nghiêng, bên trái hình là phía trước">${MTX}${h}<text class="nho" x="-12" y="234">Trước</text><text class="nho" x="312" y="234">Sau</text></svg>`}
+
+/* H3 · cắt ngang ngang mức đĩa, phía sau ở trên, nhìn từ phía chân lên: bên phải người bệnh nằm bên phải hình, cùng phía với diaRe (nhìn từ sau).
+   nac: 1 trung tâm, 2 cạnh trung tâm, 3 trong lỗ liên hợp, 4 ngoài lỗ. Tên rễ lấy từ reBiEp để khớp bảng trong bài */
+function catThoatVi(nac,tang,ben){
+  const D=ben==='L'?-1:1,R=reBiEp(tang,nac),[n,n1]=RETANG[tang];
+  const [hx,hy,rx,ry]={1:[170,123,21,11],2:[170+D*42,127,14,10],3:[170+D*74,135,13,10],4:[170+D*101,141,13,10]}[nac];
+  let h=`<ellipse class="v-dia" cx="170" cy="176" rx="96" ry="48"/>
+  <path class="v-xuong" d="M84 132Q78 102 104 88L148 62 160 16h20l12 46 44 26q26 14 20 44l-24-3q-4-34-34-55h-56q-30 21-34 55Z"/>
+  <path class="v-bao2" d="M132 102Q132 84 170 83 208 84 208 102 208 119 170 120 132 119 132 102Z"/>`;
+  for(const x of [150,160,170,180,190])h+=`<circle class="v-tk${nac===1?' bi':''}" cx="${x}" cy="101" r="3"/>`;
+  for(const s of [-1,1]){const on=s===D;
+    h+=`<circle class="v-tk${on&&R.diQua?' bi':''}" cx="${170+s*48}" cy="117" r="6"/><text class="nho" x="${170+s*48}" y="146">${n1}</text>`;
+    h+=`<circle class="v-tk${on&&R.thoatRa?' bi':''}" cx="${170+s*90}" cy="136" r="7"/><text class="nho" x="${170+s*90}" y="160">${n}</text>`}
+  h+=`<ellipse class="v-thoat" cx="${hx}" cy="${hy}" rx="${rx}" ry="${ry}"/>`;
+  return `<svg viewBox="0 0 340 240" role="img" aria-label="Mặt cắt ngang ống sống thắt lưng ngang mức đĩa ${tang.replace('-','–')}, phía trên là phía sau">${h}<text class="nho" x="170" y="198">Đĩa đệm</text><text class="nho" x="30" y="234">Trái</text><text class="nho" x="310" y="234">Phải</text><text class="nho" x="170" y="234">Phía trước</text></svg>`}

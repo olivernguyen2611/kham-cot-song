@@ -399,3 +399,8 @@ const KHONGCHINH={C5:'cử động vai, ngửa cẳng tay',C6:'sấp cẳng tay,
 /* các cử động nằm thấp hơn mức vận động quá 3 mức */
 const canThu=vdong=>{const i=vdong==='INT'||vdong==='ND'?null:vdong==='C1'?-1:vt(vdong);return i===null?[]:Object.keys(KHONGCHINH).filter(k=>vt(k)>i+3)};
 if(typeof module!=='undefined')module.exports={MUC,COCHINH,vt,isncsci,motLan,timMuc,canhBao,mucLienTuc,DONGTAC,PHANXA,DAYTK,KHONGCHINH,canThu,CODO,coDoHoi,canhBaoCoDo,benhCanh,meyerding,DIARE};
+/* ---------- GD8 · TH41: rễ bị ép theo vị trí thoát vị. Một quy tắc cho hình H3 và bảng trong bài thoát vị ----------
+   Tầng Ln–n+1: cạnh trung tâm ép rễ đi qua n+1, trong lỗ liên hợp và ngoài lỗ ép rễ thoát ra n, trung tâm có thể ép nhiều rễ đuôi ngựa */
+const RETANG={'L3-4':['L3','L4'],'L4-5':['L4','L5'],'L5-S1':['L5','S1']};
+function reBiEp(tang,nac){const [n,n1]=RETANG[tang];
+  return nac===1?{re:null,duoi:true,diQua:false,thoatRa:false}:nac===2?{re:n1,diQua:true,thoatRa:false}:{re:n,diQua:false,thoatRa:true}}
