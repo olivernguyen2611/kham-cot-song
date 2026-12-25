@@ -2,8 +2,33 @@
 const goc=s=>s.replace(/[!?]/,''); // ! là rễ chính thứ hai, ? là cơ chỉ yếu ít khi hỏng một rễ
 const maPX=x=>x[1].replace(/–[CL]/,'–');
 const S={che:'tuy',tuy:vt('C6'),re:vt('L5'),duoi:3,kieu:'ht',ais:'',ben:'R',lop:'da',tab:'kham',vtd:'be',nhin:{tuy:'doc',re:'sau',duoi:'sau'}};
-const NUTCHEP='<p style="margin-top:1rem"><button type="button" class="nut chepkq">Chép kết quả để dán vào hồ sơ</button></p>';
-const NUTXOA='<p style="margin-top:.6rem"><button type="button" class="nut nhe xoa">Xóa hết, khám người khác</button></p>';
+const NUTCHEP='<p style="margin-top:1rem"><button type="button" class="nut chepkq">Xem trước và sao chép</button></p>';
+const NUTXOA='<p class="gd-actions"><button type="button" class="nut nhe xoa">Xóa phần này</button><button class="nut moi" type="button">Ca mới</button></p>';
+function caMoi(){
+  if(!confirm('Xóa dấu khám, điểm và lựa chọn ở tất cả các mục để bắt đầu ca mới?'))return
+  D=TRONG();nhanh=NHANHM();phieu=PHIEUM();mj=[null,null,null,null];xuong=false;butC=2;butV=5
+  tabTim='te';tabDiem='nhanh';loaiCG='da';cachCham='mot';khoanhKeo=vt('D4')
+  for(const k in chonLD)delete chonLD[k]
+  for(const k in chonDG)chonDG[k]=[]
+  kieuLD='buoc';cuonLD=false;gayTu=null;soDien=0;document.querySelectorAll('.gd-dialog,.tbao').forEach(n=>n.remove())
+  history.replaceState(null,'','#/tim');di()
+}
+document.addEventListener('click',e=>{if(e.target.closest('.moi'))caMoi()})
+function chonGiaTri(ten,ds,fn){
+  const dlg=document.createElement('dialog');dlg.className='gd-dialog'
+  const h=document.createElement('h2');h.textContent=ten;dlg.append(h)
+  for(const [value,label] of ds.concat([[null,'Hủy']])){
+    const b=document.createElement('button');b.type='button';b.textContent=label
+    b.onclick=()=>{dlg.close();if(value!==null)fn(value)};dlg.append(b)
+  }
+  dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()
+}
+function xemTruoc(t){
+  const dlg=document.createElement('dialog');dlg.className='gd-dialog'
+  const p=document.createElement('p');p.style.whiteSpace='pre-wrap';p.textContent=t;dlg.append(p)
+  for(const label of ['Sao chép','Đóng']){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{dlg.close();if(label==='Sao chép')chep(t)};dlg.append(b)}
+  dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()
+}
 const gioKham=()=>new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
 const boThe=h=>h.replace(/<br>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 /* gộp khoanh liền nhau: C6–D12, S1 */
@@ -92,7 +117,7 @@ function trangMuc(a,b,c){
     if(S.lop==='xuong')chuGiai([['ton','Chỗ tổn thương'],['tk','Còn thông với não'],['mo','Dưới chỗ tổn thương']]);
     else if(S.lop==='co')chuGiai(K==='sa'?[['than','Sức cơ còn']]:K==='tt'?[['mat','Yếu nặng'],['giam','Yếu nhẹ hơn']]:K==='kht'&&S.ais!=='B'?[['giam','Yếu'],['than','Còn']]:[['mat','Liệt'],...(epRe?[['giam','Có thể yếu do ép rễ']]:[]),['than','Còn']]);
     else chuGiai({kht:[['giam','Mức bắt đầu giảm'],['nhe','Còn một phần']],ht:[['chon1','Mức bắt đầu mất'],['mat','Mất hết'],...(epRe?[['nhe','Có thể giảm do ép rễ']]:[])],tt:[['dn','Mất đau, nhiệt'],['nhe','Giảm ít']],bs:[['mat','Mất hết tại mức'],['sau','Mất sâu'],['dn','Mất đau, nhiệt']],tr:[['dn','Mất đau, nhiệt. Sâu còn']],sa:[['sau','Mất sâu. Đau nhiệt còn']]}[K]);
-    tua.innerHTML=`<h2>${T.ten.replace(/Brown-Séquard|hoàn toàn|trung tâm/,x=>`<span>${x}</span>`)}${K==='bs'?` <span>bên ${tenB},</span>`:','} <span>từ đoạn ${hien(k)}</span></h2>`+dongs([['Ngang thân đốt',DOT[k]],['Cảm giác đổi từ',hoa(TENDA[k])],['Ghi hồ sơ',`Mức thần kinh ${i?hien(MUC[i-1]):'C1'} <small>(đoạn cuối cùng còn bình thường)</small>`]]);
+    tua.innerHTML=`<h2>${T.ten.replace(/Brown-Séquard|hoàn toàn|trung tâm/,x=>`<span>${x}</span>`)}${K==='bs'?` <span>bên ${tenB},</span>`:','} <span>từ đoạn ${hien(k)}</span></h2>`+dongs([['Ngang thân đốt (ước tính)',DOT[k]],['Cảm giác đổi từ',hoa(TENDA[k])],['Ví dụ minh họa',`Nếu phía trên bình thường · mức thần kinh ${i?hien(MUC[i-1]):'C1'} <small>(đoạn cuối cùng còn bình thường)</small>`]]);
     $('.ghi').innerHTML=(K==='tt'&&i>vt('D1')?'<p class="luu">Tủy trung tâm gần như chỉ gặp ở cổ. Ở ngực thì nghĩ rỗng tủy hoặc u trong tủy.</p>':K==='ht'&&i<=vt('C5')?'<p class="gap"><b>Nguy cơ suy hô hấp.</b> Đếm nhịp thở, xem thở bụng, chuẩn bị đường thở.</p>':'')
      +(epRe?`<p class="luu"><b>Gãy D12–L2: chân thường cũng yếu.</b> Các rễ thắt lưng cùng đi xuống ngay cạnh nón tủy nên bị ép cùng lúc. Yếu và tê hay lệch một bên, phản xạ gối, gót giảm. Hỏng riêng nón tủy, chân bình thường, là hiếm: 8 trên 1.323 ca gãy ngực – thắt lưng được mổ, cả 8 đều gãy L1. <a href="#/muc/duoi">Xem các rễ đuôi ngựa</a></p>`:'');
     const x=$('.x',x0);
@@ -111,7 +136,7 @@ function trangMuc(a,b,c){
   function veDot(x,k){const ds=DOT[k].split('–'),j0=DSDOT.indexOf(ds[0]),j1=DSDOT.indexOf(ds.at(-1)),o=(d,j)=>`<button type="button" data-dot="${d}" aria-pressed="${j>=j0&&j<=j1}"><b>${d}</b><small>${DOTRA[d]?'tủy '+DOTRA[d]:'đuôi ngựa'}</small></button>`,nh=(t,a,b)=>`<div><p>${t}</p>${DSDOT.slice(a,b).map((d,q)=>o(d,a+q)).join('')}</div>`;
     const y=j=>12+j*11.2,ym=(y(j0)+y(j1))/2,so=`<svg viewBox="0 0 190 292" role="img" aria-label="Cả cột sống bên trái, tủy sống bên phải">${DSDOT.map((v,j)=>`<rect class="dk${j>=j0&&j<=j1?' dang':''}" data-dot="${v}" x="${62-(j<7?11:j<19?13:16)}" y="${tron1(y(j)-4.4)}" width="${j<7?22:j<19?26:32}" height="8.8" rx="2.4"/><text class="nho" x="22" y="${tron1(y(j)+3)}">${v}</text>`).join('')}
     <path class="v-tuyd" d="M122 6V${y(17)}Q124 ${y(19)} 130 ${y(20)} 136 ${y(19)} 138 ${y(17)}V6Z"/><path class="v-re" d="M127 ${y(19.4)}Q120 ${y(22)} 118 284M130 ${y(20)}V286M133 ${y(19.4)}Q140 ${y(22)} 142 284"/><path class="noi" d="M80 ${ym}H146"/><text class="doant" x="150" y="${ym+4}">${hien(k)}</text></svg>`;
-    x.innerHTML=`<div class="doi hinh">${so}<div><p>Đoạn tủy <b>${hien(k)}</b> nằm ngang thân đốt <b>${DOT[k]}</b>.</p><p style="margin-top:.6rem">Bấm vào đốt gãy để xem đoạn tủy bị ảnh hưởng.</p></div></div><div class="dotg">${nh('Cổ',0,7)}${nh('Ngực',7,19)}${nh('Thắt lưng',19,24)}</div><p class="phu" style="margin-top:1rem">Từ đốt ra đoạn tủy: cổ cộng 1, D1–D6 cộng 2, D7–D9 cộng 3. D10 ngang L1–L2, D11 ngang L3–L4, D12–L1 ngang tủy cùng.</p>`;
+    x.innerHTML=`<div class="doi hinh">${so}<div><p>Đoạn tủy <b>${hien(k)}</b> xấp xỉ ngang thân đốt <b>${DOT[k]}</b>.</p><p style="margin-top:.6rem">Bấm vào đốt gãy để xem đoạn tủy bị ảnh hưởng.</p></div></div><div class="dotg">${nh('Cổ',0,7)}${nh('Ngực',7,19)}${nh('Thắt lưng',19,24)}</div><p class="phu" style="margin-top:1rem">Từ đốt ra đoạn tủy: cổ cộng 1, D1–D6 cộng 2, D7–D9 cộng 3. D10 ngang L1–L2, D11 ngang L3–L4, D12–L1 ngang tủy cùng.</p>`;
     for(const h of $$('.dotg,.doi',x))h.addEventListener('click',e=>{const b=e.target.closest('[data-dot]');if(b)dotGay(b.dataset.dot)})}
 
   function veRe(){
@@ -148,12 +173,14 @@ function khoiDuoi(n,khi){n.innerHTML=`<div class="a"></div><label class="keot">K
   r.addEventListener('input',()=>{v();khi?.()});v()}
 
 /* ================= Trang 2: tìm mức từ dấu hiệu ================= */
-const TRONG=()=>({da:{R:[],L:[]},dn:{R:[],L:[]},sau:{R:{},L:{}},co:{R:{},L:{}},px:{R:{},L:{}},tuy:[],tron:[]});
+const demNT=d=>['co','px','sau'].reduce((a,l)=>a+['R','L'].reduce((z,b)=>z+Object.values(d[l][b]).filter(v=>v==='nt').length,0),0);
+const TRONG=()=>({chanThuong:'?',dienTien:'?',thoiGian:'?',tronAm:false,hanhNao:[],khoTho:false,da:{R:[],L:[]},dn:{R:[],L:[]},sau:{R:{},L:{}},co:{R:{},L:{}},px:{R:{},L:{}},tuy:[],tron:[]});
 let D=TRONG(),cachCham='mot',loaiCG='da',khoanhKeo=vt('D4'),tabTim='te';
 const TENSAU={tay:'Ngón tay',chan:'Ngón chân cái'};
-const TENTUY={hoffmann:'Hoffmann',babinski:'Babinski',clonus:'Rung giật bàn chân',dang:'Đi loạng choạng, tay vụng'},TENTRON={bi:'Bí tiểu hoặc tiểu không kiểm soát',yen:'Tê yên ngựa',hm:'Hậu môn nhão'};
+const TENHN={nuot:'Khó nuốt, nói yếu',co:'Yếu gập cổ',mat:'Yếu mặt',tk:'Mạch, huyết áp dao động'};
+const TENTUY={hoffmann:'Hoffmann',babinski:'Babinski',clonus:'Rung giật bàn chân',dang:'Đi loạng choạng, tay vụng'},TENTRON={bi:'Bí tiểu',son:'Són tiểu',dong:'Thay đổi cảm giác dòng tiểu',yen:'Tê yên ngựa',hm:'Hậu môn nhão'};
 /* vòng bấm của từng loại ô. bt là đã thử, bình thường */
-const VONG={co:['yeu','bt'],px:['giam','tang','bt'],sau:['mat','bt']},CHUO={yeu:'Yếu',giam:'Giảm',tang:'Tăng',mat:'Mất',bt:'Bình thường'};
+const VONG={co:['yeu','bt'],px:['giam','tang','bt'],sau:['mat','bt']},CHUO={nt:'NT',yeu:'Yếu',giam:'Giảm',tang:'Tăng',mat:'Mất',bt:'Bình thường'};
 const mucTuy=x=>{const dot=k=>`Đoạn ${hien(k)} nằm ngang thân đốt ${DOT[k]}.`,tl=thuong(x.vi.join(', '));
   if(x.kieuMuc==='hoi')return['Khám tìm dấu tủy cổ','Đi loạng choạng, tay vụng có thể là dấu duy nhất của ép tủy cổ. Thử Hoffmann, Babinski, đảo ngược phản xạ trâm quay, nắm mở bàn tay 10 giây, đi nối gót. Có một dấu thì chụp cộng hưởng từ cổ.'];
   if(x.kieu?.k==='bs')return[`Nghi tổn thương nửa tủy bên ${TENBEN[x.kieu.b]}, khoảng đoạn ${x.coDai?hien(x.cao):`${hien(x.khoang[0])}–${hien(x.khoang[1])}`}`,`Mức mất đau, nhiệt bên kia (${hien(x.dnTu)}) thấp hơn chỗ tổn thương 1–2 đoạn. ${dot(x.cao)}`];
@@ -161,15 +188,16 @@ const mucTuy=x=>{const dot=k=>`Đoạn ${hien(k)} nằm ngang thân đốt ${DOT
   if(x.kieuMuc==='doan')return[x.chiTay?`Nghi tủy cổ, khoảng đoạn ${hien(x.cao)}`:`Nghi tổn thương tủy, đoạn ${hien(x.cao)}`,`Dấu cao nhất: ${tl}. ${dot(x.cao)}${x.khoang?` Mức đau, nhiệt thường thấp hơn chỗ tổn thương 1–2 đoạn, nên tìm từ ${hien(x.khoang[0])}.`:''}`];
   if(x.kieuMuc==='tren')return[`Nghi tổn thương tủy, phía trên đoạn ${hien(x.tren.k)}`,`${x.tren.t}: cung phản xạ còn nguyên nhưng mất kiềm chế, nên tổn thương nằm cao hơn ${hien(x.tren.k)}.`];
   return['Nghi tổn thương tủy','Chưa đủ dấu tại chỗ để định mức. Thử cảm giác bằng kim từ dưới lên để tìm ranh giới.']};
-const tenKQ=x=>x.loai==='soi'?'Phản xạ sôi nổi, chưa đủ để nghĩ tới tủy':x.loai==='dtk'?'Nghĩ bệnh đa dây thần kinh':x.loai==='duoi'?(x.don?'Bí tiểu đơn độc: chưa loại trừ đuôi ngựa':x.som?'Coi chừng đuôi ngựa sớm':'Nghi hội chứng đuôi ngựa'):x.loai==='tuy'?mucTuy(x)[0]:x.loai==='dai'?`Dải ${khoangKhoanh(x.k)} bên ${TENBEN[x.b]}: nghĩ rễ hoặc zona`:x.loai==='tk'?`${x.t} bên ${TENBEN[x.b]}`:`Rễ ${hien(x.k)} bên ${TENBEN[x.b]}`;
+const tenKQ=x=>x.loai==='thieu'?x.t:x.loai==='soi'?'Phản xạ sôi nổi, chưa đủ để nghĩ tới tủy':x.loai==='dtk'?'Nghĩ bệnh đa dây thần kinh':x.loai==='duoi'?(x.don?'Bí tiểu đơn độc: chưa loại trừ đuôi ngựa':x.manOn?'Yếu hai chân mạn ổn định, chưa ghi dấu cơ tròn':x.som?'Coi chừng đuôi ngựa sớm':'Nghi hội chứng đuôi ngựa'):x.loai==='tuy'?mucTuy(x)[0]:x.loai==='dai'?`Dải ${khoangKhoanh(x.k)} bên ${TENBEN[x.b]}: nghĩ rễ hoặc zona`:x.loai==='tk'?`${x.t} bên ${TENBEN[x.b]}`:`Rễ ${hien(x.k)} bên ${TENBEN[x.b]}`;
 const lamGi=x=>{
-  if(x.loai==='soi')return x.lech?'Khám kỹ lại: thử Hoffmann, Babinski, rung giật bàn chân, sức cơ và cảm giác ở cả tay lẫn chân. Có thêm một dấu thì chụp cộng hưởng từ.':'Thử thêm Hoffmann, Babinski, rung giật bàn chân. Không có thêm dấu nào thì chưa cần chụp.';
+  if(x.loai==='soi')return x.lech?'Khám kỹ lại: thử Hoffmann, Babinski, rung giật bàn chân, sức cơ và cảm giác ở cả tay lẫn chân. Có thêm một dấu thì chụp cộng hưởng từ.':'Thử thêm Hoffmann, Babinski, rung giật bàn chân. Không dùng dấu này để loại trừ chấn thương.';
   if(x.loai==='dtk')return'Thử đường huyết, B12, hỏi rượu và thuốc. Vẫn thử Hoffmann, Babinski: ép tủy cổ cũng có thể tê cả tay lẫn chân.';
-  if(x.loai==='duoi'){if(x.don)return'Kèm đau lưng hoặc đau chân: chụp cộng hưởng từ cấp cứu. Không đau: thử cảm giác quanh hậu môn, co thắt hậu môn, phản xạ gót và đo nước tiểu tồn lưu; bất thường thì cũng chụp cấp cứu.';
+  if(x.loai==='duoi'){if(x.manOn)return`Khám chuyên khoa cột sống có hẹn, chụp cộng hưởng từ theo kế hoạch${x.dui?', gồm cả cột sống ngực và thắt lưng':''}. Dặn quay lại ngay khi có rối loạn tiểu, tê vùng yên ngựa hoặc yếu tăng.`;
+    if(x.don)return'Kèm đau lưng hoặc đau chân: chụp cộng hưởng từ cấp cứu. Không đau: thử cảm giác quanh hậu môn, co thắt hậu môn, phản xạ gót và đo nước tiểu tồn lưu; bất thường thì cũng chụp cấp cứu.';
     if(x.dui)return`Chụp cộng hưởng từ cấp cứu, gồm cả cột sống ngực và thắt lưng. Đo nước tiểu tồn lưu${x.som?', thử cảm giác quanh hậu môn':', thăm hậu môn'}.`;
     return x.som?'Thử ngay cảm giác quanh hậu môn, đo nước tiểu tồn lưu. Có rối loạn tiểu, tê đáy chậu, yếu nặng hoặc yếu tăng dần: chụp cộng hưởng từ cấp cứu. Không có: khám chuyên khoa cột sống trong 2 tuần và dặn dấu quay lại.':'Chụp cộng hưởng từ cấp cứu, đo nước tiểu tồn lưu, thăm hậu môn.'}
   if(x.loai!=='tuy'||x.kieuMuc==='hoi')return'';
-  const cho=x.kieuMuc==='chan'?', gồm cả cột sống cổ và ngực':'';
+  const cho=x.tron?', đánh giá cả vùng nón tủy và đuôi ngựa':x.kieuMuc==='chan'?', gồm cả cột sống cổ và ngực':'';
   return x.gap?(x.tron?`Chụp cộng hưởng từ cấp cứu${cho||', lấy đủ mức nghi ngờ'}. Đo nước tiểu tồn lưu, thăm hậu môn.`:`Liệt mới hoặc nặng dần: chụp cộng hưởng từ cấp cứu${cho}.`):`Chụp cộng hưởng từ sớm${cho}; nặng dần thì chụp cấp cứu.`};
 /* chữ để chép vào hồ sơ */
 function chuTim(d,r){const o=[`KHÁM THẦN KINH CỘT SỐNG (${gioKham()})`];
@@ -178,40 +206,58 @@ function chuTim(d,r){const o=[`KHÁM THẦN KINH CỘT SỐNG (${gioKham()})`];
   dong('Tê, giảm chạm',b=>d.da[b].length?khoangKhoanh(d.da[b]):'');dong('Mất đau, nhiệt',b=>d.dn[b].length?khoangKhoanh(d.dn[b]):'');
   const ds=(q,ten,v)=>b=>Object.entries(d[q][b]).filter(z=>z[1]===v).map(([k])=>thuong(ten[k].t||ten[k])).join(', ');
   dong('Mất cảm giác sâu',ds('sau',TENSAU,'mat'));dong('Yếu',ds('co',DONGTAC,'yeu'));dong('Giảm phản xạ',ds('px',PHANXA,'giam'));dong('Tăng phản xạ',ds('px',PHANXA,'tang'));
+  const BC={chanThuong:{co:'có chấn thương gần đây',khong:'không chấn thương'},dienTien:{moi:'mới xuất hiện',dot:'đột ngột',tang:'nặng dần',on:'mạn ổn định'},thoiGian:{gio:'dưới 1 ngày',ngay:'1–7 ngày',tuan:'1–4 tuần',thang:'trên 4 tuần'}},bc=Object.keys(BC).map(k=>BC[k][d[k]]).filter(Boolean);if(bc.length)o.push('Bối cảnh: '+bc.join(', '));
+  if(d.hanhNao?.length)o.push('Hành não, cổ: '+d.hanhNao.map(k=>thuong(TENHN[k])).join(', '));if(d.tronAm&&!d.tron.length)o.push('Đã hỏi và khám cơ tròn, vùng yên ngựa: không có dấu nào');
   if(d.tuy.length)o.push('Dấu tháp, dáng đi: '+d.tuy.map(k=>thuong(TENTUY[k])).join(', '));if(d.tron.length)o.push('Cơ tròn, đáy chậu: '+d.tron.map(k=>thuong(TENTRON[k])).join(', '));
   dong('Đã thử, bình thường',b=>[ds('co',DONGTAC,'bt')(b),ds('px',PHANXA,'bt')(b)&&'phản xạ '+ds('px',PHANXA,'bt')(b),ds('sau',TENSAU,'bt')(b)&&'cảm giác sâu '+ds('sau',TENSAU,'bt')(b)].filter(Boolean).join(', '));
+  if(r.alerts?.length)o.splice(1,0,'Cần đánh giá khẩn',...r.alerts)
+  if(d.khoTho)o.push('Khó thở')
+  for(const [l,ten] of [['co',DONGTAC],['px',PHANXA],['sau',TENSAU]])dong('Không đánh giá được',ds(l,ten,'nt'))
+  o.push('Mục không ghi chưa được xác nhận.');
   if(r.kq.length){o.push('Gợi ý:');r.kq.forEach((x,i)=>{const g=lamGi(x);o.push(`${i+1}. ${tenKQ(x)}${x.kieu&&x.kieu.k!=='bs'?'. '+x.kieu.t:''}${g?'. '+g:''}`)})}
   o.push('(Gợi ý tự động theo quy tắc, cần bác sĩ xác nhận)');return o.join('\n')}
 function trangTim(){
-  const TABT=[['te','Tê'],['co','Cơ'],['px','Phản xạ'],['khac','Dấu khác']];
-  const nd=dungSan({lop:'thap',dau:`<h1 class="san-ten">Tìm mức từ dấu hiệu</h1><button type="button" class="san-nut xoa">${icon('xoa')}Xóa hết</button>`,hang:`<div class="vien rong tabt" role="group" aria-label="Loại dấu hiệu">${nutc(TABT,tabTim)}</div>`});
+  const TABT=[['te','Tê'],['co','Cơ'],['px','Phản xạ'],['khac','Báo động']];
+  const nd=dungSan({lop:'thap',dau:`<h1 class="san-ten">Định khu</h1><button type="button" class="san-nut moi">${icon('xoa')}Ca mới</button>`,hang:`<div class="vien rong tabt" role="group" aria-label="Loại dấu hiệu">${nutc(TABT,tabTim)}</div>`});
   const o3=(l,k,t)=>['R','L'].map(b=>`<button type="button" data-l="${l}" data-k="${k}" data-b="${b}" data-t="${t} bên ${TENBEN[b]}"></button>`).join('');
   const hang=(ds,l,t0='')=>`<div class="dong2 dau2"><span></span><span>Phải</span><span>Trái</span></div>${Object.entries(ds).map(([k,x])=>`<div class="dong2"><span>${x.t||x}</span>${o3(l,k,t0+(x.t||x))}</div>`).join('')}`;
   const nhieu=(ds,l)=>`<div class="chon nhieu" data-l="${l}">${Object.entries(ds).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}</div>`;
   nd.innerHTML=`<div class="be"><p class="chugiai"></p></div>
+  <div class="gd-context">
+    <label>Chấn thương gần đây<select name="chanThuong"><option value="?">Chưa rõ</option><option value="co">Có</option><option value="khong">Không</option></select></label>
+    <label>Diễn tiến<select name="dienTien"><option value="?">Chưa rõ</option><option value="moi">Mới xuất hiện</option><option value="dot">Đột ngột</option><option value="tang">Nặng dần</option><option value="on">Mạn ổn định</option></select></label>
+    <label>Thời gian từ lúc bắt đầu<select name="thoiGian"><option value="?">Chưa rõ</option><option value="gio">Dưới 1 ngày</option><option value="ngay">1–7 ngày</option><option value="tuan">1–4 tuần</option><option value="thang">Trên 4 tuần</option></select></label>
+  </div>
+  <div class="gd-alert" role="status"></div>
   <section data-t="te"><p class="phu" style="margin-top:.8rem">Chọn loại cảm giác bị mất, rồi chạm vào vùng đó trên hình.</p><div style="margin-top:.5rem">${doan([['da','Tê, giảm chạm'],['dn','Chỉ mất đau, nhiệt']],loaiCG,'Loại cảm giác','lcg')}</div>
    <div style="margin-top:.45rem">${doan([['mot','Từng khoanh'],['ben','Từ đó xuống, một bên'],['hai','Từ đó xuống, hai bên']],cachCham,'Cách chạm','cch')}</div>
    <div class="kk"><p><b class="kkt"></b><span class="kkd"></span></p><div class="kkr"></div><div class="kkn"></div></div><p class="phu te" style="margin-top:.7rem"></p>
    <h3>Cảm giác sâu</h3><p class="phu">Tư thế ngón, rung âm thoa.</p>${hang(TENSAU,'sau','Cảm giác sâu ')}</section>
-  <section data-t="co"><p class="phu" style="margin-top:.9rem">Bấm một lần là yếu, hai lần là đã thử và bình thường. Dấu bình thường cũng dùng để phân biệt.</p>${hang(DONGTAC,'co')}<button type="button" class="link conlai" data-c="co">Ghi các cơ còn lại là bình thường</button></section>
-  <section data-t="px"><p class="phu" style="margin-top:.9rem">Bấm một lần là giảm, hai lần là tăng, ba lần là bình thường.</p>${hang(PHANXA,'px','Phản xạ ')}<button type="button" class="link conlai" data-c="px">Ghi các phản xạ còn lại là bình thường</button></section>
-  <section data-t="khac"><h3>Dấu tháp, dáng đi</h3>${nhieu(TENTUY,'tuy')}<h3>Cơ tròn, đáy chậu</h3>${nhieu(TENTRON,'tron')}</section>
+  <section data-t="co"><p class="phu" style="margin-top:.9rem">Chạm ô và chọn kết quả khám. Dấu bình thường cũng dùng để phân biệt.</p>${hang(DONGTAC,'co')}<button type="button" class="link conlai" data-c="co">Ghi các cơ còn lại là bình thường</button></section>
+  <section data-t="px"><p class="phu" style="margin-top:.9rem">Chạm ô và chọn trực tiếp mức phản xạ.</p>${hang(PHANXA,'px','Phản xạ ')}<button type="button" class="link conlai" data-c="px">Ghi các phản xạ còn lại là bình thường</button></section>
+  <section data-t="khac"><h3>Dấu báo động</h3><label class="tich"><input type="checkbox" id="khoTho">Khó thở</label>${nhieu(TENTRON,'tron')}<p class="phu">Chỉ chọn dấu hiện có. Không chọn không đồng nghĩa đã loại trừ.</p><label class="tich"><input type="checkbox" id="tronAm">Đã hỏi và khám: không bí, không són, dòng tiểu bình thường, còn cảm giác quanh hậu môn và vùng yên ngựa</label><h3>Hành não, cổ</h3>${nhieu(TENHN,'hanhNao')}<h3>Dấu tháp, dáng đi</h3>${nhieu(TENTUY,'tuy')}</section>
   <h2 id="kqt">Kết quả</h2><div class="kqs"></div>${NUTCHEP}${NUTXOA}`;
+  for(const sel of $$('.gd-context select',nd)){sel.value=D[sel.name];sel.onchange=()=>{D[sel.name]=sel.value;ve()}}
+  $('#khoTho').checked=D.khoTho;$('#khoTho').onchange=e=>{D.khoTho=e.target.checked;ve()}
+  $('#tronAm').onchange=e=>{D.tronAm=e.target.checked&&!D.tron.length;ve()}
+  const nhap=(l,k,b,ten)=>chonGiaTri(ten,[...VONG[l],'nt',''].map(v=>[v,v==='nt'?'Không đánh giá được':CHUO[v]||'Chưa khám']),v=>{if(v)D[l][b][k]=v;else delete D[l][b][k];ve()})
   const tk=thuoc({n:MUC.length,nhom:NHOM4,ten:'Chọn khoanh da',len:'Lên một khoanh',xuong:'Xuống một khoanh',lop:'sangm'});$('.kkr').append(tk);tk.khi=i=>{khoanhKeo=i;veKeo();canh()};
-  const bar=el('<button type="button" class="tomtat"><b></b><span></span></button>');gim(bar);bar.addEventListener('click',()=>$('#kqt').scrollIntoView({behavior:CUON()}));
-  const datTab=k=>{tabTim=k;datChon($('.tabt'),k);$$('section[data-t]',nd).forEach(s=>s.hidden=s.dataset.t!==k);SAN.nhin(null);SAN.lop(k==='co'?'co':'da')};
+  const bar=el('<button type="button" class="tomtat"><b></b><span></span></button>');gim(bar);
+  const datTab=k=>{tabTim=k;document.body.classList.toggle('gd-compact',k==='khac'||k==='px');datChon($('.tabt'),k);$$('section[data-t]',nd).forEach(s=>s.hidden=s.dataset.t!==k);SAN.nhin(null);SAN.lop(k==='co'?'co':'da')};
   batChon($('.tabt'),k=>{datTab(k);ve()});batChon($('.lcg'),k=>{loaiCG=k;veKeo();canh()});batChon($('.cch'),k=>{cachCham=k;veKeo()});
   /* tô hoặc bỏ một khoanh theo loại cảm giác và cách chạm đang chọn */
   const coK=(b,k)=>D[loaiCG][b].includes(k);
-  const doiKhoanh=(k,b)=>{const co=coK(b,k),ks=cachCham==='mot'?[k]:MUC.slice(vt(k)),khac=loaiCG==='da'?'dn':'da';
+  const doiKhoanh=(k,b,action)=>{const prev=structuredClone({da:D.da,dn:D.dn})
+    if(cachCham!=='mot'&&action===undefined)return chonGiaTri('Từ '+hien(k)+' xuống · '+(cachCham==='hai'?'hai bên':TENBEN[b]),[['add','Tô vùng'],['remove','Bỏ tô']],v=>doiKhoanh(k,b,v))
+    const co=action?action==='remove':coK(b,k),ks=cachCham==='mot'?[k]:MUC.slice(vt(k)),khac=loaiCG==='da'?'dn':'da';
     for(const x of cachCham==='hai'?['R','L']:[b]){
-      const s=new Set(cachCham==='mot'?D[loaiCG][x]:D[loaiCG][x].filter(q=>vt(q)<vt(k)&&!co));ks.forEach(q=>co?s.delete(q):s.add(q));D[loaiCG][x]=[...s].sort((a,c)=>vt(a)-vt(c));
+      const s=new Set(D[loaiCG][x]);ks.forEach(q=>co?s.delete(q):s.add(q));D[loaiCG][x]=[...s].sort((a,c)=>vt(a)-vt(c));
       if(!co)D[khac][x]=D[khac][x].filter(q=>!ks.includes(q))}
-    ve()};
+    ve();const target=D,after=JSON.stringify([D.da,D.dn]);thongBao('Đã cập nhật vùng cảm giác.','Hoàn tác',()=>{if(target===D&&JSON.stringify([D.da,D.dn])===after){Object.assign(D,prev);ve()}})};
   /* chạm trên hình: lớp da thì tô khoanh, lớp cơ thì đổi các động tác của cơ đó */
   const DTCO=g=>Object.keys(CODT).filter(k=>CODT[k].includes(g));
   SAN.gan($('.san-hinh'),r=>{if(r.loai==='da'){if(tabTim!=='te'){datTab('te')}khoanhKeo=vt(r.k);doiKhoanh(r.k,r.b)}
-    else if(r.loai==='co'){const ds=DTCO(r.ten);if(!ds.length)return thongBao(`<b>${TENCO[r.ten]||''}</b>: không có động tác riêng trong danh sách.`);const k=ds[0],o=D.co[r.b],v=VONG.co,i=v.indexOf(o[k]);if(i===v.length-1)delete o[k];else o[k]=v[i+1];ve();thongBao(`${DONGTAC[k].t} bên ${TENBEN[r.b]}: ${o[k]?CHUO[o[k]].toLowerCase():'chưa thử'}`)}
+    else if(r.loai==='co'){const ds=DTCO(r.ten);if(!ds.length)return thongBao(`<b>${TENCO[r.ten]||''}</b>: không có động tác riêng trong danh sách.`);const k=ds[0];nhap('co',k,r.b,DONGTAC[k].t+' bên '+TENBEN[r.b])}
     else $('#kqt').scrollIntoView({behavior:CUON()})},r=>r.loai==='co'?(DTCO(r.ten).length?`<b>${DONGTAC[DTCO(r.ten)[0]].t}</b> ${TENBEN[r.b]}`:TENCO[r.ten]||''):r.loai==='da'?ghiHinh(r):'');
   $('.kkn').addEventListener('click',e=>{const n=e.target.closest('button');if(n)doiKhoanh(MUC[khoanhKeo],n.dataset.b)});
   function veKeo(){const k=MUC[khoanhKeo];tk.dat(khoanhKeo,hien(k),j=>D.da.R.includes(MUC[j])||D.da.L.includes(MUC[j])||D.dn.R.includes(MUC[j])||D.dn.L.includes(MUC[j]));$('.kkt').textContent=hien(k);$('.kkd').textContent=TENDA[k];
@@ -219,15 +265,15 @@ function trangTim(){
     $('.kkn').innerHTML=cachCham==='hai'?`<button type="button" data-b="R" aria-pressed="${coK('R',k)&&coK('L',k)}">${tu}, hai bên</button>`:['R','L'].map(b=>`<button type="button" data-b="${b}" aria-pressed="${coK(b,k)}">${tu}, ${TENBEN[b]}</button>`).join('')}
   app.addEventListener('click',xl);const cu=don;don=()=>{cu?.();app.removeEventListener('click',xl)};
   function xl(e){const b=e.target.closest('button');if(!b)return;const {l,k,c}=b.dataset,s=b.dataset.b;
-    if(VONG[l]){const o=D[l][s],v=VONG[l],i=v.indexOf(o[k]);if(i===v.length-1)delete o[k];else o[k]=v[i+1];ve()}
-    else if(c){const ds=c==='co'?DONGTAC:PHANXA;for(const x of ['R','L'])for(const q of Object.keys(ds))D[c][x][q]??='bt';ve()}
-    else if(b.parentElement?.dataset.l){const a=D[b.parentElement.dataset.l];a.includes(k)?a.splice(a.indexOf(k),1):a.push(k);ve()}
-    else if(b.classList.contains('chepkq'))chep(chuTim(D,timMuc(D)));
-    else if(b.classList.contains('xoa')){const giu=D;D=TRONG();ve();scrollTo(0,0);thongBao('Đã xóa hết.','Hoàn tác',()=>{D=giu;ve()})}}
+    if(VONG[l])nhap(l,k,s,b.dataset.t)
+    else if(c){if(!confirm('Xác nhận đã khám và thấy bình thường ở tất cả ô còn trống của mục này?'))return;const ds=c==='co'?DONGTAC:PHANXA;for(const x of ['R','L'])for(const q of Object.keys(ds))D[c][x][q]??='bt';ve()}
+    else if(b.parentElement?.dataset.l){const l=b.parentElement.dataset.l,a=D[l];a.includes(k)?a.splice(a.indexOf(k),1):a.push(k);if(l==='tron'&&a.length)D.tronAm=false;ve()}
+    else if(b.classList.contains('chepkq'))xemTruoc(chuTim(D,timMuc(D)));
+    else if(b.classList.contains('xoa')){if(!confirm('Xóa riêng dấu khám Định khu?'))return;D=TRONG();di()}}
   let r=null;
   /* cột sống ở giữa trôi tới chỗ nghi nhất */
   function canh(){const x=r?.kq[0],k=MUC[khoanhKeo],coTen=(g,b)=>Object.keys(CODT).some(q=>CODT[q].includes(g)&&D.co[b][q]==='yeu')?'mat':'';
-    const t={da:(k,b)=>D.da[b].includes(k)?'mat':D.dn[b].includes(k)?'dn':'',coTen,co:()=>'',diem:tabTim==='te'?[[k,'R',hien(k)],[k,'L','']]:[],dot:[],che:'khong',phuDe:r?.n?['Chưa rõ chỗ','cần thêm dấu']:['Chưa có dấu',''],moTa:'Các dấu đã ghi trên người'};
+    const t={da:(k,b)=>D.da[b].includes(k)?'mat':D.dn[b].includes(k)?'dn':'',coTen,co:()=>'',diem:tabTim==='te'?[[k,'R',hien(k)],[k,'L','']]:[],dot:[],che:'khong',phuDe:r?.n?['Chưa rõ chỗ','cần thêm dấu']:['Chưa nhập dấu',''],moTa:'Các dấu đã ghi trên người'};
     if(x?.loai==='tuy'&&x.cao)Object.assign(t,{che:'tuy',muc:vt(x.cao),kieu:x.kieu?.k||'ht',dot:DOT[x.cao].split('–'),phuDe:[`Nghi đoạn ${hien(x.cao)}`,`ngang đốt ${DOT[x.cao]}`]});
     else if(x?.loai==='re'||x?.loai==='dai'){const q=x.loai==='re'?x.k:x.k[0];Object.assign(t,{che:'re',muc:vt(q),ben:x.b,phuDe:[`Nghi rễ ${hien(q)} ${TENBEN[x.b]}`,x.loai==='dai'?'hoặc zona':'']})}
     else if(x?.loai==='duoi')Object.assign(t,{che:'duoi',tang:3,muc:vt('L5'),phuDe:[x.som?'Đuôi ngựa sớm?':'Nghi đuôi ngựa','']});
@@ -237,43 +283,51 @@ function trangTim(){
     const cau=(l,t)=>{const x=['R','L'].filter(b=>D[l][b].length).map(b=>`${TENBEN[b]} ${khoangKhoanh(D[l][b])}`);return x.length?`${t}: ${x.join('; ')}.`:''};
     $('.te').textContent=[cau('da','Tê, giảm chạm'),cau('dn','Chỉ mất đau, nhiệt')].filter(Boolean).join(' ')||'Chưa chọn vùng da nào.';
     $('.chugiai',nd).innerHTML=tabTim==='co'?chamMau('mat','Yếu')+chamMau('than','Chưa ghi yếu'):chamMau('mat','Tê, giảm chạm')+chamMau('dn','Chỉ mất đau, nhiệt');
+    $('.chugiai',nd).hidden=tabTim==='khac'||tabTim==='px'
     $$('.dong2 button').forEach(b=>{const v=D[b.dataset.l][b.dataset.b][b.dataset.k];b.textContent=v==='bt'?'✓':v?CHUO[v]:'';b.className=!v?'':v==='bt'?'btx':v==='tang'?'b2x':'b1x';b.setAttribute('aria-label',`${b.dataset.t}: ${v?CHUO[v].toLowerCase():'chưa thử'}`)});
     $$('.nhieu button').forEach(b=>b.setAttribute('aria-pressed',D[b.parentElement.dataset.l].includes(b.dataset.k)));
-    const dem=l=>['R','L'].reduce((a,b)=>a+Object.values(D[l][b]).filter(v=>v!=='bt').length,0),so={te:(D.da.R.length||D.dn.R.length?1:0)+(D.da.L.length||D.dn.L.length?1:0)+dem('sau'),co:dem('co'),px:dem('px'),khac:D.tuy.length+D.tron.length};
+    {const t=$('#tronAm');t.checked=D.tronAm&&!D.tron.length;t.disabled=D.tron.length>0}
+    const dem=l=>['R','L'].reduce((a,b)=>a+Object.values(D[l][b]).filter(v=>v!=='bt').length,0),so={te:(D.da.R.length||D.dn.R.length?1:0)+(D.da.L.length||D.dn.L.length?1:0)+dem('sau'),co:dem('co'),px:dem('px'),khac:D.tuy.length+D.tron.length+D.hanhNao.length};
     $$('.tabt button').forEach(b=>{const n=so[b.dataset.k];b.innerHTML=TABT.find(x=>x[0]===b.dataset.k)[1]+(n?`<i>${n}</i>`:'')});
-    r=timMuc(D);const q=$('.kqs');$('.chepkq').parentElement.hidden=!r.n;canh();
-    if(!r.n){q.innerHTML=`<p class="phu">${r.tot?'Chưa có dấu bất thường nào.':'Chọn ít nhất một dấu hiệu ở trên.'}</p>`;bar.innerHTML='<b>Chưa có dấu bất thường</b>';bar.classList.remove('gapm');return}
+    r=timMuc(D);const q=$('.kqs'),nt=demNT(D);$('.chepkq').parentElement.hidden=!r.n&&!r.alerts.length&&!nt&&!D.khoTho;canh();
+    $('.gd-alert').innerHTML=r.alerts.length?'<div class="gap"><b>Cần đánh giá khẩn</b><p>'+r.alerts.join('</p><p>')+'</p><a href="#/luudo/bandau">Hướng dẫn chấn thương</a> · <a href="#/luudo/duoingua">Đuôi ngựa</a></div>':''
+    bar.onclick=()=>$(r.alerts.length?'.gd-alert':'#kqt').scrollIntoView({block:'center'})
+    if(!r.n){const ghiNT=nt?`Đã ghi ${nt} mục không đánh giá được (NT)`:'',label=r.alerts.length?'Cần đánh giá khẩn':nt?ghiNT+' · chưa đủ dữ kiện định khu':r.tot?'Mục đã khám chưa thấy bất thường':'Chưa nhập dấu khám';
+      q.innerHTML=`<p>${label}.</p>${nt?'<p class="phu">NT không được tính là bình thường hay bất thường. Khám lại khi người bệnh hợp tác, hoặc ghi lý do trong hồ sơ.</p>':''}${r.tot?`<p class="phu">Đã ghi ${r.tot} mục bình thường. Ô chưa khám không được coi là âm tính.</p>`:''}`;
+      bar.innerHTML='<b>'+label+'</b>';bar.classList.toggle('gapm',!!r.alerts.length);return}
     const li=(ds,c)=>ds.map(x=>`<li class="${c}">${x.replace('S4-5','S4–5')}</li>`).join('');
     q.innerHTML=r.kq.map((x,i)=>{const nhat=i===0?' nhat':'',g=lamGi(x);
-      if(x.loai==='duoi')return `<div class="kqm gapm"><h3>${tenKQ(x)}</h3><ul>${li(x.kh,'k')}${li(x.kg,'l')}</ul><p><b>${g}</b></p><p><a href="#/muc/duoi">Xem đuôi ngựa</a>${x.re?` <a href="#/muc/re/${x.re}">Xem rễ ${x.re}</a>`:''}</p></div>`;
+      if(x.loai==='thieu')return '<div class="kqm"><h3>'+x.t+'</h3>Khám bổ sung sức cơ, cảm giác và phản xạ hai bên.</div>'
+      if(x.loai==='duoi')return `<div class="kqm${x.gap?' gapm':nhat}"><h3>${tenKQ(x)}</h3><ul>${li(x.kh,'k')}${li(x.kg,'l')}</ul><p><b>${g}</b></p><p><a href="#/muc/duoi">Xem đuôi ngựa</a>${x.re?` <a href="#/muc/re/${x.re}">Xem rễ ${x.re}</a>`:''}</p></div>`;
       if(x.loai==='soi'||x.loai==='dtk')return `<div class="kqm${nhat}"><h3>${tenKQ(x)}</h3><p>${x.vi}</p><ul>${li(x.kh,'k')}${li(x.kg,'l')}</ul><p><b>${g}</b></p><p><a href="#/benh/tuyco">Cách khám dấu tủy cổ</a></p></div>`;
       if(x.loai==='tuy'){const m=mucTuy(x),kk=x.kieu?(x.kieu.k==='bs'?'/bs'+x.kieu.b:'/'+x.kieu.k):'';
         return `<div class="kqm${x.gap?' gapm':nhat}"><h3>${m[0]}</h3><p>${m[1]}</p>${x.kieu?`<p style="margin-top:.35rem"><b>${x.kieu.t}.</b> ${x.kieu.v}</p>`:''}${x.goi?`<p style="margin-top:.35rem">${x.goi}</p>`:''}<ul>${x.kieuMuc==='hoi'?'':li(x.kh,'k')+li(x.kg,'l')}</ul>${g?`<p><b>${g}</b></p>`:''}<p>${x.kieuMuc==='hoi'||x.chiTay?'<a href="#/benh/tuyco">Cách khám dấu tủy cổ</a>':x.cao&&x.kieuMuc==='doan'?`<a href="#/muc/tuy/${x.cao}${kk}">Xem tủy ${hien(x.cao)}</a>`:''}</p></div>`}
-      if(x.loai==='dai')return `<div class="kqm${nhat}"><h3>${tenKQ(x)}</h3><p>Chỉ tê một dải, một bên, dưới dải vẫn còn cảm giác nên không gợi ý tổn thương tủy. Tìm mụn nước theo dải.</p><p style="margin-top:.35rem">Không có mụn nước mà đau tăng dần: chụp cộng hưởng từ ngực, nghĩ lao, u, xẹp đốt sống trước thoát vị đĩa. ${x.k.length>3?'Dải rộng hơn 3 khoanh khó do một rễ, nên thử thêm Babinski và cảm giác ở chân. ':''}Tê lan xuống dưới hoặc yếu chân thì phải nghĩ lại tới tủy.</p><p><a href="#/muc/re/${x.k[0]}/${x.b}">Xem rễ ${hien(x.k[0])}</a></p></div>`;
+      if(x.loai==='dai')return `<div class="kqm${nhat}"><h3>${tenKQ(x)}</h3><p>Kiểm tra thêm cảm giác phía dưới dải và dấu tủy. Tìm mụn nước theo dải.</p><p style="margin-top:.35rem">Không có mụn nước mà đau tăng dần: chụp cộng hưởng từ ngực, nghĩ lao, u, xẹp đốt sống trước thoát vị đĩa. ${x.k.length>3?'Dải rộng hơn 3 khoanh khó do một rễ, nên thử thêm Babinski và cảm giác ở chân. ':''}Tê lan xuống dưới hoặc yếu chân thì phải nghĩ lại tới tủy.</p><p><a href="#/muc/re/${x.k[0]}/${x.b}">Xem rễ ${hien(x.k[0])}</a></p></div>`;
       if(x.loai==='tk')return `<div class="kqm${nhat}"><h3>${tenKQ(x)}</h3><p>Nghĩ tới dây thần kinh này nhiều hơn ${x.re}. ${x.vi}</p><p class="phu" style="margin-top:.35rem">${x.hoi}</p></div>`;
       const them=[...Object.entries(DONGTAC).filter(([k,y])=>(y.r[x.k]||0)>=1.6&&!D.co[x.b][k]).map(([,y])=>thuong(y.t)),...Object.entries(PHANXA).filter(([k,y])=>(y.r[x.k]||0)>=1.4&&!D.px[x.b][k]).map(([,y])=>'phản xạ '+thuong(y.t)),...(D.da[x.b].includes(x.k)||D.dn[x.b].includes(x.k)?[]:[`cảm giác ở ${TENDA[x.k]}`])];
       return `<div class="kqm${nhat}"><h3>${tenKQ(x)}</h3><p>Khớp ${x.kh.length} trên ${x.tong} dấu bất thường cùng bên.</p><ul>${li(x.kh,'k')}${li(x.kg,'x')}</ul>${them.length?`<p class="phu">Nên thử thêm: ${them.join(', ')}.</p>`:''}<p><a href="#/muc/re/${x.k}/${x.b}">Xem rễ ${hien(x.k)}</a></p></div>`}).join('')+(r.kq.some(x=>x.loai==='re')&&!r.kq.some(x=>x.loai==='tk')?'<p class="phu" style="margin-top:.7rem">Ghi cả những cơ đã thử mà bình thường: nhờ đó phân biệt được rễ với dây thần kinh ngoại biên.</p>':'')||'<p class="phu">Các dấu hiệu chưa khớp với một rễ nào. Nghĩ tới nhiều rễ, đám rối hoặc dây thần kinh ngoại biên.</p>';
+    if(r.alerts.length){bar.classList.add('gapm');bar.innerHTML='<b>Cần đánh giá khẩn</b><span>Xem ngay</span>';return}
     const d=r.kq[0];bar.innerHTML=d?`<b>${tenKQ(d)}</b><span>Vì sao${icon('toi')}</span>`:'<b>Chưa khớp với một rễ nào</b>';bar.classList.toggle('gapm',!!d?.gap)}
   datTab(tabTim);ve()}
 
 /* ================= Trang 3: chấm điểm ================= */
 /* phu: cơ không chính thấp hơn mức vận động quá 3 mức. null là chưa thử */
-const benT=()=>({lt:{},pp:{},m:{},phu:null}),PHIEUM=()=>({R:benT(),L:benT(),vac:null,dap:null,may:new Set()}),NHANHM=()=>({may:new Set(),cg:{R:null,L:null},duoi:null,m:{R:{},L:{}},s45:null,vac:null,dap:null,phu:{R:null,L:null}});
+const benT=()=>({lt:{},pp:{},m:{},phu:null}),PHIEUM=()=>({R:benT(),L:benT(),vac:null,dap:null,may:new Map()}),NHANHM=()=>({may:new Map(),cg:{R:null,L:null},duoi:null,m:{R:{},L:{}},s45:null,vac:null,dap:null,phu:{R:null,L:null}});
 /* đoán kiểu tổn thương từ điểm số, chỉ để mở đúng hình */
-function doanKieu(x,r){if(r.ais==='A')return['ht',''];const i=vt(r.nli)+1,ds=MUC.slice(i),so=v=>typeof v==='number'?v:0;
+function doanKieu(x,r){if(r.ais==='A')return['ht',''];if(r.nt)return ['kht'+r.ais,''];const i=vt(r.nli)+1,ds=MUC.slice(i),so=v=>typeof v==='number'?v:0;
   const cg=(l,b)=>ds.reduce((s,k)=>s+so(x[b][l][k]),0)/(2*ds.length),tb=(cs,b)=>{const c=cs.filter(k=>vt(k)>=i);return c.length?c.reduce((s,k)=>s+so(x[b].m[k]),0)/c.length:null};
   const tay=['R','L'].map(b=>tb(COCHINH.slice(0,5),b)),chan=['R','L'].map(b=>tb(COCHINH.slice(5),b));
   if(tay[0]!==null&&chan[0]!==null&&tay.every((v,j)=>v<=chan[j])&&tay[0]+tay[1]<=chan[0]+chan[1]-2)return['tt','tủy trung tâm: tay yếu hơn chân'];
   for(const [b,o,j] of [['R','L',0],['L','R',1]])if(chan[j]!==null&&chan[j]<=chan[1-j]-1.5&&cg('pp',o)<=cg('pp',b)-.25)return['bs'+b,`nửa tủy bên ${TENBEN[b]}: yếu bên đó, mất đau bên kia`];
   if(['R','L'].every(b=>cg('lt',b)-cg('pp',b)>=.35))return['tr','tủy trước: mất đau, còn chạm. Thử thêm cảm giác sâu'];
   return['kht'+r.ais,'']}
-let phieu=PHIEUM(),nhanh=NHANHM(),mj=[5,7,3,3],tabDiem='nhanh',butC=2,butV=5,xuong=true;
+let phieu=PHIEUM(),nhanh=NHANHM(),mj=[null,null,null,null],tabDiem='nhanh',butC=2,butV=5,xuong=false;
 const nutBut=(ds,cur,ten)=>`<div class="butc chon" role="group" aria-label="${ten}">${ds.map(x=>`<button type="button" data-k="${x}" aria-pressed="${String(x)===String(cur)}">${x}</button>`).join('')}</div>`;
 function trangDiem(t){if(['nhanh','day','mjoa'].includes(t))tabDiem=t;
   const tabs=`<div class="vien rong tabd" role="group" aria-label="Bảng điểm">${nutc([['nhanh','Khám nhanh'],['day','ISNCSCI'],['mjoa','mJOA']],tabDiem)}</div>`;let nd;
   if(tabDiem==='mjoa'){document.body.classList.remove('cosan');app.innerHTML=mu('Chấm điểm',{them:`<div style="margin-top:.7rem">${tabs}</div>`})+'<div class="nd"></div>';nd=$('.nd',app)}
-  else{nd=dungSan({lop:tabDiem==='day'?'gon':'thap',dau:`<h1 class="san-ten">Chấm điểm</h1><button type="button" class="san-nut xoa">${icon('xoa')}Xóa hết</button>`,hang:tabs+'<div style="height:.5rem"></div>'})}
-  batChon($('.tabd'),k=>{history.replaceState(null,'','#/diem/'+k);don?.();don=null;tabDiem=k;trangDiem(k);scrollTo(0,0)});
+  else{nd=dungSan({lop:tabDiem==='day'?'gon':'thap',dau:`<h1 class="san-ten">Chấm điểm</h1><button type="button" class="san-nut moi">${icon('xoa')}Ca mới</button>`,hang:tabs+'<div style="height:.5rem"></div>'})}
+  batChon($('.tabd'),k=>{history.replaceState(null,'','#/diem/'+k);don?.();don=null;tabDiem=k;di()});
   let bar=null,lopD='da',nliC=null;
   const beD=`<div class="be bed"><p class="chugiai"></p>${doan([['da','Da'],['co','Cơ']],'da','Lớp hiển thị','nho lopd')}</div>`;
   const datLopD=k=>{lopD=k;datChon($('.lopd'),k);SAN.lop(k);$('.bed .chugiai').innerHTML=k==='co'?chamMau('mat','Bậc 0–2')+chamMau('giam','Bậc 3–4'):chamMau('mat','Mất')+chamMau('giam','Giảm')};
@@ -289,27 +343,42 @@ function trangDiem(t){if(['nhanh','day','mjoa'].includes(t))tabDiem=t;
   /* AIS B chỉ chốt được khi đã thử cơ không chính thấp hơn mức vận động quá 3 mức */
   function ketQua(x,day,phu,datPhu){const n=$('.kqd'),r0=isncsci({...x,R:{...x.R,phu:false},L:{...x.L,phu:false}});
     const can=r0.ais==='B'?['R','L'].filter(b=>canThu(r0[b].vd).length):[],thieu=can.filter(b=>phu[b]===null);
-    const r=isncsci({...x,R:{...x.R,phu:phu.R===true},L:{...x.L,phu:phu.L===true}}),cho=thieu.length>0&&r.ais==='B';
-    const vi=cho?'Dưới mức còn cảm giác, chưa thấy vận động ở cơ chính. Thử thêm cơ không chính bên dưới rồi mới phân biệt được B với C.':{A:'S4–5 không còn cảm giác lẫn vận động.',B:'S4–5 còn cảm giác, nhưng không có cử động nào thấp hơn mức vận động quá 3 mức.',C:`Còn vận động dưới mức. ${r.nua?`${r.nua[0]} trên ${r.nua[1]} cơ chính dưới mức đạt bậc 3 trở lên, chưa tới một nửa.`:''}`,D:`Còn vận động dưới mức. ${r.nua?`${r.nua[0]} trên ${r.nua[1]} cơ chính dưới mức đạt bậc 3 trở lên, từ một nửa trở lên.`:''}`,E:'Mọi thứ bình thường. Chỉ ghi E khi trước đó đã có tổn thương tủy.',ND:'Có mục không thử được nên chưa xếp độ được.'}[r.ais];
-    const z=k=>k==='NA'?'Không áp dụng':mucT(k),ten=cho?'B hoặc C':r.ais==='ND'?'chưa xác định':r.ais;nliC=cho?'B hoặc C':r.ais==='ND'?null:r.ais;
-    const hangKQ=[['Mức cảm giác',mucT(r.R.cg),mucT(r.L.cg)],['Mức vận động',mucT(r.R.vd),mucT(r.L.vd)],...(r.ais!=='E'?[['Còn sót lại, cảm giác',z(r.R.zc),z(r.L.zc)],['Còn sót lại, vận động',z(r.R.zv),z(r.L.zv)]]:[]),['Điểm vận động tay',`${r.diem.uer}/25`,`${r.diem.uel}/25`],['Điểm vận động chân',`${r.diem.ler}/25`,`${r.diem.lel}/25`],...(day?[['Chạm nhẹ',`${r.diem.ltr}/56`,`${r.diem.ltl}/56`],['Châm kim',`${r.diem.ppr}/56`,`${r.diem.ppl}/56`]]:[])];
-    const hoi=can.length?`<div class="hoiphu"><h3>Thử cơ không chính</h3><p>Có co cơ chủ động nào trong các cử động này không, dù chỉ nhúc nhích?</p>${can.map(b=>`<div style="margin-top:.6rem"><p><b>Bên ${TENBEN[b]}:</b> ${canThu(r0[b].vd).map(k=>`${KHONGCHINH[k]} (${k})`).join('; ')}.</p>${doan([['1','Có'],['0','Không']],phu[b]===null?'':phu[b]?'1':'0',`Cơ không chính bên ${TENBEN[b]}`,'nho phu'+b)}</div>`).join('')}<p class="phu" style="margin-top:.5rem">Đây là các cử động thấp hơn mức vận động cùng bên quá 3 mức. Có một cử động là thành độ C.</p></div>`:'';
-    const [kk,ly]=!['E','ND'].includes(r.ais)&&!['INT','ND','C1','S4-5'].includes(r.nli)?doanKieu(x,r):[];
-    n.innerHTML=`<div class="ket${r.ais==='E'?' e':''}"><span class="ais">${cho?'?':r.ais}</span><div><b>AIS ${ten}, mức thần kinh ${mucT(r.nli)}</b><p>${vi}</p></div></div>
+    for(const b of ['R','L'])if(!can.includes(b)||phu[b]&&!canThu(r0[b].vd).includes(phu[b]))phu[b]=null;
+    const r=isncsci({...x,R:{...x.R,phu:phu.R},L:{...x.L,phu:phu.L}}),cho=can.some(b=>phu[b]===null);
+    const vi=cho?'Cần thử cơ không chính trước khi kết luận B, C hoặc D.':{NA:'Khám bình thường, không áp dụng AIS ở lần đầu.',A:'S4–5 không còn cảm giác lẫn vận động.',B:'S4–5 còn cảm giác, nhưng không có cử động nào thấp hơn mức vận động quá 3 mức.',C:`Còn vận động dưới mức. ${r.nua?`${r.nua[0]} trên ${r.nua[1]} cơ chính dưới mức đạt bậc 3 trở lên, chưa tới một nửa.`:''}`,D:`Còn vận động dưới mức. ${r.nua?`${r.nua[0]} trên ${r.nua[1]} cơ chính dưới mức đạt bậc 3 trở lên, từ một nửa trở lên.`:''}`,E:'Mọi thứ bình thường. Chỉ ghi E khi trước đó đã có tổn thương tủy.',ND:'Chưa đủ thông tin để xếp độ.'}[r.ais];
+    const z=k=>k==='NA'?'Không áp dụng':mucT(k),ten=cho?'chưa xác định':r.ais==='NA'?'không áp dụng':r.ais==='ND'?'chưa xác định':r.ais;nliC=cho||['ND','NA'].includes(r.ais)?null:r.ais;
+    const hangKQ=[['Mức cảm giác',mucT(r.R.cg),mucT(r.L.cg)],['Mức vận động',mucT(r.R.vd),mucT(r.L.vd)],...(day&&!cho&&r.nli!=='INT'?[['Còn sót lại, cảm giác',z(r.R.zc),z(r.L.zc)],['Còn sót lại, vận động',z(r.R.zv),z(r.L.zv)]]:[]),['Điểm vận động tay',`${r.diem.uer}/25`,`${r.diem.uel}/25`],['Điểm vận động chân',`${r.diem.ler}/25`,`${r.diem.lel}/25`],...(day?[['Chạm nhẹ',`${r.diem.ltr}/56`,`${r.diem.ltl}/56`],['Châm kim',`${r.diem.ppr}/56`,`${r.diem.ppl}/56`]]:[])];
+    const hoi=can.length?'<div class="hoiphu"><h3>Thử cơ không chính</h3><p>Chọn mức thấp nhất còn co chủ động, thấp hơn mức vận động cùng bên trên ba đoạn.</p>'+can.map(b=>'<label>Bên '+TENBEN[b]+'<select class="gd-sel phu'+b+'">'+[['','Chưa thử'],['0','Đã thử, không có'],...canThu(r0[b].vd).map(k=>[k,k+' · '+KHONGCHINH[k]])].map(([v,t])=>'<option value="'+v+'" '+(v===(phu[b]===false?'0':phu[b])?'selected':'')+'>'+t+'</option>').join('')+'</select></label>').join('')+'</div>':'';
+    const [kk,ly]=day&&!cho&&!['E','ND','NA'].includes(r.ais)&&!['INT','ND','C1','S4-5'].includes(r.nli)?doanKieu(x,r):[];
+    n.innerHTML=`${day?'':'<p class="gap">Ước tính nhanh · Không thay phiếu ISNCSCI. Không tính ZPP từ phiếu nhanh.</p>'}<div class="ket${r.ais==='E'?' e':''}"><span class="ais">${cho?'?':r.ais}</span><div><b>AIS ${ten}, mức thần kinh ${mucT(r.nli)}</b><p>${vi}</p></div></div>
     ${bang(['','Phải','Trái'],hangKQ)}
-    <p class="phu" style="margin-top:.5rem">"Còn sót lại" là vùng bảo tồn một phần (ZPP): đoạn thấp nhất còn chút chức năng.${r.ais==='A'||r.ais==='B'?' Đang sốc tủy thì chưa chốt độ, khám lại trong 72 giờ đầu.':''}</p>${kk?`<p style="margin-top:.5rem"><a href="#/muc/tuy/${MUC[vt(r.nli)+1]}/${cho?'khtB':kk}">Xem hình tổn thương dưới mức ${hien(r.nli)}</a>${ly&&!cho?` <span class="phu">Gợi ý ${ly}.</span>`:''}</p>`:''}${hoi}${NUTCHEP}`;
-    can.forEach(b=>batChon($('.phu'+b,n),v=>datPhu(b,v==='1')));
+    <p class="phu" style="margin-top:.5rem">${day?'ZPP là vùng bảo tồn một phần.':''}${r.ais==='A'||r.ais==='B'?' Đang sốc tủy thì chưa chốt độ, khám lại trong 72 giờ đầu.':''}</p>${kk?`<p style="margin-top:.5rem"><a href="#/muc/tuy/${MUC[vt(r.nli)+1]}/${cho?'khtB':kk}">Xem minh họa dưới mức ${hien(r.nli)}</a>${ly&&!cho?` <span class="phu">Gợi ý ${ly}.</span>`:''}</p>`:''}${hoi}${NUTCHEP}`;
+    can.forEach(b=>$('.phu'+b,n).onchange=e=>datPhu(b,e.target.value==='0'?false:e.target.value||null))
+    $('.chepkq',n).parentElement.hidden=cho||!day||r.ais==='ND'
     $('.chepkq',n).addEventListener('click',()=>{const c=b=>COCHINH.map(k=>`${k} ${x[b].m[k]==='NT'?'NT':x[b].m[k]+'/5'}`).join(', '),ch=v=>v==='NT'?'không thử được':v?'còn':'mất';
-      chep([`ISNCSCI${day?'':' (khám nhanh)'} (${gioKham()})`,`AIS ${ten}, mức thần kinh ${mucT(r.nli)}`,...hangKQ.map(([t,p,tr])=>`${t}: phải ${p}, trái ${tr}`),`Cơ chính bên phải: ${c('R')}`,`Cơ chính bên trái: ${c('L')}`,`Ấn sâu hậu môn: ${ch(x.dap)}. Co thắt hậu môn chủ động: ${ch(x.vac)}`,...(can.length?[`Cơ không chính: ${can.map(b=>`${TENBEN[b]} ${phu[b]===null?'chưa thử':phu[b]?'còn':'không có'}`).join(', ')}`]:[]),...(r.ais==='A'||r.ais==='B'?['Nếu đang sốc tủy thì chưa chốt độ, khám lại.']:[])].join('\n'))});
-    datBar(cho?`AIS B hoặc C, mức ${mucT(r.nli)}`:r.ais==='ND'?`Mức ${mucT(r.nli)}, AIS chưa xác định`:r.nli==='INT'?'Bình thường':`AIS ${r.ais}, mức ${mucT(r.nli)}`,cho?'Thử thêm':'Xem');return r.nli}
-  /* Chạm một ô: ô đó là của người khám. Các ô bên dưới thì máy điền, trừ ô người khám đã tự chạm.
-     may nhớ những ô máy điền (cột|khoanh|bên) để lần sau còn ghi đè được */
-  const dien=(may,cot,ds,k,b,o,v)=>ds.slice(ds.indexOf(k),xuong?undefined:ds.indexOf(k)+1).forEach((q,i)=>{const m=[cot,q,b].join('|');if(!i){o[q]=v;may.delete(m)}else if(o[q]===undefined||may.has(m)){o[q]=v;may.add(m)}});
+      xemTruoc([`ISNCSCI${day?'':' (khám nhanh)'} (${gioKham()})`,`AIS ${ten}, mức thần kinh ${mucT(r.nli)}`,...(x.may?.size?[`Có ${x.may.size} ô điền theo nhóm (xác nhận theo nhóm, không từng ô)`]:[]),...hangKQ.map(([t,p,tr])=>`${t}: phải ${p}, trái ${tr}`),`Cơ chính bên phải: ${c('R')}`,`Cơ chính bên trái: ${c('L')}`,`Ấn sâu hậu môn: ${ch(x.dap)}. Co thắt hậu môn chủ động: ${ch(x.vac)}`,...(can.length?[`Cơ không chính: ${can.map(b=>`${TENBEN[b]} ${phu[b]===null?'chưa thử':phu[b]?'còn '+phu[b]:'không có'}`).join(', ')}`]:[]),...(r.ais==='A'||r.ais==='B'?['Nếu đang sốc tủy thì chưa chốt độ, khám lại.']:[])].join('\n'))});
+    datBar(cho?`Chưa xếp AIS, mức ${mucT(r.nli)}`:r.ais==='ND'?`Mức ${mucT(r.nli)}, AIS chưa xác định`:r.nli==='INT'?'Thần kinh nguyên vẹn':`AIS ${r.ais}, mức ${mucT(r.nli)}`,cho?'Thử thêm':'Xem');return r.nli}
+  /* Chạm một ô: ô đó là của người khám (nhập tay), xóa dấu điền nhóm của ô.
+     may ghi mã lần điền nhóm theo ô (cột|khoanh|bên). Hoàn tác chỉ gỡ ô còn đúng mã của lần đó,
+     nên ô đã sửa tay sau khi điền không bị xóa. Điền nhóm chỉ vào ô trống. */
+  function dien(may,cot,ds,k,b,o,v,refresh){
+    o[k]=v;may.delete([cot,k,b].join('|'))
+    if(!xuong)return
+    const rest=ds.slice(ds.indexOf(k)+1).filter(q=>o[q]===undefined)
+    if(!rest.length)return
+    const col={lt:'chạm nhẹ',pp:'châm kim',m:'vận động'}[cot]
+    chonGiaTri('Điền '+col+' '+TENBEN[b]+' · điểm '+v+' đến đâu?',rest.map((q,i)=>[q,q+' · thêm '+(i+1)+' ô trống']),end=>{
+      const group=rest.slice(0,rest.indexOf(end)+1)
+      if(!confirm('Xác nhận đã khám '+col+' '+TENBEN[b]+' = '+v+' ở '+group.length+' ô: '+group.join(', ')+'?'))return
+      const ma=++soDien;group.forEach(q=>{o[q]=v;may.set([cot,q,b].join('|'),ma)});refresh()
+      thongBao('Đã điền '+group.length+' ô theo nhóm. Ô điền nhóm có viền chấm.','Hoàn tác',()=>{let giu=0;for(const q of group){const key=[cot,q,b].join('|');if(may.get(key)===ma){delete o[q];may.delete(key)}else giu++}refresh();if(giu)thongBao('Đã hoàn tác. Giữ '+giu+' ô đã nhập tay sau khi điền.')})
+    })
+  }
 
   function veNhanh(){thanh();const o=nhanh,n=nd,TH={};
     n.innerHTML=`${beD}<p class="phu" style="margin-top:1rem">Vài phút tại giường: tìm ranh giới cảm giác, thử 10 cơ mỗi bên, thăm hậu môn. Cần ghi hồ sơ đủ thì dùng ISNCSCI.</p>
     <h2>1. Cảm giác</h2><p>Thử kim từ dưới lên. Chạm trên hình hoặc kéo tới khoanh thấp nhất <b>còn bình thường</b> ở mỗi bên.</p>${['R','L'].map(b=>`<div class="kk"><p><b class="kkt" data-o="${b}"></b><span class="kkd" data-m="${b}"></span></p><div data-th="${b}"></div></div>`).join('')}<p style="margin:1rem 0 .4rem">Dưới mức đó thì</p>${doan([['0','Mất hẳn'],['1','Còn nhưng giảm']],o.duoi===null?'':String(o.duoi),'Cảm giác dưới mức','dd')}
-    <h2>2. Vận động</h2><p class="phu">Chọn bậc cơ, rồi chạm vào ô.</p><div class="but" style="top:0">${nutBut([5,4,3,2,1,0,'NT'],butV,'Bậc cơ')}</div><label class="tich"><input type="checkbox" ${xuong?'checked':''}>Điền luôn các cơ bên dưới. Ô nhạt là máy điền</label><div class="co10"><span></span><span class="t">Phải</span><span class="t">Trái</span>${COCHINH.map(k=>`<span><b>${k}</b> ${KHAMCO[k][0]}</span>${['R','L'].map(b=>`<button type="button" class="phieuo" data-k="${k}" data-b="${b}" aria-label="${KHAMCO[k][0]} bên ${TENBEN[b]}"></button>`).join('')}`).join('')}</div>
+    <h2>2. Vận động</h2><p class="phu">Chọn bậc cơ, rồi chạm vào ô.</p><div class="but" style="top:0">${nutBut([5,4,3,2,1,0,'NT'],butV,'Bậc cơ')}</div><label class="tich"><input type="checkbox" ${xuong?'checked':''}>Chọn phạm vi điền và xác nhận từng nhóm</label><p class="phu">Mặc định mỗi lần chạm chỉ nhập một ô. Ô điền theo nhóm có viền chấm. Chạm lại một ô là nhập tay ô đó.</p><div class="co10"><span></span><span class="t">Phải</span><span class="t">Trái</span>${COCHINH.map(k=>`<span><b>${k}</b> ${KHAMCO[k][0]}</span>${['R','L'].map(b=>`<button type="button" class="phieuo" data-k="${k}" data-b="${b}" aria-label="${KHAMCO[k][0]} bên ${TENBEN[b]}"></button>`).join('')}`).join('')}</div>
     <h2>3. Thăm hậu môn</h2>${hm(o,CO3)}
     <h2 id="kqd">Kết quả</h2><div class="kqd"></div>${NUTXOA}`;
     for(const b of ['R','L']){const t=TH[b]=thuoc({n:29,nhom:[['',1],...NHOM4],ten:`Mức cảm giác bên ${TENBEN[b]}`,lop:'sangm',len:'Lên một khoanh',xuong:'Xuống một khoanh'});$(`[data-th=${b}]`).append(t);t.khi=i=>{o.cg[b]=i;if(lopD!=='da')datLopD('da');f()}}
@@ -321,32 +390,35 @@ function trangDiem(t){if(['nhanh','day','mjoa'].includes(t))tabDiem=t;
       else{const x={vac:o.vac,dap:o.dap};for(const b of ['R','L']){const lt={};MUC.forEach((k,i)=>lt[k]=i<o.cg[b]?2:o.duoi);if(o.cg[b]<28)lt['S4-5']=o.s45?Math.max(1,o.duoi):0;x[b]={lt,pp:{...lt},m:{...o.m[b]},phu:false}}nli=ketQua(x,false,o.phu,(b,v)=>{o.phu[b]=v;f()})}
       toDiem((k,b)=>o.cg[b]===null?2:vt(k)<o.cg[b]?2:k==='S4-5'&&o.s45!==null?(o.s45?1:0):o.duoi===null?1:o.duoi,o.m,nli)};
     batChon($('.dd'),v=>{o.duoi=+v;f()});batChon($('.butc'),v=>butV=v==='NT'?'NT':+v);$('.tich input').addEventListener('change',e=>xuong=e.target.checked);
-    $('.co10').addEventListener('click',e=>{const x=e.target.closest('.phieuo');if(!x)return;const {k,b}=x.dataset;dien(o.may,'m',COCHINH,k,b,o.m[b],butV);if(lopD!=='co')datLopD('co');f()});
+    $('.co10').addEventListener('click',e=>{const x=e.target.closest('.phieuo');if(!x)return;const {k,b}=x.dataset;dien(o.may,'m',COCHINH,k,b,o.m[b],butV,f);if(lopD!=='co')datLopD('co');f()});
     batHm(o,CO3,f);SAN.gan($('.san-hinh'),r=>{if(r.loai==='da'){o.cg[r.b]=vt(r.k)+1;f()}else if(r.loai==='co')chamCo(r)},r=>r.loai==='da'?`<b>${hien(r.k)}</b> ${TENDA[r.k]}`:r.loai==='co'?ghiHinh(r):'');
     batChon($('.lopd'),datLopD);SAN.nhin(null);datLopD('da');
-    $$('.xoa',app).forEach(b=>b.addEventListener('click',()=>{const giu=nhanh;nhanh=NHANHM();lamLai();thongBao('Đã xóa hết.','Hoàn tác',()=>{nhanh=giu;tabDiem='nhanh';lamLai()})}));f()}
-  const l5=v=>` v-${v===1||v===2?'c'+v:v}`,lamLai=()=>{don?.();don=null;if(!/^#\/diem/.test(location.hash))return location.hash='#/diem/'+tabDiem;trangDiem(tabDiem);scrollTo(0,0)};
+    $$('.xoa',app).forEach(b=>b.addEventListener('click',()=>{if(!confirm('Chỉ xóa phiếu nhanh?'))return;const giu=nhanh;xuong=false;nhanh=NHANHM();lamLai();thongBao('Đã xóa phiếu nhanh.','Hoàn tác',()=>{nhanh=giu;tabDiem='nhanh';lamLai()})}));f()}
+  const l5=v=>` v-${v===1||v===2?'c'+v:v}`,lamLai=()=>{don?.();don=null;if(!/^#\/diem/.test(location.hash))return location.hash='#/diem/'+tabDiem;di()};
 
   function veDay(){thanh();const o=phieu,n=nd;
     const ot=(l,k,b)=>`<button type="button" data-l="${l}" data-k="${k}" data-b="${b}" aria-label="${{lt:'Chạm nhẹ',pp:'Châm kim',m:'Vận động'}[l]} ${hien(k)} ${TENBEN[b]}"></button>`;
     n.innerHTML=`${beD}<div class="but"><div class="hang"><span>Cảm giác</span>${nutBut([2,1,0,'NT'],butC,'Điểm cảm giác')}</div><div class="hang"><span>Vận động</span>${nutBut([5,4,3,2,1,0,'NT'],butV,'Bậc cơ')}</div><div class="phieu tieude"><span class="d">Cơ<br>phải</span><span class="d">Chạm<br>phải</span><span class="d">Kim<br>phải</span><span></span><span class="d">Chạm<br>trái</span><span class="d">Kim<br>trái</span><span class="d">Cơ<br>trái</span></div></div>
-    <label class="tich"><input type="checkbox" ${xuong?'checked':''}>Chạm một ô là điền luôn các ô bên dưới. Ô nhạt là máy điền</label>
+    <label class="tich"><input type="checkbox" ${xuong?'checked':''}>Chọn phạm vi điền và xác nhận từng nhóm</label><p class="phu">Mặc định mỗi lần chạm chỉ nhập một ô. Ô điền theo nhóm có viền chấm. Chạm lại một ô là nhập tay ô đó.</p>
     <div class="phieu o">${MUC.map(k=>{const c=COCHINH.includes(k);return `${c?ot('m',k,'R'):'<span class="tr"></span>'}${ot('lt',k,'R')}${ot('pp',k,'R')}<span class="m">${hien(k)}</span>${ot('lt',k,'L')}${ot('pp',k,'L')}${c?ot('m',k,'L'):'<span class="tr"></span>'}`}).join('')}</div>
     <p class="phu" style="margin-top:.5rem">Cảm giác: 2 bình thường, 1 giảm hoặc tăng cảm, 0 mất. NT là không thử được.</p>
     <h2>Thăm hậu môn</h2>${hm(o,CO3.slice(1))}
+    <label>Đang theo dõi sau thiếu hụt thần kinh do tổn thương tủy đã ghi nhận? (để xác định AIS E)<select id="tiensu" class="gd-sel"><option value="">Chưa rõ</option><option value="1">Có</option><option value="0">Không</option></select></label>
     <h2 id="kqd">Kết quả</h2><div class="kqd"></div>${NUTXOA}`;
-    const f=()=>{let t=0;$$('.phieu button').forEach(x=>{const {l,k,b}=x.dataset,v=o[b][l][k];if(v===undefined)t++;x.textContent=v??'';x.className=v===undefined?'':'v-'+(l==='m'&&(v===1||v===2)?'c'+v:v)+(o.may.has([l,k,b].join('|'))?' may':'')});
-      const th=t+(o.vac===null)+(o.dap===null);let nli=null;nliC=null;if(th){$('.kqd').innerHTML=`<p class="phu">Còn thiếu ${th} ô.</p>`;datBar(`Còn thiếu ${th} ô`)}else nli=ketQua(o,true,{R:o.R.phu,L:o.L.phu},(b,v)=>{o[b].phu=v;f()});
+    const f=()=>{let t=0;$$('.phieu button').forEach(x=>{const {l,k,b}=x.dataset,v=o[b][l][k];if(v===undefined)t++;x.textContent=v??'';x.setAttribute('aria-label',k+' '+TENBEN[b]+' '+({m:'vận động',lt:'chạm',pp:'kim'})[l]+' '+(v??'chưa khám'));x.className=v===undefined?'':'v-'+(l==='m'&&(v===1||v===2)?'c'+v:v)+(o.may.has([l,k,b].join('|'))?' may':'')});
+      const th=t+(o.vac===null)+(o.dap===null),nhom=o.may.size;let nli=null;nliC=null;if(th){$('.kqd').innerHTML=`<p class="phu">Đã nhập ${134-th}/134 · còn thiếu ${th} ô${nhom?` · ${nhom} ô điền theo nhóm (viền chấm)`:''}.</p>`;datBar(`Còn thiếu ${th} ô`)}else{nli=ketQua(o,true,{R:o.R.phu,L:o.L.phu},(b,v)=>{o[b].phu=v;f()});if(nhom)$('.kqd').insertAdjacentHTML('afterbegin',`<p class="luu"><b>${nhom} ô điền theo nhóm.</b> Các ô có viền chấm được xác nhận theo nhóm, không phải từng ô. Soát lại trước khi chép.</p>`)}
       toDiem((k,b)=>{const a=o[b].lt[k],c=o[b].pp[k];return a===undefined?c:c===undefined?a:a==='NT'||c==='NT'?'NT':Math.min(a,c)},{R:o.R.m,L:o.L.m},nli)};
+    $('#tiensu').value=o.tienSu===undefined?'':o.tienSu?'1':'0';$('#tiensu').onchange=e=>{o.tienSu=e.target.value===''?undefined:e.target.value==='1';f()};
     const [c1,c2]=$$('.but .butc');batChon(c1,v=>butC=v==='NT'?'NT':+v);batChon(c2,v=>butV=v==='NT'?'NT':+v);$('.tich input',n).addEventListener('change',e=>xuong=e.target.checked);
-    $('.phieu.o').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const {l,k,b}=x.dataset;dien(o.may,l,l==='m'?COCHINH:MUC,k,b,o[b][l],l==='m'?butV:butC);const lp=l==='m'?'co':'da';if(lopD!==lp)datLopD(lp);f()});
+    $('.phieu.o').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const {l,k,b}=x.dataset;dien(o.may,l,l==='m'?COCHINH:MUC,k,b,o[b][l],l==='m'?butV:butC,f);const lp=l==='m'?'co':'da';if(lopD!==lp)datLopD(lp);f()});
     batHm(o,CO3.slice(1),f);if(RONG.matches){SAN.gan($('.san-hinh'),r=>{if(r.loai==='co')chamCo(r)},ghiHinh);batChon($('.lopd'),datLopD);SAN.nhin(null);datLopD('da')}
-    $$('.xoa',app).forEach(b=>b.addEventListener('click',()=>{const giu=phieu;phieu=PHIEUM();lamLai();thongBao('Đã xóa hết.','Hoàn tác',()=>{phieu=giu;tabDiem='day';lamLai()})}));f()}
+    $$('.xoa',app).forEach(b=>b.addEventListener('click',()=>{if(!confirm('Chỉ xóa phiếu ISNCSCI?'))return;const giu=phieu;xuong=false;phieu=PHIEUM();lamLai();thongBao('Đã xóa phiếu ISNCSCI.','Hoàn tác',()=>{phieu=giu;tabDiem='day';lamLai()})}));f()}
 
-  function veMjoa(){const n=nd;n.innerHTML=`<p class="phu">Đánh giá mức độ bệnh lý tủy cổ do thoái hóa. Điểm càng thấp càng nặng.</p><div class="ket"><span class="ais"></span><div><b class="mt"></b><p class="phu mp"></p></div></div>${MJOA.map(([t,ds],i)=>`<div class="mj"><div class="hang"><b>${t}</b><span class="so2" data-d="${i}"></span></div><input type="range" min="0" max="${ds.length-1}" value="${mj[i]}" data-i="${i}" aria-label="${t}"><p data-t="${i}"></p></div>`).join('')}${NUTCHEP}<p style="margin-top:.8rem"><a href="#/benh/tuyco">Khám dấu tủy cổ</a></p>`;
-    $('.chepkq',n).addEventListener('click',()=>chep([`mJOA (${gioKham()}): ${mj.reduce((x,y)=>x+y)}/18. ${$('.mt').textContent}`,...MJOA.map(([t,ds],i)=>`${t}: ${mj[i]}/${ds.length-1}, ${thuong(ds[mj[i]])}`)].join('\n')));
-    const f=()=>{const s=mj.reduce((a,b)=>a+b);$('.ket').classList.toggle('e',s===18);$('.ais').textContent=s;$('.mt').textContent=s===18?'Bình thường':s>=15?'Nhẹ (15–17)':s>=12?'Vừa (12–14)':'Nặng (0–11)';$('.mp').textContent=s===18?'Kéo các thanh theo lời bệnh nhân kể.':s>=15?'Hướng dẫn 2017: mổ, hoặc tập phục hồi có theo dõi. Nặng lên thì mổ.':'Hướng dẫn 2017: khuyên mổ giải ép.';mj.forEach((v,i)=>{$(`[data-d="${i}"]`).textContent=`${v} trên ${MJOA[i][1].length-1}`;$(`[data-t="${i}"]`).textContent=MJOA[i][1][v]})};
-    $$('.mj input').forEach(r=>{vach(r);r.addEventListener('input',()=>{mj[+r.dataset.i]=+r.value;vach(r);f()})});f()}
+  function veMjoa(){const n=nd;n.innerHTML=`<p class="phu">Đánh giá mức độ bệnh lý tủy cổ do thoái hóa. Điểm càng thấp càng nặng.</p><div class="ket"><span class="ais"></span><div><b class="mt"></b><p class="phu mp"></p></div></div>${MJOA.map(([t,ds],i)=>`<div class="mj"><div class="hang"><b>${t}</b><span class="so2" data-d="${i}"></span></div><select class="gd-sel" data-i="${i}" aria-label="${t}"><option value="">Chưa đánh giá</option>${ds.map((v,j)=>'<option '+(mj[i]===j?'selected':'')+' value="'+j+'">'+j+' · '+v+'</option>').join('')}</select></div>`).join('')}${NUTCHEP}<p style="margin-top:.8rem"><a href="#/benh/tuyco">Khám dấu tủy cổ</a></p>`;
+    n.insertAdjacentHTML('beforeend','<button class="nut moi" type="button">Ca mới</button>')
+    $('.chepkq',n).addEventListener('click',()=>xemTruoc([`mJOA (${gioKham()}): ${mj.reduce((x,y)=>x+y)}/18. ${$('.mt').textContent}`,...MJOA.map(([t,ds],i)=>`${t}: ${mj[i]}/${ds.length-1}, ${thuong(ds[mj[i]])}`)].join('\n')));
+    const f=()=>{const done=mj.filter(x=>x!==null).length,s=mj.reduce((a,b)=>a+b,0);$('.chepkq',n).parentElement.hidden=done<4;$('.ais',n).textContent=done<4?'—':s;$('.mt',n).textContent=done<4?'Đã đánh giá '+done+'/4':s===18?'Tối đa':s>=15?'Nhẹ':s>=12?'Vừa':'Nặng';$('.mp',n).textContent='Chỉ áp dụng khi đánh giá bệnh tủy cổ thoái hóa. Không quyết định phẫu thuật từ điểm đơn độc.'}
+    $$('.mj select',n).forEach(r=>r.onchange=()=>{mj[+r.dataset.i]=r.value===''?null:+r.value;f()});f()}
   ({nhanh:veNhanh,day:veDay,mjoa:veMjoa})[tabDiem]()}
 
 /* ================= Trang 4: bệnh cảnh ================= */
@@ -381,12 +453,12 @@ function trangBenh(id){
     const t=thuoc({n:4,nhom:GN.map(x=>[x,1]),ten:'Thời gian sau chấn thương',lop:'sangm',len:'Sớm hơn',xuong:'Muộn hơn'});$('.tg').append(t);const v=i=>{t.dat(i,String(i+1));t.querySelector('input').setAttribute('aria-valuetext',G[i][0]);const g=G[i];$('.g',n).innerHTML=`<div class="tua" style="margin-top:.7rem"><h2>${g[0]}</h2><p>${g[1]}.</p></div><p class="kq"><b>Cơ chế.</b> ${g[2]}</p>`};t.khi=v;v(0)},
   tuyco(){n.innerHTML=`<h2 style="margin-top:1.2rem">Cơ chế</h2><div class="hinh"><div class="a"></div><label class="keot">Kéo để cột sống thoái hóa dần<input type="range" min="0" max="100" value="60"></label><p class="kq">Đĩa xẹp, gai xương mọc ra sau, dây chằng vàng dày lên. Ống sống hẹp từ hai phía, tủy bị ép và thiếu máu. Mỗi lần cúi, ngửa cổ lại ép thêm một chút.</p></div>
     <h2>Hỏi bệnh</h2><ul class="ds"><li>Tay vụng: cài nút, cầm đũa, viết chữ xấu đi</li><li>Đi loạng choạng, hay vấp</li><li>Tê hai bàn tay, dễ nhầm với ống cổ tay</li><li>Tiểu gấp hoặc khó tiểu</li></ul>
-    <h2>Cụm 5 dấu của Cook</h2><p class="phu">Bấm những dấu người bệnh có.</p><div class="chon c5" style="margin-top:.5rem">${['Dáng đi bất thường','Hoffmann','Đảo ngược trâm quay','Babinski','Trên 45 tuổi'].map(t=>`<button type="button" aria-pressed="false">${t}</button>`).join('')}</div><p class="kq k5"></p>
+    <h2>Cụm 5 dấu của Cook</h2><p class="phu">Xác nhận từng tiêu chí. Không dùng để loại trừ chấn thương.</p><div class="chon c5" style="margin-top:.5rem">${['Dáng đi bất thường','Hoffmann','Đảo ngược trâm quay','Babinski','Trên 45 tuổi'].map(t=>`<label>${t}<select class="gd-sel"><option value="">Chưa rõ</option><option value="1">Có</option><option value="0">Không</option></select></label>`).join('')}</div><p class="kq k5"></p>
     <h2>Dấu tủy</h2>${DAUTUY.map(x=>the(x)).join('')}${QUY}
     <h2>Thử tại giường</h2><ul class="ds"><li><b>Nắm mở bàn tay 10 giây:</b> người lớn khỏe làm được trên 20 lần. Chậm là nghi tủy.</li><li><b>Đi nối gót:</b> loạng choạng là dấu sớm.</li><li><b>Romberg:</b> nhắm mắt thì ngã, gợi ý hỏng cột sau.</li></ul>
     <p style="margin-top:1.4rem"><a class="nut" href="#/diem/mjoa">Chấm thang mJOA</a></p><p style="margin-top:.8rem"><a href="#/luudo/phutuy">Lưu đồ phù tủy trên cộng hưởng từ</a></p>`;
     const r=$('input',n),v=()=>{vach(r);$('.a',n).innerHTML=veCoChe('thoaihoa',r.value/100)};r.addEventListener('input',v);v();
-    const c=$('.c5'),k=()=>{const s=$$('[aria-pressed=true]',c).length;$('.k5').innerHTML=`<b>${s} trên 5 dấu.</b> ${s>=3?'Rất gợi ý bệnh lý tủy cổ (tỉ số khả dĩ dương khoảng 31). Chụp cộng hưởng từ cổ.':s===0?'Không có dấu nào thì ít khả năng (tỉ số khả dĩ âm 0,18). Nghi trên lâm sàng thì vẫn chụp.':'Chưa kết luận được. Khám kỹ thêm và cân nhắc chụp cộng hưởng từ.'}`};c.addEventListener('click',e=>{const b=e.target.closest('button');if(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');k()}});k()},
+    const c=$('.c5'),k=()=>{const v=$$('select',c).map(x=>x.value),count=v.filter(Boolean).length;$('.k5').textContent=count<5?'Đã đánh giá '+count+'/5':v.filter(x=>x==='1').length+'/5 tiêu chí. Đối chiếu lâm sàng và hình ảnh.'};c.onchange=k;k()},
   re(){n.innerHTML=`<p class="phu">Xem vùng đau, cơ yếu và đĩa gây ép của từng rễ bằng <a href="#/muc/re">thanh trượt rễ</a>.</p><h2>Cổ</h2>${NGHIEMPHAP.slice(0,2).map(x=>the(x)).join('')}
     <h2>Thắt lưng</h2>${the(NGHIEMPHAP[2],'<div class="sl hinh"></div><label class="keot">Kéo để nâng chân<input type="range" min="0" max="90" value="45"></label><p class="slt"></p>')}${the(NGHIEMPHAP[3])}
     <h2>So nhanh các rễ hay gặp</h2>${bang(['Rễ','Yếu','Phản xạ','Tê'],[['C5','Dạng vai','Nhị đầu','Ngoài cánh tay'],['C6','Duỗi cổ tay','Trâm quay','Ngón cái'],['C7','Duỗi khuỷu','Tam đầu','Ngón giữa'],['C8','Gấp ngón','Không có','Ngón út'],['L3','Duỗi gối','Gối','Trong gối'],['L4','Gập mu, duỗi gối','Gối','Mắt cá trong'],['L5','Duỗi ngón cái, dạng háng','Không có','Mu chân'],['S1','Kiễng chân','Gót','Bờ ngoài bàn chân']])}`;
@@ -419,7 +491,8 @@ function trangPhuluc(t){tabPL=t==='mo'?'mo':'ld';
    <div class="cuoi"><p class="phu">Hình mổ là sơ đồ tự vẽ, giản lược, để nhớ đường vào và chỗ dễ tổn thương. Không thay cho sách mổ và người hướng dẫn.</p></div>`}
 
 /* ---------- lưu đồ ---------- */
-const chonLD={};let kieuLD='buoc',cuonLD=false;
+let soDien=0; // mã lần điền nhóm
+const chonLD={};let kieuLD='buoc',cuonLD=false,gayTu=null;
 /* đặt sẵn câu trả lời rồi mở lưu đồ ở đúng nhánh. tl: {nút: câu trả lời} */
 function moNhanh(id,tl){const N=LD.find(x=>x.id===id).n;chonLD[id]=Object.fromEntries(Object.entries(tl).map(([k,t])=>[k,N[k].ra.findIndex(r=>r[0]===t)]));kieuLD='buoc';cuonLD=true;location.hash='#/luudo/'+id}
 function trangLuudo(id){const L=LD.find(x=>x.id===id);if(!L)return trangPhuluc();const C=chonLD[id]=chonLD[id]||{};
@@ -429,18 +502,26 @@ function trangLuudo(id){const L=LD.find(x=>x.id===id);if(!L)return trangPhuluc()
   const hop=(x,them='')=>`<div class="nut_ ${x.k}"><b>${x.t}</b>${x.nd?`<p>${x.nd}</p>`:''}${them}${lk(x)}${nguonNho(x.ng)}</div>`;
   function duong(){const d=[];let i=L.dau;while(i){const x=L.n[i];d.push(i);if(x.k==='hoi'){if(C[i]===undefined)break;i=x.ra[C[i]][1]}else i=x.tiep}return d}
   function buoc(cuon){const d=duong();
-    n.innerHTML=`<ol class="ld">${d.map((i,j)=>{const x=L.n[i],p=d[j-1],px=p&&L.n[p];
-      return `<li data-i="${i}">${px?`<span class="noil">${px.k==='hoi'?`<i>${px.ra[C[p]][0]}</i>`:''}</span>`:''}${hop(x,x.k==='hoi'?`<div class="chon">${x.ra.map(([t],q)=>`<button type="button" data-i="${i}" data-q="${q}" aria-pressed="${C[i]===q}">${t}</button>`).join('')}</div>`:'')}</li>`}).join('')}</ol>${Object.keys(C).length?'<p style="margin-top:1.3rem"><button type="button" class="nut nhe lai">Làm lại từ đầu</button></p>':''}`;
+    n.innerHTML=boiCanh()+`<ol class="ld">${d.map((i,j)=>{const x=L.n[i],p=d[j-1],px=p&&L.n[p];
+      const xh=x.ndTheo?.[p]?{...x,nd:x.ndTheo[p]}:x;
+      return `<li data-i="${i}">${px?`<span class="noil">${px.k==='hoi'?`<i>${px.ra[C[p]][0]}</i>`:''}</span>`:''}${hop(xh,x.k==='hoi'?`<div class="chon">${x.ra.map(([t],q)=>`<button type="button" data-i="${i}" data-q="${q}" aria-pressed="${C[i]===q}">${t}</button>`).join('')}</div>`:'')}</li>`}).join('')}</ol>${Object.keys(C).length?'<p style="margin-top:1.3rem"><button type="button" class="nut nhe lai">Làm lại từ đầu</button></p>':''}`;
     if(cuon){const c=n.querySelector(`[data-i="${cuon}"]`)?.closest('li')?.nextElementSibling;c&&c.scrollIntoView({block:'nearest',behavior:CUON()})}}
   function toanbo(){const vao={};Object.values(L.n).forEach(x=>{(x.ra||[]).forEach(r=>vao[r[1]]=(vao[r[1]]||0)+1);if(x.tiep)vao[x.tiep]=(vao[x.tiep]||0)+1});
     const xong=new Set(),cho=[];const ten=i=>L.n[i].t;
     const re=(i,goc)=>{if(!goc&&vao[i]>1){if(!xong.has(i)&&!cho.includes(i))cho.push(i);return `<p class="tiepl">Đi tiếp: ${ten(i)}</p>`}
       xong.add(i);const x=L.n[i];return hop(x)+(x.ra?`<div class="nhanhs">${x.ra.map(([t,k])=>`<div class="nhanhl"><span class="noil"><i>${t}</i></span>${re(k)}</div>`).join('')}</div>`:x.tiep?`${vao[x.tiep]>1?'':'<span class="noil"></span>'}${re(x.tiep)}`:'')};
     const thu=Object.keys(L.n);let h=re(L.dau,true);while(cho.length){cho.sort((a,b)=>thu.indexOf(a)-thu.indexOf(b));const i=cho.shift();if(!xong.has(i))h+=`<span class="noil"></span>${re(i,true)}`}
-    n.innerHTML=`<div class="ld ca">${h}</div>`}
+    n.innerHTML=boiCanh()+`<div class="ld ca">${h}</div>`}
   n.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.classList.contains('lai')){Object.keys(C).forEach(k=>delete C[k]);buoc();scrollTo(0,0);return}
     const d=duong(),v=d.indexOf(b.dataset.i);d.slice(v+1).forEach(k=>delete C[k]);C[b.dataset.i]=+b.dataset.q;buoc(b.dataset.i)});
+  /* tóm tắt chỉ đọc khi mở từ máy tính điểm gãy: lấy lại từ lựa chọn hiện tại, không điền hộ tình trạng liệt */
+  function boiCanh(){if(id!=='gay'||!gayTu)return'';const G=DG[gayTu],c=chonDG[gayTu];
+    if(!G)return'';const du=G.g.every((_,i)=>c[i]!==undefined),loi=loiDiem(gayTu,c);
+    if(!du||loi)return`<div class="luu gd-boicanh"><b>Điểm ${G.t} đã thay đổi.</b><p>${loi||'Còn mục chưa chọn.'} Mở lại máy tính để cập nhật trước khi đi tiếp.</p><p><a href="#/diemgay/${gayTu}">Mở ${G.t}</a></p></div>`;
+    const s=G.g.reduce((a,[,ds],i)=>a+ds[c[i]][1],0),kh=G.khac?.(c),[t]=kh||G.kq(s),vung=gayTu==='slic'?'C3–C7':'Ngực, thắt lưng',chonVung=C.a===undefined?null:L.n.a.ra[C.a][0];
+    const tk=G.g.findIndex(([q])=>q==='Thần kinh'),tkT=tk>=0?G.g[tk][1][c[tk]][0]:'';
+    return`<div class="gd-boicanh" role="note"><b>Từ máy tính ${G.t}: ${s} điểm · ${t}</b><ul>${G.g.map(([q,ds],i)=>`<li>${q}: ${ds[c[i]][0]}</li>`).join('')}<li>Vùng: ${vung}${chonVung&&chonVung!==vung?` · <b>đang chọn ${chonVung}, khác vùng của thang điểm</b>`:''}</li></ul><p class="phu">Chỉ đọc. Thần kinh theo thang điểm (${tkT}) không được tự chuyển thành “có liệt” hay “không liệt”. Câu hỏi về tình trạng liệt trong lưu đồ cần chọn sau khi khám.</p><p><a href="#/diemgay/${gayTu}">Sửa điểm ${G.t}</a></p></div>`}
   const ve=()=>kieuLD==='ca'?toanbo():buoc();ve();if(cuonLD){cuonLD=false;const c=$$('.ld>li',n).at(-1);c&&setTimeout(()=>c.scrollIntoView({block:'center'}),0)}}
 
 /* ---------- điểm gãy ---------- */
@@ -452,28 +533,39 @@ function trangDiemgay(k){if(!DG[k])k='tlics';
   function ve(){const G=DG[k],S_=chonDG[k];const n=el('<div class="nd"></div>');$('.nd').replaceWith(n);
     n.innerHTML=`<p class="phu">${G.v}.</p><p class="luu">${KHONGDG}</p>${G.g.map(([t,ds],i)=>`<h3>${t}</h3><div class="chon" data-g="${i}">${ds.map(([x,d],q)=>`<button type="button" data-q="${q}" aria-pressed="${S_[i]===q}">${x} <i>${d}</i></button>`).join('')}</div>`).join('')}<h2>Kết quả</h2><div class="ket"><span class="ais"></span><div><b class="mt"></b><p class="toi"></p></div></div><div class="chepg">${NUTCHEP}</div>${nguonNho(G.ng)}`;
     const f=()=>{const du=G.g.filter((_,i)=>S_[i]===undefined).length,A=$('.ais',n),M=$('.mt',n),P=$('.toi',n);$('.chepg',n).hidden=du>0;
+      const loi=loiDiem(k,S_)
+      if(loi){$('.chepg',n).hidden=true;$('.chepkq',n).onclick=null;A.textContent='!';M.textContent=loi;P.textContent='';bar.textContent='Dữ kiện mâu thuẫn · sửa trước khi tính';return}
       if(du){A.textContent='?';A.style.color='var(--phu)';M.textContent=`Còn ${du} mục chưa chọn`;P.innerHTML='';bar.innerHTML=`<b>Còn ${du} mục chưa chọn</b>`;return}
       const d=G.g.reduce((a,[,ds],i)=>a+ds[S_[i]][1],0),kh=G.khac&&G.khac(S_),[t,c]=kh||G.kq(d);A.textContent=kh&&c==='m'?'!':d;A.style.color=c==='c'?'var(--dung)':c==='x'?'var(--canh)':'';M.textContent=t;bar.innerHTML=`<b>${kh&&c==='m'?'':d+' điểm. '}${t}</b>`;
       const dich=G.den(d,S_),nh=dich.a0==='Có'?'Xem hướng xử trí cột sống dính khớp':dich.d1||dich.c1||(c==='m'&&!kh)?'Xem nhánh này trong lưu đồ':'Mở lưu đồ để cân nhắc tiếp';
-      P.innerHTML=`<button type="button" class="link">${nh}</button>`;$('button',P).onclick=()=>moNhanh('gay',dich);
-      $('.chepkq',n).onclick=()=>chep([`${G.t} (${gioKham()}): ${d} điểm. ${t}.`,...G.g.map(([q,ds],i)=>`${q}: ${ds[S_[i]][0]}`)].join('\n'))};
+      P.innerHTML=`<button type="button" class="link">${nh}</button>`;$('button',P).onclick=()=>{gayTu=k;moNhanh('gay',dich)};
+      $('.chepkq',n).onclick=()=>xemTruoc([`${G.t} (${gioKham()}): ${d} điểm. ${t}.`,...G.g.map(([q,ds],i)=>`${q}: ${ds[S_[i]][0]}`)].join('\n'))};
     $$('.chon',n).forEach(g=>batChon(g,()=>{S_[+g.dataset.g]=$$('button',g).findIndex(b=>b.getAttribute('aria-pressed')==='true');f()}));f()}
   ve()}
 
 /* ---------- các thì mổ ---------- */
 const thiMo={};
 function trangMo(id){const M=MO.find(x=>x.id===id);if(!M)return trangPhuluc('mo');
-  trangTron(mu(M.t,{lui:luiMo,them:`<p>${M.ng}</p>`})+`<div class="nd"><div class="thi"></div><h2>Tóm tắt</h2>${dongs(M.bang)}<h2>Nguồn</h2><p class="nguonn">${M.ngn.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</p></div>`);
+  trangTron(mu(M.t,{lui:luiMo,them:`<p>${M.ng}</p>`})+`<div class="nd">${M.canh?`<div class="gap gd-mocanh" role="note"><b>${M.canh[0]}.</b>${M.canh.slice(1).map(x=>`<p>${x}</p>`).join('')}</div>`:''}<div class="thi"></div><h2>Tóm tắt</h2>${dongs(M.bang)}<h2>Nguồn</h2><p class="nguonn">${M.ngn.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</p></div>`);
   const N=M.thi.length,t=thuoc({n:N,nhom:M.thi.map((_,i)=>[i+1,1]),ten:'Thì mổ',len:'Thì trước',xuong:'Thì sau'}),n=$('.thi');gim(t);
   const ve=i=>{const [ten,m,c,h]=M.thi[i];thiMo[id]=i;t.dat(i,`${i+1}/${N}`,j=>j<i);t.querySelector('input').setAttribute('aria-valuetext',`${i+1}. ${ten}`);
     n.innerHTML=`<h2>${i+1}. ${ten}</h2>${c?`<p class="gap"><b>Coi chừng.</b> ${c}</p>`:''}<div class="hinh cachinh${h.length>1?' doi2':''}">${h.map(f=>f()).join('')}</div><p>${m}</p>${h.some(f=>/m-khe|m-nguy|m-cat/.test(f()))?'<p class="phu" style="margin-top:.5rem">Khoảng trống giữa hai van là đường vào. Vòng đỏ là chỗ dễ tổn thương. Viền đỏ đứt là phần đã cắt.</p>':''}`};
   t.khi=i=>{const y=$('.thi').getBoundingClientRect().top;ve(i);if(y<0)scrollTo(0,scrollY+y-8)};ve(thiMo[id]||0)}
 
 /* ---------- điều hướng ---------- */
-function di(){don&&don();don=null;SAN.khiSan=null;$('.tbao')?.remove();$$('dialog[open]').forEach(d=>d.close());document.body.classList.remove('cosan');const [,a='',b,c,k4]=location.hash.split('/');
-  $$('nav a').forEach(x=>x.dataset.k===(a==='muc'?'':['luudo','mo','diemgay'].includes(a)?'phuluc':a)?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+function di(){don&&don();don=null;SAN.khiSan=null;$('.tbao')?.remove();$$('dialog[open]').forEach(d=>d.close());document.body.classList.remove('cosan','gd-compact');const [,a='',b,c,k4]=(location.hash||'#/tim').split('/');
+  $$('nav a').forEach(x=>x.dataset.k===(a==='muc'?'':a==='diemgay'?'diem':['luudo','mo'].includes(a)?'phuluc':a)?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
   document.title={tim:'Tìm mức',diem:'Chấm điểm',benh:BENH[b]?.[0]||'Bệnh cảnh',phuluc:'Phụ lục',luudo:LD.find(x=>x.id===b)?.t,mo:MO.find(x=>x.id===b)?.t,diemgay:'Máy tính điểm gãy'}[a]||'Khám cột sống';scrollTo(0,0);
-  a==='tim'?trangTim():a==='diem'?trangDiem(b):a==='benh'?trangBenh(b):a==='phuluc'?trangPhuluc(b):a==='luudo'?trangLuudo(b):a==='mo'?trangMo(b):a==='diemgay'?trangDiemgay(b):trangMuc(b,c&&decodeURIComponent(c),k4)}
+  a==='tim'?trangTim():a==='diem'?trangDiem(b):a==='benh'?trangBenh(b):a==='phuluc'?trangPhuluc(b):a==='luudo'?trangLuudo(b):a==='mo'?trangMo(b):a==='diemgay'?trangDiemgay(b):trangMuc(b,c&&decodeURIComponent(c),k4)
+  thanhCa(a)
+}
+/* Thanh ca: cảnh báo khẩn và nút Ca mới nằm ngoài vùng nội dung, nên không mất khi lưu đồ, điểm gãy hay thì mổ vẽ lại. */
+function thanhCa(a){$$('.gd-ca').forEach(x=>x.remove());
+  const al=a==='tim'?[]:canhBao(D),coMoi=!!$('.moi',app);if(!al.length&&coMoi)return;
+  const t=el('<div class="gd-ca"></div>');
+  if(al.length)t.append(el(`<a class="gd-warn" href="#/tim" role="alert"><span class="gd-wi" aria-hidden="true">!</span><span class="gd-wt"><b>Cần đánh giá khẩn</b><small>${al.map(x=>x.split(' · ')[0]).join(' · ')}</small></span><span class="gd-wx">Xem ngay</span></a>`));
+  if(!coMoi)t.append(el('<button type="button" class="nut nhe moi">Ca mới</button>'));
+  const nd=$('.nd',app);nd?nd.before(t):app.prepend(t)}
 addEventListener('hashchange',di);di();
 RONG.addEventListener('change',()=>{if(/^#\/diem/.test(location.hash)&&tabDiem==='day')di()}); // xoay máy: bảng đủ mới có hình hoặc bỏ hình
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
