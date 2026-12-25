@@ -39,7 +39,7 @@ function truc(o){
   const khe=(o.khe||[]).map(([S,T,w1,w2,d,van=true])=>{const dx=T[0]-S[0],dy=T[1]-S[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,X=S[0]+dx*d,Y=S[1]+dy*d,w=w1+(w2-w1)*d;
     const a=[S[0]+nx*w1,S[1]+ny*w1],b=[S[0]-nx*w1,S[1]-ny*w1],c=[X-nx*w,Y-ny*w],e=[X+nx*w,Y+ny*w];const f=p=>p.map(tron1).join(' ');
     return `<path class="m-khe" d="M${f(a)}L${f(b)}L${f(c)}L${f(e)}Z"/>${van?`<path class="m-van" d="M${f([a[0]-dx/l*9,a[1]-dy/l*9])}L${f(e)}M${f([b[0]-dx/l*9,b[1]-dy/l*9])}L${f(c)}"/>`:''}`}).join('');
-  const tren=new Set(o.tren||['cung','dia','vang','tkn','xuong']);const vl=(k,h)=>{if((o.an||[]).includes(k))return'';const d=o.dich&&o.dich[k];return `<g class="${o.sang&&o.sang.includes(k)?'m-sang':''}"${d?` transform="translate(${d[0]} ${d[1]})${d[2]?` translate(180 98) scale(${d[2]} 1) translate(-180 -98)`:''}"`:''}>${h}</g>`};
+  const tren=new Set(o.tren||['cung','dia','vang','tkn','xuong']);const vl=(k,h)=>{if((o.an||[]).includes(k))return'';const d=o.dich&&o.dich[k];return `<g class="${o.sang&&o.sang.includes(k)?'m-sang':''}"${d?` transform="translate(${d[0]} ${d[1]})${d[2]?` translate(180 98) scale(${d[2]} ${d[3]||1}) translate(-180 -98)`:''}"`:''}>${h}</g>`};
   for(const [k,h] of L)if(!tren.has(k))s+=vl(k,h);
   s+=khe;for(const [k,h] of L)if(tren.has(k))s+=k==='dia'&&o.than?THANDOT:vl(k,h);
   s+=(o.cat||[]).map(d=>`<path class="m-cat" d="${d}"/>`).join('')+(o.them||'')+(o.nguy||[]).map(([x,y,r])=>O_('m-nguy',x,y,r)).join('');
@@ -62,10 +62,10 @@ function matSau(o){ // v:'L'|'C', b:[bước…]
       if(i<2)s+=`<rect class="v-dia" x="128" y="${y+32}" width="104" height="17" rx="7"/>`}
     else for(const b of [-1,1])s+=`<path class="v-reo" style="stroke-width:5" d="M${180+b*18} ${y+22}L${180+b*76} ${y+34}"/>`}
   if(L)s+=`<path class="v-bao" d="M166 0V272H194V0Z" style="opacity:.8"/>`;
-  for(let i=0;i<n;i++){const y=Y(i),cat=has('bansong')&&(L?i===1:true),cua=has('banle');
+  for(let i=0;i<n;i++){const y=Y(i),cat=has('bansong')&&(L?i===1:true),cua=has('banle'),nguc=L&&ten[i][0]==='D'; // đốt ngực: mỏm ngang ngắn, chếch lên; điểm vào cao và gần đường giữa hơn
     if(L){
       for(const b of [-1,1]){const mk=has('khop')&&b===1&&i===1; // cắt mấu khớp dưới L4 bên phải hình
-        s+=`<path class="v-xuong" d="${cap(180+b*30,y-13,8,180+b*70,y-18,6)}"/>`;
+        s+=`<path class="v-xuong" d="${nguc?cap(180+b*30,y-13,7.5,180+b*53,y-21,6):cap(180+b*30,y-13,8,180+b*70,y-18,6)}"/>`;
         s+=E_('v-xuong',180+b*27,y-22,10,14);
         if(!(mk)&&!(cat&&has('hai')))s+=E_('v-xuong',180+b*22,y+27,9,15);else s+=`<ellipse class="m-cat" cx="${180+b*22}" cy="${y+27}" rx="9" ry="15"/>`;}
       if(!cat){let d=`M156 ${y-14}Q180 ${y-22} 204 ${y-14}L200 ${y+22}Q180 ${y+30} 160 ${y+22}Z`;s+=`<path class="v-xuong" d="${d}"/>`;
@@ -78,7 +78,7 @@ function matSau(o){ // v:'L'|'C', b:[bước…]
       else if(cua)s+=`<g transform="translate(-9 0) skewX(-6)"><path class="v-xuong" d="M${152+y*.1} ${y-14}H${206+y*.1}V${y+14}H${152+y*.1}Z"/></g><rect class="m-dau" x="203" y="${y-3}" width="20" height="6" rx="2"/>`;
       else s+=`<path class="v-xuong" d="M144 ${y-13}Q180 ${y-19} 216 ${y-13}V${y+13}Q180 ${y+20} 144 ${y+13}Z"/><path class="v-xuong" d="M174 ${y-4}H186L190 ${y+22}H183L180 ${y+15} 177 ${y+22}H170Z"/>`;
       if(has('ovuong'))for(const b of [-1,1])s+=`<path class="m-luoi" d="M${b<0?126:234} ${y-21}V${y+21}M${b<0?108:216} ${y}H${b<0?144:252}"/>`}
-    const ex=L?35:55,ey=L?-15:-3,bo=has('vitgay')?-1:i===1&&has('tang')?i:-1;
+    const ex=nguc?29:L?35:55,ey=nguc?-22:L?-15:-3,bo=has('vitgay')?-1:i===1&&has('tang')?i:-1;
     if(has('diem'))for(const b of [-1,1])s+=`<path class="m-diem" d="M${180+b*(L?ex:52)-6} ${y+ey}h12M${180+b*(L?ex:52)} ${y+ey-6}v12"/>`;
     if(has('huong'))for(const b of [-1,1])s+=L?'':mui(`M${180+b*52} ${y-3}L${180+b*66} ${y-19}`);
     if(has('vit')&&!(o.bo||[]).includes(i))for(const b of [-1,1])s+=O_('m-dau',180+b*(L?ex:52),y+ey,7.5)+`<path class="m-ren" style="stroke-width:3;stroke-dasharray:none" d="M${180+b*(L?ex:52)-4} ${y+ey}h8"/>`}

@@ -294,3 +294,7 @@ svg .v-hong *{fill:var(--dong);opacity:.45}.v-tuyd{fill:var(--tk);opacity:.85}.v
 @media(max-width:23rem){.vien button{padding-inline:.55rem}.che button{padding-inline:.5rem;font-size:1.02rem}.san-dau{padding-inline:.8rem .4rem}.dongs>div{grid-template-columns:6.6rem 1fr}}
 @media(prefers-reduced-motion:reduce){.dg{animation:none!important;transform:rotate(var(--den))}.dg.bua{transform:none}*{transition:none!important}.the[open]{animation:none}}
 @media print{nav,.gim,.san,.tbao{display:none}}
+
+/* ô do máy điền: nhạt hơn ô người khám tự chạm */
+.phieu button.may,.phieuo.may{font-weight:400!important;box-shadow:inset 0 0 0 1px var(--ke)!important}.may.v-0{background:color-mix(in srgb,var(--domat) 26%,var(--mat))!important;color:var(--muc)!important}.may.v-2,.may.v-5{background:color-mix(in srgb,var(--ndung) 42%,var(--mat))!important}.may.v-1,.may.v-3,.may.v-4{background:color-mix(in srgb,var(--ncanh) 42%,var(--mat))!important}.may.v-c1,.may.v-c2{background:color-mix(in srgb,var(--d-giam) 36%,var(--mat))!important;color:var(--muc)!important}
+.kqm p a+a{margin-left:1rem}

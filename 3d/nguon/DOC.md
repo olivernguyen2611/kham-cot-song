@@ -7,3 +7,5 @@
 - Đổi tệp trong `3d/` thì tăng `M` trong `sw.js` và `BAN3D` trong `khung.js`.
 
 Phần không có trong BodyParts3D, tự dựng: tủy, rễ, đuôi ngựa, nhân đĩa thoát vị, cơ lưng rộng, các lớp cân.
+
+Cơ cạnh sống: `nhom.py` cho một nhóm `lungsau`; sau khi gói, nhóm này được chia thành `ls0`–`ls10` theo độ cao thân đốt (bước cuối, chỉ đổi mã nhóm trong `co.bin` và `nhom.json`). Tối đa 64 nhóm, đang dùng đủ 64.

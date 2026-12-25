@@ -24,7 +24,7 @@ function hinhNguoi(){
    <g class="da" clip-path="url(#${id}b)"><g transform="translate(724)">${vung(THAN.da.B,'B')}</g></g><g class="nen"><path class="toc" d="${THAN.toc.B[0]}"/></g><g class="co">${co('B')}</g><path class="vienn" d="${THAN.vien[1]}"/></g>
   <g class="yen da">${yen}<circle class="hm" cx="694" cy="1090" r="9"/></g>
   <text x="364" y="1400" class="n"></text>
-  <text x="694" y="1262" class="n">Đáy chậu</text>
+  <text x="694" y="1262" class="n">Đáy chậu</text><text x="600" y="978" class="n e">Trái</text><text x="788" y="978" class="n s">Phải</text>
   <text x="250" y="150" class="n e">Phải</text><text x="478" y="150" class="n s">Trái</text><text x="${1084+LUI-114}" y="150" class="n e">Trái</text><text x="${1084+LUI+114}" y="150" class="n s">Phải</text>
   <text x="560" y="250" class="n e">Trước</text><text x="826" y="250" class="n s" >Sau</text>
   <g class="diem"></g></svg>`)}

@@ -88,6 +88,7 @@ const trongKhoang=(k,a,b)=>vt(k)>=vt(a)&&vt(k)<=vt(b);
    co {R:{vai:'yeu'|'bt'},L:{}}   px {R:{nd:'giam'|'tang'|'bt'},L:{}}
    tuy [hoffmann,babinski,clonus,dang]   tron [bi,yen,hm]
    Trọng số tự đặt theo rễ chi phối, chưa được kiểm định trên bệnh nhân. */
+const laTayPX=k=>k==='nd'||k==='tq'||k==='td';
 function timMuc(d){
   const B=['R','L'],kia={R:'L',L:'R'},kq=[];
   const trangCo=b=>Array.isArray(d.co[b])?Object.fromEntries(d.co[b].map(k=>[k,'yeu'])):d.co[b];
@@ -124,7 +125,15 @@ function timMuc(d){
   const coMuc=B.some(b=>muc[b]!==null),coThan=B.some(b=>than[b].length),thanHai=B.every(b=>than[b].length);
 
   /* 3. dấu nào nói lên tủy */
-  const umn=d.tuy.some(x=>x!=='dang')||tang.length>0,dang=d.tuy.includes('dang');
+  const thapRo=d.tuy.some(x=>x!=='dang'),umn=thapRo||tang.length>0,dang=d.tuy.includes('dang');
+  /* chỉ có phản xạ tăng, không kèm dấu nào khác: nhiều người khỏe cũng vậy, chưa gọi là tủy */
+  if(tang.length===n){
+    const ten=k=>PHANXA[k].t.toLowerCase(),ks=[...new Set(tang.map(x=>x.k))],co=(k,b)=>tang.some(x=>x.k===k&&x.b===b),mot=ks.filter(k=>!(co(k,'R')&&co(k,'L'))),lech=mot.length>0;
+    const chan=ks.some(k=>k==='goi'||k==='got'),tay=ks.some(k=>['nd','tq','td'].includes(k)),tayTot=tot.some(x=>x.loai==='px'&&laTayPX(x.k));
+    kq.push({loai:'soi',lech,gap:false,vi:lech?'Phản xạ tăng ở một bên thì đáng chú ý hơn tăng đều hai bên.':'Phản xạ tăng đều hai bên gặp ở nhiều người khỏe. Trong nghiên cứu có đối chứng của Rhee (2009), riêng phản xạ tăng không phân biệt được người ép tủy cổ với người thường.',
+      kh:ks.map(k=>`Phản xạ ${ten(k)} tăng ${mot.includes(k)?'bên '+TENBEN[co(k,'R')?'R':'L']:'hai bên'}`),
+      kg:[...mot.filter(k=>!tot.some(x=>x.loai==='px'&&x.k===k)).map(k=>`Chưa ghi phản xạ ${ten(k)} bên ${TENBEN[co(k,'R')?'L':'R']}: gõ lại để so hai bên`),...(chan&&!tay&&tayTot?['Tay bình thường mà chân tăng: khám kỹ mức cảm giác ở thân']:[])]});
+    return{n,kq,nghiTuy:false,tron:false}}
   const tayHai=B.every(b=>dau.some(x=>x.b===b&&laTay(x))||sau[b]?.tay==='mat');
   const tayChan=ai(x=>vd(x)&&laTay(x))&&ai(x=>vd(x)&&laChan(x));
   const thanChan=coThan&&ai(yeuChan);
@@ -136,17 +145,29 @@ function timMuc(d){
   for(const b of B){const o=kia[b],y=dem(b,x=>yeuChan(x)||yeuTay(x)),yo=dem(o,x=>yeuChan(x)||yeuTay(x));
     const doiBen=chiDN(o)&&!chiDN(b)||(muc[o]===null&&muc[b]===null&&dn[o].length>=3&&!dn[b].length);
     if(doiBen&&sau[o]?.chan!=='mat'&&(sau[b]?.chan==='mat'||(y>0&&y>2*yo)))bs=b}
-  const manh=umn||coMuc||thanHai||thanChan||tayChan||tayHai||tronTuy||cotSau||!!bs;
+  /* tê kiểu găng và tất: hai bàn tay và hai chân cùng tê ở ngọn, không yếu cơ gốc chi, không dấu tủy */
+  const teTay=B.every(b=>hop[b].some(i=>i>=vt('C6')&&i<=vt('C8'))),teChan=B.every(b=>hop[b].some(i=>i>=vt('L4')&&i<=vt('S2')));
+  const gotHai=bi(x=>x.loai==='px'&&x.k==='got'),matPX=gotHai||bi(x=>x.loai==='px');
+  const gangTat=teTay&&teChan&&!umn&&!coMuc&&!coThan&&!tron&&!ai(x=>x.loai==='da'&&(vt(x.k)<vt('C6')||(vt(x.k)>D1&&vt(x.k)<vt('L4'))));
+  const daDay=gangTat&&matPX&&!ai(x=>x.loai==='co'&&!['ng','nx','cg','cai','cn'].includes(x.k));
+  const khongTe=!B.some(b=>hop[b].length)&&!matSau.length&&!tron;
+  const gbs=!umn&&khongTe&&bi(yeuChan)&&bi(x=>x.loai==='px');
+  /* mất sâu hai chân, có dấu tháp mà mất phản xạ gót: tủy sau bên kèm dây thần kinh, kiểu thiếu B12 */
+  const b12=sauChanHai&&thapRo&&gotHai&&!coMuc&&!coThan;
+  const manh=!daDay&&(umn||coMuc||thanHai||thanChan||tayChan||tayHai||tronTuy||cotSau||!!bs);
+  if(daDay)kq.push({loai:'dtk',gap:false,vi:'Tê ở ngọn cả tay lẫn chân, đều hai bên, mất phản xạ. Hay gặp nhất là do tiểu đường.',kh:['Tê hai bàn tay và hai chân kiểu găng và tất',...(gotHai?['Mất hoặc giảm phản xạ gót hai bên']:['Giảm phản xạ hai bên'])],
+    kg:['Có đau lưng, rối loạn tiểu hoặc tê đáy chậu: nghĩ lại tới đuôi ngựa',...(dang?['Đi loạng choạng cũng gặp ở bệnh đa dây thần kinh, nhưng phải loại trừ ép tủy cổ trước']:[]),...(ai(x=>x.loai==='co')?['Yếu tăng trong vài ngày: nghĩ Guillain-Barré, theo dõi hô hấp']:[])]});
 
+  const GBS='Yếu tăng nhanh trong vài ngày, mất phản xạ mà không tê: nghĩ Guillain-Barré. Theo dõi hô hấp, đo dung tích sống';
   if(manh){
     const y={loai:'tuy',kh:[],kg:[],gap:false,umn,tron};
     /* mức cao nhất có dấu tại chỗ. Cơ do hai rễ chi phối thì lấy rễ thấp hơn, trừ khi rễ đó đã thử là bình thường */
-    const rotTot=new Set(tot.filter(x=>x.loai==='co').flatMap(x=>Object.keys(x.r).filter(k=>x.r[k]>=2)));
-    const noi=x=>{const c=Object.keys(x.r).filter(k=>x.r[k]>=1.4),l=c.filter(k=>!rotTot.has(k));return Math.max(...(l.length?l:c).map(vt))};
+    const rotTot=Object.fromEntries(B.map(b=>[b,new Set(tot.filter(x=>x.b===b&&x.loai==='co').flatMap(x=>Object.keys(x.r).filter(k=>x.r[k]>=2)))])); // riêng từng bên
+    const noi=x=>{const c=Object.keys(x.r).filter(k=>x.r[k]>=1.4),l=c.filter(k=>!rotTot[x.b].has(k));return Math.max(...(l.length?l:c).map(vt))};
     let cao=null,vi=[],caoChiChan=true,caoDN=false;
     const xet=(i,t,chan,z)=>{if(cao===null||i<cao){cao=i;vi=[t];caoChiChan=chan;caoDN=!!z}else if(i===cao){if(!vi.includes(t))vi.push(t);caoChiChan=caoChiChan&&chan;caoDN=caoDN&&!!z}};
-    for(const x of dau)if(!(bs&&x.dn))xet(noi(x),x.t,x.loai==='co'&&laChan(x),x.dn);
-    if(cao===null)for(const x of dau)xet(noi(x),x.t,false,x.dn);
+    for(const x of dau)if(!(bs&&x.dn)&&!(b12&&laChan(x)))xet(noi(x),x.t,x.loai==='co'&&laChan(x),x.dn);
+    if(cao===null&&!b12)for(const x of dau)xet(noi(x),x.t,false,x.dn);
     const tren={nd:'C5',tq:'C6',td:'C7',goi:'L2',got:'S1'};let tr=null;const xt=(k,t)=>{const i=vt(k);if(tr===null||i<tr.i)tr={i,t}};
     tang.forEach(x=>xt(tren[x.k],`Phản xạ ${PHANXA[x.k].t.toLowerCase()} tăng`));
     if(d.tuy.includes('hoffmann'))xt('C8','Hoffmann dương tính');if(d.tuy.includes('babinski'))xt('L5','Babinski dương tính');if(d.tuy.includes('clonus'))xt('S1','Rung giật bàn chân');
@@ -161,7 +182,8 @@ function timMuc(d){
     y.kieuMuc=caoChiChan&&!coMuc&&!coThan&&(umn||tron)&&cao!==null&&cao>D12?'chan':taiCho?'doan':tr?'tren':'chua';
     /* kiểu tổn thương */
     const yT=dem('R',yeuTay)+dem('L',yeuTay),yC=dem('R',yeuChan)+dem('L',yeuChan),dnHai=B.every(b=>chiDN(b)||(muc[b]===null&&dn[b].length>=3)),sauTot=B.every(b=>sau[b]?.chan==='bt'),chanTot=B.every(b=>tot.some(x=>x.b===b&&x.loai==='co'&&laChan(x)));
-    if(bs)y.kieu={k:'bs',b:bs,t:`Gợi ý nửa tủy bên ${TENBEN[bs]} (Brown-Séquard)`,v:`Bên ${TENBEN[bs]} ${sau[bs]?.chan==='mat'?'mất cảm giác sâu':'yếu'}, bên ${TENBEN[kia[bs]]} mất đau, nhiệt.`};
+    if(b12)y.kieu={k:'sa',t:'Nghĩ thiếu vitamin B12',v:'Mất cảm giác sâu hai chân, có dấu tháp mà lại mất phản xạ gót: cột sau, bó tháp và dây thần kinh cùng bị. Thử B12, đồng; hỏi ăn chay trường, cắt dạ dày, hít khí cười. Vẫn chụp cộng hưởng từ để loại trừ ép tủy.'};
+    else if(bs)y.kieu={k:'bs',b:bs,t:`Gợi ý nửa tủy bên ${TENBEN[bs]} (Brown-Séquard)`,v:`Bên ${TENBEN[bs]} ${sau[bs]?.chan==='mat'?'mất cảm giác sâu':'yếu'}, bên ${TENBEN[kia[bs]]} mất đau, nhiệt.`};
     else if(dnHai&&coMuc&&sauTot)y.kieu={k:'tr',t:'Gợi ý hội chứng tủy trước',v:'Mất đau, nhiệt hai bên mà cảm giác sâu còn.'};
     else if(cotSau&&!coMuc)y.kieu={k:'sa',t:'Gợi ý hội chứng tủy sau',v:'Chỉ mất cảm giác sâu hai bên. Không do chấn thương thì nghĩ thiếu vitamin B12, giang mai thần kinh.'};
     else if(B.every(b=>dem(b,yeuTay))&&!coMuc&&(yC?yT>=yC+3:chanTot))y.kieu={k:'tt',t:'Gợi ý hội chứng tủy trung tâm',v:'Tay yếu hơn chân, hai bên.'};
@@ -170,7 +192,7 @@ function timMuc(d){
     else if(dnHai&&coMuc&&!sauChanHai)y.goi='Thử cảm giác sâu ở ngón chân cái. Còn thì nghĩ hội chứng tủy trước.';
     else{const m1=B.find(b=>muc[b]!==null&&muc[kia[b]]===null&&dem(kia[b],yeuChan)>2*dem(b,yeuChan));if(m1)y.goi=`Yếu bên ${TENBEN[kia[m1]]} mà tê bên ${TENBEN[m1]}: nghĩ nửa tủy. Thử riêng đau nhiệt (kim) và cảm giác sâu (ngón chân cái) ở từng bên.`}
     /* lý lẽ */
-    if(umn)y.kh.push('Có dấu tháp');
+    if(umn)y.kh.push(thapRo?'Có dấu tháp':'Phản xạ tăng');if(b12)y.kh.push('Mất cảm giác sâu ở hai ngón chân cái','Mất phản xạ gót hai bên');
     for(const b of B)if(muc[b]!==null&&!(b==='L'&&muc.R===muc.L))y.kh.push(`${chiDN(b)?'Mất đau, nhiệt':'Mất cảm giác'} từ ${MUC[muc[b]]} trở xuống, ${muc.R===muc.L&&chiDN('R')===chiDN('L')?'hai bên':'bên '+TENBEN[b]}`);
     if(!coMuc&&thanHai)y.kh.push('Dải mất cảm giác ở thân cả hai bên');else if(!coMuc&&coThan)y.kh.push('Mất cảm giác ở thân');
     if(tayChan)y.kh.push('Cả tay và chân cùng bị');else if(tayHai)y.kh.push('Hai tay cùng bị');
@@ -181,7 +203,11 @@ function timMuc(d){
     const chiTay=tayHai&&!umn&&!coMuc&&!coThan&&!tron&&!ai(x=>laChan(x)&&!laTay(x));y.chiTay=chiTay;
     if(!umn&&!chiTay&&(ai(yeuTay)||ai(yeuChan)))y.kg.push('Chưa thấy dấu tháp. Vừa mới chấn thương thì có thể đang sốc tủy');
     if(chiTay)y.kg.push('Ống cổ tay hai bên hoặc hẹp lỗ liên hợp hai bên cũng làm hai tay cùng tê');
-    if(!umn&&!coMuc&&!coThan&&B.every(b=>dau.filter(x=>x.b===b&&x.loai==='px').length>=2))y.kg.push('Mất phản xạ nhiều nơi mà không có mức cảm giác: nghĩ thêm bệnh đa dây thần kinh, Guillain-Barré nếu liệt lan nhanh trong vài ngày');
+    if(gbs)y.kg.push(GBS);
+    else if(!umn&&!coMuc&&!coThan&&B.every(b=>dau.filter(x=>x.b===b&&x.loai==='px').length>=2))y.kg.push('Mất phản xạ nhiều nơi mà không có mức cảm giác: nghĩ thêm bệnh đa dây thần kinh, Guillain-Barré nếu liệt lan nhanh trong vài ngày');
+    if(gangTat)y.kg.push('Tê kiểu găng và tất: nghĩ thêm bệnh đa dây thần kinh (tiểu đường, rượu, thiếu B12). Thử phản xạ gót');
+    if(sauChanHai&&!b12&&!coMuc)y.kg.push('Mất cảm giác sâu hai chân: thử thêm B12');
+    if(umn&&khongTe&&ai(x=>x.loai==='co'&&['ng','nx','nd'].includes(x.k)))y.kg.push('Yếu bàn tay, có dấu tháp mà không tê: nghĩ thêm bệnh nơron vận động. Tìm teo cơ, giật bó cơ ở lưỡi, tay và chân');
     if(!bs&&B.some(b=>!dau.some(x=>x.b!==b)&&dem(b,yeuTay)&&dem(b,yeuChan)))y.kg.push('Tay và chân cùng một bên: loại trừ tổn thương não trước, nhìn mặt và nghe nói');
     if(coMuc&&!taiCho)y.kg.push('Mức cảm giác ở thân có thể thấp hơn chỗ tổn thương nhiều đoạn');
     y.gap=tron||((ai(yeuTay)||ai(yeuChan))&&!chiTay);
@@ -189,20 +215,28 @@ function timMuc(d){
   }
   /* 4. đuôi ngựa */
   const haiChan=B.every(b=>dau.some(x=>x.b===b&&laChan(x)));
-  if(!manh&&(tron||haiChan)){
+  if(!manh&&!daDay&&(tron||haiChan)){
     const y={loai:'duoi',som:!tron,kh:[],kg:[],gap:true};
+    y.don=n===1&&d.tron.length===1&&bt;                                   // chỉ bí tiểu, không dấu nào khác
+    y.dui=bi(x=>x.loai==='co'&&['hg','kh','gd'].includes(x.k))||B.some(b=>hop[b].includes(vt('L2'))&&hop[b].length>5);
+    /* mọi dấu ở chân hai bên cùng hợp một rễ thì gọi tên rễ và đĩa */
+    if(haiChan&&!y.dui){const ds=dau.filter(laChan),hop1=['L4','L5','S1'].filter(k=>ds.every(x=>(x.r[k]||0)>=.8)).map(k=>[k,ds.reduce((a,x)=>a+x.r[k],0)]).sort((a,b)=>b[1]-a[1])[0];
+      if(hop1&&!(ds.every(x=>x.loai==='px')))y.re=hop1[0]}
     if(yen)y.kh.push('Tê vùng yên ngựa');if(bt)y.kh.push('Bí tiểu hoặc tiểu không kiểm soát');if(d.tron.includes('hm'))y.kh.push('Giảm trương lực hậu môn');
     if(bi(x=>x.loai==='px'&&x.k==='got'))y.kh.push('Giảm phản xạ gót hai bên');
     if(haiChan)y.kh.push(tron?'Triệu chứng cả hai chân':'Tê hoặc yếu cả hai chân');
-    if(bi(x=>x.loai==='co'&&['hg','kh','gd'].includes(x.k))||B.some(b=>hop[b].includes(vt('L2'))&&hop[b].length>5))y.kg.push('Bị lên tới đùi: có thể là nón tủy hoặc tủy ngực. Thử kim ở thân để tìm mức cảm giác');
+    if(y.re)y.kh.push(`Hợp với rễ ${y.re} hai bên: nghĩ đĩa ${{L4:'L3–L4',L5:'L4–L5',S1:'L5–S1'}[y.re]} thoát vị giữa hoặc hẹp ống sống`);
+    if(y.don)y.kg.push('Không kèm dấu nào khác: nghĩ thêm tuyến tiền liệt, nhiễm trùng tiểu, táo bón, thuốc (opioid, kháng cholinergic, kháng histamin)');
+    if(gbs)y.kg.push(GBS);
+    if(y.dui)y.kg.push('Bị lên tới đùi: có thể là nón tủy hoặc tủy ngực. Thử kim ở thân để tìm mức cảm giác');
     if(!tron)y.kg.push('Chưa có rối loạn cơ tròn. Hỏi kỹ: buồn tiểu, dòng tiểu, cảm giác khi lau hậu môn');
     if(!tron&&bi(x=>x.k==='S1'||x.k==='S2'||x.k==='got'||x.k==='cn'))y.kg.push('Tê kiểu đi tất, không đau lưng: nghĩ thêm bệnh đa dây thần kinh (tiểu đường, rượu, thiếu B12)');
     kq.push(y);
   }
   /* 5. chỉ đi loạng choạng, tay vụng */
-  if(!manh&&dang)kq.push({loai:'tuy',kieuMuc:'hoi',kh:['Đi loạng choạng, tay vụng'],kg:[],gap:false,umn:false,tron:false,cao:null,tren:null,vi:[]});
+  if(!manh&&dang)kq[daDay?'unshift':'push']({loai:'tuy',kieuMuc:'hoi',kh:['Đi loạng choạng, tay vụng'],kg:[],gap:false,umn:false,tron:false,cao:null,tren:null,vi:[]});
   /* 6. một bên: dải ở thân, dây thần kinh ngoại biên, rễ */
-  const boRe=manh||(haiChan&&!manh);
+  const boRe=manh||haiChan||daDay;
   if(!manh)for(const b of B)if(than[b].length&&!(hop[b].includes(D1)&&than[b].every(i=>i<=D2+1)))kq.push({loai:'dai',b,k:than[b].map(i=>MUC[i])});
   if(!boRe){
     for(const b of B){const ds=dau.filter(x=>x.b===b&&!(x.loai==='da'&&trongKhoang(x.k,'D2','D12')));if(!ds.length)continue;const c=trangCo(b);

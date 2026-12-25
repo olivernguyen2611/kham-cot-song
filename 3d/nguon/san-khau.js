@@ -39,7 +39,8 @@ export class SanKhau{
     const c=this.vX.userData.u.uMau.value;for(let i=0;i<64;i++)c[i].set(i<32?MAU.xuong:MAU.dia).lerp(mau('#d98a6a'),s[i]*.55);
     this.datNhin(nhanh);this.goi()}
   datCo(nhanh){if(!KHO.co||!this.mCo||!this.t)return;['R','L'].forEach((b,i)=>{const u=this.mCo[i].material.userData.u.uMau.value;this.coDich??=[[],[]];KHO.co.N.forEach(([k,r],j)=>{const c=this.t.coTen?this.t.coTen(k,b):r&&this.t.co?this.t.co(r.split(' '),b):'';this.coDich[i][j]=mau(c?MAU[c]||c:j?'#ead9cd':MAU.su);if(nhanh)u[j].copy(this.coDich[i][j])})})}
-  async datLop(l,nhanh){this.lop=l;if(l==='co'){await taiCo();if(!this.mCo){this.mCo=['R','L'].map((b,i)=>{const m=new Mesh(KHO.co.g,vlTheoId(64,{roughness:.55,clearcoat:.28}));if(i){m.scale.x=-1;m.position.x=2*XM}m.userData.b=b;m.visible=false;this.nguoi.add(m);return m});this.datCo(true)}}
+  async datLop(l,nhanh){this.lop=l;this.tren=l==='xuong'?this.nutTren??46:0; // hàng nút hướng nhìn nằm trên cùng khi xem xương
+    if(l==='co'){await taiCo();if(!this.mCo){this.mCo=['R','L'].map((b,i)=>{const m=new Mesh(KHO.co.g,vlTheoId(64,{roughness:.55,clearcoat:.28}));if(i){m.scale.x=-1;m.position.x=2*XM}m.userData.b=b;m.visible=false;this.nguoi.add(m);return m});this.datCo(true)}}
     if(l!=='xuong')this.b.tron=l==='co'?1:0;this.b.e=l==='xuong'?1:0;if(nhanh||GON.matches){this.a.tron=this.b.tron;this.a.e=this.b.e}this.datNhin();this.goi()}
   xoayCot(g){this.xoayX=kep(g,-1.25,1.25);this.datNhin();this.goi()}
   nhin(k){this.kieuNhin=k;this.xoayX=0;this.datNhin();this.goi()}
@@ -56,7 +57,7 @@ export class SanKhau{
   /* ---- bố cục: [x,y,w,h] theo px ---- */
   boCuc(e=this.a.e){const {w,h}=this,g=em(kep(e));if(this.chiXuong)return{X:[0,0,w,h],P:null,C:null};if(!this.giua){const c=w/2;return{T:[tron(0,-c,g),0,c,h],S:[tron(c,w,g),0,c,h],X:null,P:null}}
     const bw=Math.round(Math.min(w*.362,(h-8-(this.t?.ne||0))*.402+(this.t?.ne?0:w*.02))),nb=Math.min(bw,Math.round(h*.43)),cw=Math.min(w-2*nb,Math.max(w-2*bw,h*.42)),x0=(w-cw)/2,r=this.dia?Math.min(cw*.27,h*.088,20+h*.03):0,cl=this.cl=Math.min(1.35,Math.max(1,h/520)),cap=this.nhan?36*cl:0,xh=h-(r?r*2+24:6)-cap;
-    return{T:[tron(x0-nb,-nb*1.2,g),0,nb,h],S:[tron(x0+cw,w+nb*.2,g),0,nb,h],X:[tron(x0,0,g),tron(2,0,g),tron(cw,w,g),tron(xh,h,g)],P:r?[w/2,h-r-18+g*(r*2+40),r]:null,C:cap?[w/2,xh+20*cl,1-g]:null}}
+    return{T:[tron(x0-nb,-nb*1.2,g),0,nb,h],S:[tron(x0+cw,w+nb*.2,g),0,nb,h],X:[tron(x0,0,g),tron(2,this.tren||0,g),tron(cw,w,g),tron(xh,h-(this.tren||0),g)],P:r?[w/2,h-r-18+g*(r*2+40),r]:null,C:cap?[w/2,xh+20*cl,1-g]:null}}
   oGiua(e){const b=this.boCuc(e>.5?1:0);return b.X?[b.X[2],b.X[3]]:[100,200]}
   /* ---- vòng vẽ ---- */
   goi(){if(this.dangChay)return;this.dangChay=true;this.truoc=performance.now();requestAnimationFrame(n=>this.khung(n))}
@@ -118,7 +119,7 @@ export class SanKhau{
       const X=r[0]+r[2]-34;x.textAlign='left';MUC.forEach((k,i)=>{const p=tam(uDoan(i)),o=this.chieu(p,this.cX,r),on=i===this.muc;if(o.y<r[1]+8||o.y>r[1]+r[3]-8)return;x.globalAlpha=g*mep(o.y)*(on?1:.6);x.strokeStyle=on?'#ff9c84':'rgba(230,240,234,.5)';x.lineWidth=on?1.6:1;x.beginPath();x.moveTo(o.x+(on?9:tl*.0075),o.y);x.lineTo(X-6,o.y);x.stroke();x.font=`${on?700:500} ${on?17:12}px ${CHU}`;x.fillStyle=on?'#ffb4a0':'#e8efe9';x.fillText(k.replace('S4-5','S4–5'),X,o.y+.5)})}
     x.restore();x.globalAlpha=1;x.textBaseline='alphabetic'}
   /* tên rễ khi phóng to nhìn từ sau. Rễ thắt lưng khuất sau xương nên kẻ một nét ra ngoài */
-  nhanRe(r,al,mep){const {x,t}=this,D=KHO.D,o={},ve=(k,X,Y,on,xuong)=>{x.globalAlpha=al*mep(Y);x.font=`${on?700:500} ${on?16:12.5}px ${CHU}`;if(xuong){x.lineWidth=4;x.lineJoin='round';x.strokeStyle='rgba(240,228,200,.9)';x.strokeText(k,X,Y);x.fillStyle='#8c1d12'}else x.fillStyle=on?'#ffb4a0':'rgba(236,228,205,.84)';x.fillText(k,X,Y)};
+  nhanRe(r,al,mep){const {x,t}=this,D=KHO.D,o={},ve=(k,X,Y,on,xuong)=>{x.globalAlpha=al*mep(Y);x.font=`${on?700:500} ${on?16:12.5}px ${CHU}`;if(xuong){x.lineWidth=4;x.lineJoin='round';x.strokeStyle='rgba(240,228,200,.9)';x.strokeText(k,X,Y);x.fillStyle='#8c1d12'}else{x.lineWidth=4;x.lineJoin='round';x.strokeStyle='rgba(12,48,47,.92)';x.strokeText(k,X,Y);x.fillStyle=on?'#ffb4a0':'#ece4cd'}x.fillText(k,X,Y)};
     for(const {i,b,q} of KHO.reCuoi){const k=MUC[i],on=t.che==='re'?i===this.muc&&(t.ben==='L'?b===1:b===-1):t.che==='duoi'&&i>=this.muc;
       if(k[0]==='S'){if(on&&t.che==='re'&&i<27){const l=D.lc[i-24];this.chieu(v3.set(XM+b*Math.abs(l[0]-XM),l[1],l[2]),this.cX,r,o);x.textAlign='center';ve(k,o.x,o.y+18,1,1)}continue}
       if(k[0]==='L'||k==='D12'){const [u,hw]=D.lo[k],c=tam(u);this.chieu(v3.set(c.x+b*(hw+.007),c.y-.003,c.z),this.cX,r,o);const x0=o.x,y0=o.y;this.chieu(v3.set(c.x+b*.058,c.y-.004,c.z),this.cX,r,o);if(o.y<r[1]+14||o.y>r[1]+r[3]-12)continue;x.globalAlpha=al*mep(o.y)*.7;x.strokeStyle=on?'#ff9c84':'rgba(236,228,205,.5)';x.lineWidth=on?1.6:1;x.beginPath();x.moveTo(x0,y0);x.lineTo(o.x-(o.x>x0?4:-4),o.y);x.stroke();x.textAlign=o.x>x0?'left':'right';ve(k,o.x,o.y+.5,on);continue}
@@ -127,7 +128,7 @@ export class SanKhau{
   /* đáy chậu nhìn từ dưới lên, trái phải theo hình người nhìn sau */
   veDay([cx,cy,r],al){const {x,tranh:T}=this;x.save();x.globalAlpha=al;x.beginPath();x.arc(cx,cy,r+2.5,0,7);x.fillStyle='rgba(4,26,26,.35)';x.fill();[['S2',1],['S3',.72],['S4-5',.4]].forEach(([k,f])=>{['L','R'].forEach((b,i)=>{x.beginPath();x.moveTo(cx,cy-r*f);x.arc(cx,cy,r*f,-Math.PI/2,Math.PI/2,i===0);x.closePath();x.fillStyle='#'+T.hien[b+k].getHexString();x.fill()});x.beginPath();x.arc(cx,cy,r*f,0,7);x.strokeStyle='rgba(255,251,241,.75)';x.lineWidth=1;x.stroke()});
     x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx,cy+r);x.strokeStyle='rgba(255,251,241,.5)';x.stroke();const g=x.createRadialGradient(cx-r*.35,cy-r*.45,r*.1,cx,cy,r*1.05);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(.6,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(6,34,34,.34)');x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle=g;x.fill();x.beginPath();x.arc(cx,cy,2,0,7);x.fillStyle='rgba(60,20,16,.65)';x.fill();
-    x.fillStyle='rgba(226,238,232,.78)';x.font='400 10.5px BeVN,"Be Vietnam Pro",sans-serif';x.textAlign='center';x.fillText('Đáy chậu',cx,cy+r+13);x.restore()}
+    x.fillStyle='rgba(226,238,232,.78)';x.font='400 10.5px BeVN,"Be Vietnam Pro",sans-serif';x.textAlign='center';x.fillText('Đáy chậu',cx,cy+r+13);x.font='500 10px BeVN,"Be Vietnam Pro",sans-serif';x.textAlign='right';x.fillText('Trái',cx-r*.8,cy-r*.78);x.textAlign='left';x.fillText('Phải',cx+r*.8,cy-r*.78);x.restore()}
   /* ---- chạm ---- */
   cham(px,py){const B=this.boCuc();if(B.P){const [cx,cy,r]=B.P,q=Math.hypot(px-cx,py-cy)/r;if(q<1.12)return{loai:'da',k:q<.42?'S4-5':q<.74?'S3':'S2',b:px<cx?'L':'R'}}
     const trong=r=>r&&px>=r[0]&&px<r[0]+r[2]&&py>=r[1]&&py<r[1]+r[3],nd=r=>new Vector2((px-r[0])/r[2]*2-1,1-(py-r[1])/r[3]*2);
