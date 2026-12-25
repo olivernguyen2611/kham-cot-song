@@ -6,7 +6,7 @@ App tra cứu khi khám thần kinh cho người bệnh chấn thương hoặc b
 - **Tìm mức**: nhập dấu hiệu khám được, app gợi ý chỗ tổn thương và việc cần làm.
 - **Chấm điểm**: khám nhanh, ISNCSCI, mJOA, các bảng phân loại gãy.
 - **Bệnh cảnh**: hội chứng tủy, rễ, đuôi ngựa, kèm cơ chế và cách khám.
-- **Phụ lục**: lưu đồ xử trí có dẫn nguồn và 11 đường mổ xem từng thì.
+- **Hướng dẫn**: lưu đồ xử trí có dẫn nguồn, 11 đường mổ xem từng thì, thuốc theo triệu chứng có soát chống chỉ định, công cụ tính (TLICS, TL AOSIS, SLIC, OF, SINS, Meyerding).
 
 App không lưu và không gửi dữ liệu người bệnh. Mở một lần khi có mạng thì sau đó dùng được khi mất mạng.
 Kết quả chỉ để tra cứu và gợi ý, không thay cho khám và quyết định của bác sĩ. Trọng số của Tìm mức chưa được kiểm trên người bệnh.
