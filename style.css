@@ -371,3 +371,18 @@ nav a{font-size:.72rem}
 .gd-soatds{margin:.5rem 0;padding:.5rem .7rem;border-radius:.55rem;background:var(--nhat)}.gd-soatds ul{margin:.3rem 0 0;padding-left:1rem}.gd-soatds li{margin:.25rem 0;font-size:.92rem}
 .gd-khongco,.gd-gapcb{margin-top:.8rem}.gd-khongco>summary,.gd-gapcb>summary{cursor:pointer;min-height:2.6rem;display:flex;align-items:center;color:var(--phu)}.gd-kthuoc{margin-top:.6rem}.gd-lkthuoc{margin-top:.45rem}
 .gd-dsnhom .gd-chu div{padding:.8rem 1rem}
+/* v10: tab Thuốc, máy tính; trang người bệnh; cảnh báo thuốc tự động */
+.mu .che{overflow-x:auto;scrollbar-width:none;position:relative;max-width:calc(100% + .6rem)}.mu .che::-webkit-scrollbar{display:none}
+.gd-ca{margin-inline:max(1.05rem,calc(50% - 20.95rem))}.nd .gd-ca{margin-inline:0}
+.gd-th3{background:var(--ngoc2);color:var(--su);border-radius:1.1rem;padding:.55rem .5rem .3rem}
+.gd-nbbar{display:flex;align-items:center;gap:.8rem;margin:.9rem 0;padding:.75rem .95rem;border:1px solid var(--ke);border-radius:.75rem;background:var(--mat);color:inherit;text-decoration:none}
+.gd-nbbar>span{flex:1;min-width:0;display:grid;gap:.05rem}.gd-nbbar b{font-weight:600}.gd-nbbar small{color:var(--phu);font-size:.84rem}.gd-nbbar.trong{border-color:var(--chinh)}
+.gd-nbbar em{font-style:normal;font-weight:600;background:var(--chinh);color:var(--trenchinh);border-radius:1.4rem;padding:.5rem 1.1rem;min-height:2.75rem;display:grid;place-items:center}
+.gd-cbs{margin:.8rem 0 1.2rem;display:grid;gap:.7rem}.gd-cb{border-radius:.75rem;padding:.75rem .95rem;background:var(--ncanh)}.gd-cb>b{color:var(--canh);font-weight:600}.gd-cb-d{background:var(--nson)}.gd-cb-d>b{color:var(--son)}
+.gd-cb ul{list-style:none;margin:.35rem 0 0;padding:0}.gd-cb li{padding:.4rem 0;display:block}.gd-cb li+li{border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}.gd-cb li>span:last-child{display:block;font-size:.92rem}
+.gd-bl{background:var(--ncanh);color:var(--canh);box-shadow:inset 0 0 0 1px var(--canh)}
+.gd-soat{min-width:0;align-items:center}.gd-b{white-space:normal}
+/* chữ phóng to: thanh điều hướng không vượt khổ máy, hàng nút tự xuống dòng hoặc cuộn */
+nav a{font-size:min(.72rem,3.35vw)}
+.mu .vien,.san-dau .vien{max-width:100%;overflow-x:auto;scrollbar-width:none}
+dd{min-width:0;overflow-wrap:anywhere}
