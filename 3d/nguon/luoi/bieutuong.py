@@ -23,7 +23,7 @@ def svg(vien=0):
 <radialGradient id="hao"><stop offset="0" stop-color="#ff6a50" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a50" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" fill="url(#nen)"/><g transform="translate(256 256) scale({k}) translate(-256 -256)">{s}</g></svg>'''
 if __name__=='__main__':
     from PIL import Image,ImageDraw
-    D='/home/claude/app-linh-tinh/kham-cot-song/'
+    D='/home/claude/kham-cot-song/'
     open('/home/claude/work/bieutuong.svg','w').write(svg())
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);pg=b.new_page(viewport={'width':512,'height':512},device_scale_factor=2)

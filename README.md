@@ -1,0 +1,22 @@
+# Khám Cột Sống
+
+App tra cứu khi khám thần kinh cho người bệnh chấn thương hoặc bệnh lý cột sống: https://olivernguyen2611.github.io/kham-cot-song/
+
+- **Mức**: kéo thước để thấy vùng da, cơ, phản xạ và đốt sống của từng mức tủy, từng rễ, đuôi ngựa, trên người và cột sống 3D.
+- **Tìm mức**: nhập dấu hiệu khám được, app gợi ý chỗ tổn thương và việc cần làm.
+- **Chấm điểm**: khám nhanh, ISNCSCI, mJOA, các bảng phân loại gãy.
+- **Bệnh cảnh**: hội chứng tủy, rễ, đuôi ngựa, kèm cơ chế và cách khám.
+- **Phụ lục**: lưu đồ xử trí có dẫn nguồn và 11 đường mổ xem từng thì.
+
+App không lưu và không gửi dữ liệu người bệnh. Mở một lần khi có mạng thì sau đó dùng được khi mất mạng.
+Kết quả chỉ để tra cứu và gợi ý, không thay cho khám và quyết định của bác sĩ. Trọng số của Tìm mức chưa được kiểm trên người bệnh.
+
+## Sửa app
+
+Trang tĩnh, không cần cài gì để chạy: `python3 -m http.server` rồi mở trình duyệt.
+
+- `data.js` nội dung từng mức và bệnh cảnh, `tinh.js` thuật toán, `luudo.js` lưu đồ, `mo.js` đường mổ, `app.js` và `khung.js` giao diện.
+- Sửa tệp nào cũng tăng `?v=` trong `index.html` và `V` trong `sw.js` cho khớp.
+- Đổi tệp trong `3d/` thì tăng `M` trong `sw.js` và `BAN3D` trong `khung.js`. Cách dựng: `3d/nguon/DOC.md`.
+
+Giấy phép của hình, phông và thư viện: `GIAYPHEP.txt`.

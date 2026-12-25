@@ -1,6 +1,6 @@
 import json,re,numpy as np
 from svgelements import Path
-s=open('/home/claude/app-linh-tinh/kham-cot-song/than.js').read()
+s=open('/home/claude/kham-cot-song/than.js').read()
 i=s.index('const THAN=')+len('const THAN=');THAN=json.JSONDecoder().raw_decode(s[i:])[0]
 def mau(d,n=None,buoc=1.5):
     p=Path(d);subs=[]
