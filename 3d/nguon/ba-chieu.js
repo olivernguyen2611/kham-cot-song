@@ -86,29 +86,33 @@ const uDot=v=>KHO.D.than[v][2];
 function dungXuong(L){const g=hinhHoc(L,1.05),s=new Float32Array(L.n);
   const p=new Vector3();for(let i=0;i<L.n;i++){p.fromArray(L.pos,i*3);const u=uTheoY(p.y);const c=tam(u),n=sauTai(u);s[i]=(p.y-c.y)*n.y+(p.z-c.z)*n.z}
   g.setAttribute('aSau',new BufferAttribute(s,1));const be=Array.from({length:25},()=>[9,-9]);for(let i=0;i<L.n;i++){const j=L.id[i];if(j<25&&Math.abs(L.pos[i*3]-XM)<.006){const z=L.pos[i*3+2],b=be[j];if(z<b[0])b[0]=z;if(z>b[1])b[1]=z}}KHO.xs={g,L,be}}
+/* trượt đốt: đốt uTrI và mọi đốt ở trên dời theo uTrD, đĩa ở giữa xiên theo. uTrE=1 là trượt do eo: cung sau đốt trượt ở lại, hở một khe */
+const TRUOT=()=>({uTrI:{value:-1},uTrE:{value:0},uTrD:{value:new Vector3()},uTrP:{value:new Vector3()},uTrN:{value:new Vector3(0,1,0)},uTrS:{value:new Vector3(0,0,-1)},uTrH:{value:.01}}),GTR='uniform float uTrI,uTrE,uTrH;uniform vec3 uTrD,uTrP,uTrN,uTrS;varying float vBo;';
+const VTR=`vBo=0.;if(uTrI>=0.){float j=aId<31.5?aId:aId-32.,h=0.;if(j<uTrI-.5)h=1.;else if(j<uTrI+.5){if(aId>31.5)h=clamp(.5+dot(position-uTrP,uTrN)/uTrH,0.,1.);else{float q=dot(position-uTrP,uTrS);h=1.;if(uTrE>.5&&q>.0165)h=0.;if(uTrE>.5&&length(uTrD)>.0008)vBo=h;}}transformed+=uTrD*h;}`;
 function vlXuong(){const m=vatLieu({roughness:.62,clearcoat:.16,envMapIntensity:.7});
-  const u={uMau:{value:Array.from({length:64},(_,i)=>mau(i<32?MAU.xuong:MAU.dia))},uCatX:{value:1},uCatS:{value:1},uDay:{value:-9}};m.userData.u=u;
+  const u={uMau:{value:Array.from({length:64},(_,i)=>mau(i<32?MAU.xuong:MAU.dia))},uCatX:{value:1},uCatS:{value:1},uDay:{value:-9},...TRUOT()};m.userData.u=u;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aId,aSau;uniform vec3 uMau[64];varying float vSau,vX,vY;').replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb*=uMau[int(aId+.5)];vSau=aSau;vX=position.x;vY=position.y;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uCatX,uCatS,uDay;varying float vSau,vX,vY;').replace('#include <clipping_planes_fragment>','if(vX>uCatX||vSau>uCatS||vY<uDay)discard;\n#include <clipping_planes_fragment>')};
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aId,aSau;uniform vec3 uMau[64];varying float vSau,vX,vY;'+GTR).replace('#include <begin_vertex>','#include <begin_vertex>\n'+VTR).replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb*=uMau[int(aId+.5)];vSau=aSau;vX=position.x;vY=position.y;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uCatX,uCatS,uDay;varying float vSau,vX,vY,vBo;').replace('#include <clipping_planes_fragment>','if((vBo>.0005&&vBo<.9995)||vX>uCatX||vSau>uCatS||vY<uDay)discard;\n#include <clipping_planes_fragment>')};
   return m}
 /* nắp mặt cắt tính sẵn: 0 xương đặc, 1 xương xốp, 2 vòng sợi, 3 nhân đĩa */
 /* trục của từng đĩa trên mặt cắt giữa: điểm giữa bờ sau và hướng ra sau, để đặt nhân đĩa thoát ra cho khớp */
-function trucDia(L){KHO.truc={};for(let d=0;d<24;d++){const P=[];for(let q=0;q<L.n;q++)if(L.id[q]%48===25+d)P.push([L.pos[q*3+1],L.pos[q*3+2]]);if(P.length<6)continue;
+function trucDia(L){KHO.truc={};for(let d=0;d<24;d++){const P=[];for(let q=0;q<L.n;q++)if(d===23?L.id[q]<0:L.id[q]%48===25+d)P.push([L.pos[q*3+1],L.pos[q*3+2]]);if(P.length<6)continue;
     const m=[0,1].map(k=>P.reduce((a,p)=>a+p[k],0)/P.length);let yy=0,yz=0,zz=0;for(const p of P){const a=p[0]-m[0],b=p[1]-m[1];yy+=a*a;yz+=a*b;zz+=b*b}
-    const g=.5*Math.atan2(2*yz,yy-zz);let v=[Math.cos(g),Math.sin(g)];if(v[1]>0)v=[-v[0],-v[1]];const h=P.map(p=>(p[0]-m[0])*v[0]+(p[1]-m[1])*v[1]),mx=Math.max(...h),S=P.filter((_,i)=>h[i]>mx*.72),c=[0,1].map(k=>(Math.min(...S.map(p=>p[k]))+Math.max(...S.map(p=>p[k])))/2),d0=(c[0]-m[0])*v[0]+(c[1]-m[1])*v[1];
-    KHO.truc[DOT[d]]={p:[c[0]+v[0]*(mx-d0),c[1]+v[1]*(mx-d0)],v}}}
-function dungNap(...ds){trucDia(ds[0]);KHO.dayNap=1e9;for(let q=0;q<ds[1].n;q++)KHO.dayNap=Math.min(KHO.dayNap,ds[1].pos[q*3+1]);KHO.nap=ds.map((L,doc)=>{for(let q=0;q<L.n;q++)if(L.id[q]%48>=25)L.pos[q*3+(doc?2:0)]+=doc?.0003:-.0003;const g=new BufferGeometry();g.setIndex(new BufferAttribute(L.ix,1));g.setAttribute('position',new BufferAttribute(L.pos,3));const i=new Float32Array(L.n),t=new Float32Array(L.n);for(let q=0;q<L.n;q++){const k=L.id[q]%48;i[q]=k<25?k:k+7;t[q]=L.id[q]/48|0}g.setAttribute('aId',new BufferAttribute(i,1));g.setAttribute('aLoai',new BufferAttribute(t,1));return g})}
-function vlNap(){const u={uSang:{value:new Float32Array(64)},uMo:{value:1}},v=h=>{const c=mau(h);return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`};
+    const g=.5*Math.atan2(2*yz,yy-zz);let v=[Math.cos(g),Math.sin(g)];if(v[1]>0)v=[-v[0],-v[1]];const h=P.map(p=>(p[0]-m[0])*v[0]+(p[1]-m[1])*v[1]),mx=Math.max(...h),S=P.filter((_,i)=>h[i]>mx*.72),c=[0,1].map(k=>(Math.min(...S.map(p=>p[k]))+Math.max(...S.map(p=>p[k])))/2),d0=(c[0]-m[0])*v[0]+(c[1]-m[1])*v[1],dai=mx-Math.min(...h);
+    KHO.truc[DOT[d]]={p:[c[0]+v[0]*(mx-d0),c[1]+v[1]*(mx-d0)],v,dai}}}
+function dungNap(...ds){KHO.dayNap=1e9;for(let q=0;q<ds[1].n;q++)KHO.dayNap=Math.min(KHO.dayNap,ds[1].pos[q*3+1]);ds[0].id=Int16Array.from(ds[0].id,(v,q)=>v%48===0&&v>0&&ds[0].pos[q*3+1]<1.2?v-1000:v);trucDia(ds[0]); // đĩa L5–S1 trùng mã với C1
+  KHO.nap=ds.map((L,doc)=>{for(let q=0;q<L.n;q++)if(L.id[q]%48>=25||L.id[q]<0)L.pos[q*3+(doc?2:0)]+=doc?.0003:-.0003;const g=new BufferGeometry();g.setIndex(new BufferAttribute(L.ix,1));g.setAttribute('position',new BufferAttribute(L.pos,3));const i=new Float32Array(L.n),t=new Float32Array(L.n);for(let q=0;q<L.n;q++){const c=L.id[q]<0,k=L.id[q]%48;i[q]=c?55:k<25?k:k+7;t[q]=c?(L.id[q]+1000)/48-1:L.id[q]/48|0}g.setAttribute('aId',new BufferAttribute(i,1));g.setAttribute('aLoai',new BufferAttribute(t,1));return g})}
+function vlNap(){const u={uSang:{value:new Float32Array(64)},uMo:{value:1},uThP:{value:new Vector3()},uThS:{value:new Vector3()},...TRUOT()},v=h=>{const c=mau(h);return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`};
   const m=new MeshBasicMaterial({side:DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});m.userData.u=u;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aId,aLoai;uniform float uSang[64];varying float vL,vSg;varying vec3 vG;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=aLoai;vSg=uSang[int(aId+.5)];vG=position;');
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aId,aLoai;uniform float uSang[64];varying float vL,vSg;varying vec3 vG;'+GTR).replace('#include <begin_vertex>','#include <begin_vertex>\n'+VTR+'\nvL=aLoai;vSg=uSang[int(aId+.5)];vG=position;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying float vL,vSg;varying vec3 vG;
+varying float vL,vSg;varying vec3 vG;uniform vec3 uThP,uThS;
 float bam(vec3 p){return fract(sin(dot(floor(p),vec3(12.99,78.23,37.72)))*43758.5453);}
 float xop(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(bam(i),bam(i+vec3(1,0,0)),f.x),mix(bam(i+vec3(0,1,0)),bam(i+vec3(1,1,0)),f.x),f.y),mix(mix(bam(i+vec3(0,0,1)),bam(i+vec3(1,0,1)),f.x),mix(bam(i+vec3(0,1,1)),bam(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
      .replace('#include <opaque_fragment>',`float n=xop(vG*1700.)*.55+xop(vG*760.)*.45;vec3 c=vL<.5?${v('#f0e3c4')}:vL<1.5?${v('#d9ba85')}*(.8+.36*n):vL<2.5?${v('#c9d8d3')}*(.96+.05*n):${v('#e4eeea')};
-       c=mix(c,vL<1.5?mix(${v('#e59a78')},${v('#d4714f')},step(.5,vL)*(.35+.5*n)):${v('#efb7a0')},vSg*.86);outgoingLight=c;\n#include <opaque_fragment>`.replace('\\n','\n'))};
+       c=mix(c,vL<1.5?mix(${v('#e59a78')},${v('#d4714f')},step(.5,vL)*(.35+.5*n)):${v('#efb7a0')},vSg*.86*step(dot(vG-uThP,uThS),0.));outgoingLight=c;\n#include <opaque_fragment>`.replace('\\n','\n'))};
   return m}
 
 /* ---------- tủy và rễ ---------- */
@@ -153,9 +157,9 @@ function doNgoai(g,m,b,t){const G=new BufferGeometry();G.setIndex(g.ix);G.setAtt
   const p=G.attributes.position,s=new Float32Array(p.count),q=new Vector3();for(let i=0;i<p.count;i++){q.fromBufferAttribute(p,i);const u=uTheoY(q.y),c=tam(u),n=sauTai(u);s[i]=(q.y-c.y)*n.y+(q.z-c.z)*n.z}G.setAttribute('aSau',new BufferAttribute(s,1));return G}
 /* kiểu: 0 không gì, 1 cắt ngang từ mức trở xuống, 2 chỉ một rễ, 3 đuôi ngựa từ mức trở xuống */
 function vlTuy(){const m=new MeshStandardMaterial({roughness:.45,envMap:KHO.env,envMapIntensity:.34,side:DoubleSide});
-  const u={uMuc:{value:4},uKieu:{value:1},uDo:{value:1},uBen:{value:0},uThoi:{value:0},uNhip:{value:0},uCatN:{value:9},uEp:{value:[0,0,.01,0]},uEpN:{value:new Vector3(0,0,-1)},cTk:{value:mau(MAU.tk)},cTuy:{value:mau('#ffd9a4')},cMo:{value:mau('#9c9576')},cTon:{value:mau('#e0412d')}};m.userData.u=u;
+  const u={uEf:{value:0},uTrD:{value:new Vector3()},uTrY:{value:9},uMuc:{value:4},uKieu:{value:1},uDo:{value:1},uBen:{value:0},uThoi:{value:0},uNhip:{value:0},uCatN:{value:9},uEp:{value:[0,0,.01,0]},uEpN:{value:new Vector3(0,0,-1)},cTk:{value:mau(MAU.tk)},cTuy:{value:mau('#ffd9a4')},cMo:{value:mau('#9c9576')},cTon:{value:mau('#e0412d')}};m.userData.u=u;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aMuc,aBen,aT,aSau;uniform float uEp[4];uniform vec3 uEpN;varying float vMuc,vBen,vT,vXX;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMuc=aMuc;vBen=aBen;vT=aT;vXX=position.x;float ge=uEp[3]*exp(-pow((position.y-uEp[1])/uEp[2],2.))*smoothstep(.016,.007,abs(position.x-uEp[0]));transformed+=uEpN*ge*(1.-clamp(aSau/.0055,-1.,1.)*.45);');
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aMuc,aBen,aT,aSau;uniform float uEp[4],uEf,uTrY;uniform vec3 uEpN,uTrD;varying float vMuc,vBen,vT,vXX;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMuc=aMuc;vBen=aBen;vT=aT;vXX=position.x;float gx=exp(-pow((position.y-uEp[1])/uEp[2],2.))*smoothstep(.016,.007,abs(position.x-uEp[0])),ks=clamp(aSau/.0055,-1.,1.);transformed+=uEpN*gx*(uEp[3]*(1.-ks*.45)-uEf*(1.+ks*.45));transformed+=uTrD*smoothstep(uTrY-.013,uTrY+.013,position.y);');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uMuc,uKieu,uDo,uBen,uThoi,uNhip,uCatN;uniform vec3 cTk,cTuy,cMo,cTon;varying float vMuc,vBen,vT,vXX;float gSang;')
      .replace('#include <color_fragment>',`if(vXX>uCatN)discard;
        float re=step(.0001,abs(vBen));vec3 goc=mix(cTuy,cTk,re),c=goc;gSang=0.;float d=vMuc-uMuc;
@@ -163,7 +167,7 @@ function vlTuy(){const m=new MeshStandardMaterial({roughness:.45,envMap:KHO.env,
        else if(uKieu<1.5){float duoi=re>.5?step(-.5,d):smoothstep(-.5,-.05,d);c=mix(goc,cMo,duoi*uDo);float t=re>.5?(1.-smoothstep(.0,.5,abs(d)))*(1.-smoothstep(.0,.5,vT)):exp(-d*d/.42);c=mix(c,cTon,t*uDo);gSang=t*uDo;
          float n=fract(vMuc*.16-uThoi*.55);float nh=exp(-pow((n-.5)*7.,2.))*(1.-duoi)*uNhip;c+=vec3(.55,.45,.25)*nh*(re>.5?.35:1.);}
        else if(uKieu<2.5){float t=re*(1.-smoothstep(.4,.5,abs(d)))*(uBen==0.?1.:step(.5,vBen*uBen));c=mix(mix(goc,cMo,re*.3),cTon,t);gSang=t;}
-       else{float t=re*smoothstep(-.5,-.4,d);c=mix(goc,cTon,t*.92);gSang=t*.7;}
+       else{float t=re*smoothstep(-.5,-.4,d)*uDo;c=mix(goc,cTon,t*.92);gSang=t*.7;}
        diffuseColor.rgb=gl_FrontFacing?c:c*1.15+.08;`)
      .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*(.2+gSang*.5);')};
   return m}

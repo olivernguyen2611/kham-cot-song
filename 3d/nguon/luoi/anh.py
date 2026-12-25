@@ -25,6 +25,38 @@ CANH={
 'duoi':"xuong({W:%d,H:%d,nhin:'doc',phong:.92,xoay:.05,cx:.45,cy:.45,dat:()=>k.dat({che:'duoi',tang:3,muc:vt('L5'),da:()=>'',co:()=>'',dot:[],diem:[],khoi:{dia:'L4',o:'gi',co:1.55}},true)})"%(W,H),
 'dongtac':"nguoi({W:%d,H:%d,co:1,tam:[-.045,.50,.01],cao:.47,az:-.3,cx:.5,cy:.45,dat:()=>k.dat({che:'khong',da:()=>'',...co3(['tudau']),dot:[],diem:[]},true)})"%(W,H),
 }
+
+B="da:()=>'',co:()=>'',dot:[],diem:[]"
+def X(nhin,phong,dat,xoay=0,dx=0,W=W,H=H,them=''):return "xuong({W:%d,H:%d,nhin:'%s',phong:%s,xoay:%s,dx:%s,cx:.45,cy:.42,%sdat:()=>k.dat({%s},true)})"%(W,H,nhin,phong,xoay,dx,them,dat)
+CANH.update({
+'daulung':X('nguyen',.72,"che:'khong',toi:'L4',"+B,.12),
+'thoatvi':X('doc',.6,"che:'khong',toi:'L4',"+B+",khoi:{dia:'L4',o:'gi',co:1}",.02),
+'reco':X('sau',.8,"che:'re',muc:vt('C6'),ben:'R',"+B+",khoi:{dia:'C5',o:'be',co:1.15}",-.1,.02),
+'hep':X('doc',.6,"che:'duoi',tang:3,muc:vt('L5'),do:.9,toi:'L4',"+B+",khoi:{dia:'L4',o:'gi',co:.6},hep:1",.02),
+'truot':X('doc',.75,"che:'khong',toi:'L4',"+B+",truot:{tren:'L4',p:.32}",.02,-.03),
+'nhiemtrung':X('doc',.66,"che:'khong',toi:'D9',da:()=>'',co:()=>'',chiThan:1,dot:['D9','D10'],dia:['D9'],diem:[]",.02),
+'u':X('doc',.7,"che:'tuy',muc:vt('L1'),kieu:'ht',do:.8,toi:'D11',da:()=>'',co:()=>'',dot:['D11'],diem:[]",.02),
+})
+
+T=240
+def Q(n,p,d,x=0,dx=0):return X(n,p,d,x,dx,T,T)
+def NG(tam,cao,az,dat,co=0):return "nguoi({W:240,H:240,%stam:[%s],cao:%s,az:%s,cx:.5,cy:.42,dat:()=>k.dat({%s},true)})"%('co:1,' if co else '',tam,cao,az,dat)
+CANH.update({
+'l-bandau':Q('nguyen',1.0,"che:'khong',toi:'L1',"+B.replace("dot:[]","dot:['L1']"),.1),
+'l-ctco':Q('doc',.8,"che:'khong',toi:'C4',"+B.replace("dot:[]","dot:['C5']")),
+'l-tuycap':Q('doc',.7,"che:'tuy',muc:vt('C6'),kieu:'ht',"+B),
+'l-gay':Q('doc',.62,"che:'khong',toi:'L1',"+B.replace("dot:[]","dot:['L1']")),
+'l-phutuy':Q('doc',.8,"che:'tuy',muc:vt('D5'),kieu:'ht',do:.6,"+B),
+'l-daulung':Q('nguyen',.7,"che:'khong',toi:'L4',"+B,.12),
+'l-thankinhtoa':NG('.0,.45,.0','1.0','2.75',"che:'khong',da:(q,b)=>q==='S1'&&b==='R'?'mat':'',co:()=>'',dot:[],diem:[]"),
+'l-khapkhieng':NG('.0,.42,.0','.95','2.9',"che:'khong',da:()=>'',coTen:(g,b)=>['bungchan','dep','duisaungoai','duisautrong','monglon'].includes(g)?'giam':'',co:()=>'',dot:[],diem:[]",1),
+'l-truot':Q('doc',.62,"che:'khong',toi:'L4',"+B+",truot:{tren:'L4',p:.32}"),
+'l-reco':Q('sau',.62,"che:'re',muc:vt('C6'),ben:'R',"+B+",khoi:{dia:'C5',o:'be',co:1.15}",-.1),
+'l-tuycotk':Q('doc',.7,"che:'tuy',muc:vt('C6'),kieu:'ht',nhe:1,"+B+",khoi:{dia:'C5',o:'gi',co:1.3}"),
+'l-nhiemtrung':Q('doc',.6,"che:'khong',toi:'D9',da:()=>'',co:()=>'',chiThan:1,dot:['D9','D10'],dia:['D9'],diem:[]"),
+'l-dican':Q('doc',.62,"che:'khong',toi:'D11',"+B.replace("dot:[]","dot:['D11']")),
+'l-duoingua':Q('doc',.62,"che:'duoi',tang:3,muc:vt('L5'),toi:'L4',"+B+",khoi:{dia:'L4',o:'gi',co:1.5}"),
+})
 N=1024
 CANH['icon1']="xuong({W:%d,H:%d,nhin:'doc',phong:.52,xoay:-.05,cx:.42,cy:.36,loai:'image/png',dat:()=>k.dat({che:'tuy',muc:vt('C6'),kieu:'ht',da:()=>'',co:()=>'',dot:['C5'],diem:[]},true)})"%(N,N)
 CANH['icon2']="xuong({W:%d,H:%d,nhin:'sau',phong:.5,xoay:-.12,cx:.5,cy:.4,loai:'image/png',dat:()=>k.dat({che:'tuy',muc:vt('C6'),kieu:'ht',da:()=>'',co:()=>'',dot:['C5'],diem:[]},true)})"%(N,N)

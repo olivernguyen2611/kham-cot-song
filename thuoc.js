@@ -194,6 +194,7 @@ const NHOMTC={
  G:{t:'Triệu chứng tiểu',khong:'Bí tiểu, tiểu khó mới, mất cảm giác buồn tiểu, kèm đau rễ hoặc tê yên ngựa: đi lưu đồ đuôi ngựa. Không có thuốc nào thay cho chụp cộng hưởng từ cấp cứu. Không dùng thuốc chống co thắt bàng quang hay chẹn alpha để chữa triệu chứng mới khi chưa loại đuôi ngựa (đề xuất của app, chưa có bác sĩ duyệt).',ng:['girft'],ds:[],
   gay:'Thuốc có thể gây hoặc làm nặng bí tiểu: opioid kể cả tramadol, duloxetine, amitriptylin và thuốc kháng cholinergic mạnh khác, kháng histamin thế hệ một.',lk:[['Lưu đồ nghi đuôi ngựa','#/luudo/duoingua']]},
  H:{t:'Đau do gãy lún không chấn thương',khong:'Giảm đau như đau thắt lưng cấp. Calcitonin không đưa vào danh mục: EMA 2012 rút dạng xịt cho loãng xương vì tăng nguy cơ ung thư khi dùng lâu, dạng tiêm chỉ còn tối đa 4 tuần cho mất xương cấp do bất động. Điều trị loãng xương nền do chuyên khoa. Nhóm này cần bác sĩ bổ sung nguồn.',ng:['emacalci','dgou18'],ds:[],lk:[['Công cụ tính điểm OF','#/diemgay/of']]}};
+const TENNGAN={A:'Lưng cấp',B:'Lưng mạn',C:'Đau rễ',D:'Co cứng cơ',E:'Khập khiễng',F:'Tủy cổ',G:'Tiểu tiện',H:'Gãy lún'};
 const THUTUTC=['A','B','C','D','E','F','G','H'];
 
 /* nhóm triệu chứng gợi ý từ thẻ bệnh cảnh. null: không mở lối vào thuốc.
@@ -253,7 +254,7 @@ function veNhom(k){const G=NHOMTC[k],co=G.ds.filter(x=>!KHONGCOSO.includes(x[0])
    ${co.length?`<h3>Thuốc</h3>${co.map(khoiThuoc).join('')}`:'<p class="phu">Nhóm này không có thuốc gợi ý riêng.</p>'}
    ${khong.length?`<details class="gd-khongco"><summary>Không có ở cơ sở của bạn (${khong.length})</summary>${khong.map(khoiThuoc).join('')}</details>`:''}${nguonNho(G.ng)}`}
 /* ---------- người bệnh: trang nhập riêng #/thuoc/nb, thanh tóm tắt và cảnh báo tự động ---------- */
-const luiTMT=['#/phuluc/thuoc','Thuốc'],luiTinh=['#/phuluc/tinh','Công cụ tính'];let nhomTruoc='';
+const luiTMT=['#/phuluc/thuoc','Thuốc'],luiTinh=['#/phuluc/tinh','Hướng dẫn'];let nhomTruoc='';
 const daNhapNB=()=>daHoiNB(NB).da>0||NB.bao!=='?';
 function tomNB(){const h=daHoiNB(NB),a=[NB.tuoi!=null?NB.tuoi+' tuổi':'',...Object.keys(NBNHOM).flatMap(g=>NB.g[g].map(k=>k==='co'&&NB.tuanThai?`Có thai ${NB.tuanThai} tuần`:NBNHOM[g].ds[k])),NB.bao!=='?'?'đau '+BAO[NB.bao].toLowerCase():''].filter(Boolean);
   return {chu:a.join(', ')||(h.da?'Đã hỏi, chưa thấy yếu tố nào':'Chưa nhập'),hoi:`Đã hỏi ${h.da}/${h.tong} nhóm`}}
@@ -275,7 +276,7 @@ function trangNB(){
   n.innerHTML=`<p class="phu">Chỉ giữ trong trang, xóa khi bấm Ca mới. Ô để trống là chưa hỏi, không phải là không có.</p>
   <div class="gd-nb"><div class="gd-context"><label>Tuổi<input type="number" inputmode="numeric" min="0" max="120" class="gd-sel gd-tuoi" value="${NB.tuoi??''}"></label><label class="gd-otuan">Tuần thai<input type="number" inputmode="numeric" min="1" max="42" class="gd-sel gd-tuan" value="${NB.tuanThai??''}"></label></div>
   <h3>Đau đã bao lâu</h3><div class="chon gd-bao">${Object.entries(BAO).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}</div>
-  ${Object.entries(NBNHOM).map(([g,G])=>`<h3 id="nb-${g}">${G.t}</h3><div class="chon gd-nbg" data-g="${g}" role="group" aria-labelledby="nb-${g}">${Object.entries(G.ds).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}</div><label class="tich"><input type="checkbox" data-am="${g}"> Đã hỏi, không có</label>`).join('')}
+  ${Object.entries(NBNHOM).map(([g,G])=>nhomHoi(G.t,`<input type="checkbox" data-am="${g}">`,`<div class="chon gd-nbg" data-g="${g}" role="group" aria-labelledby="nb-${g}">${Object.entries(G.ds).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}</div>`,'nb-'+g)).join('')}
   </div><h2 class="gd-kqnb">Cảnh báo thuốc</h2><div class="gd-kqcb"></div>
   <p class="gd-nbnut"><button type="button" class="gd-chepthuoc">Chép phần soát thuốc</button><button type="button" class="gd-xoanb">Xóa thông tin người bệnh</button></p>
   <h2>Xem thuốc theo triệu chứng</h2>${dsNhomTC()}`;
@@ -297,15 +298,15 @@ function trangNB(){
   n.addEventListener('change',e=>{const t=e.target;if(t.dataset.am){NB.am[t.dataset.am]=t.checked;nap()}});
   n.addEventListener('input',e=>{const t=e.target,v=parseInt(t.value,10),ok=isFinite(v)&&v>=0;
     if(t.classList.contains('gd-tuoi'))NB.tuoi=ok&&v<=120?v:null;else if(t.classList.contains('gd-tuan'))NB.tuanThai=ok&&v>=1&&v<=42?v:null;else return;nap()});nap()}
-const dsNhomTC=()=>`<ul class="muc">${THUTUTC.map(x=>`<li><a href="#/thuoc/${x}"><div><b>${x}. ${NHOMTC[x].t}</b><span>${NHOMTC[x].ds.length?NHOMTC[x].ds.length+' mục thuốc':'Không có thuốc riêng'}</span></div>${icon('toi')}</a></li>`).join('')}</ul>`;
+const dsNhomTC=()=>`<ul class="muc coanh">${THUTUTC.map(x=>`<li><a href="#/thuoc/${x}">${oIcon(x)}<div><b>${x}. ${NHOMTC[x].t}</b><span>${NHOMTC[x].ds.length?NHOMTC[x].ds.length+' mục thuốc':'Không có thuốc riêng'}</span></div>${icon('toi')}</a></li>`).join('')}</ul>`;
 const LOITHUOC='<div class="gap gd-mocanh" role="note"><b>Hỗ trợ quyết định cho bác sĩ, không phải đơn thuốc.</b><p>App không kê đơn, không tính liều. Bản nháp có dẫn nguồn, chưa có dược sĩ lâm sàng duyệt. Khi các nguồn mâu thuẫn, app theo phác đồ Bộ Y tế 2014 và ghi kèm nguồn khác. Soát chỉ gồm các mục đã có nguồn, nên không thấy nhãn không có nghĩa là dùng được.</p></div>';
 /* nội dung hai tab Thuốc và Công cụ tính trong Hướng dẫn */
 function tabThuoc(){nhomTruoc='';return `<h2 style="margin-top:1.2rem">Thuốc theo triệu chứng</h2>${thanhNB()}${veCanhThuoc(Object.keys(THUOC))}${dsNhomTC()}<div class="cuoi">${LOITHUOC}</div>`}
 const NHOMTINH=[['Gãy do chấn thương',['tlics','aosis','slic']],['Không chấn thương',['of','sins','meyerding']]];
-const tabTinh=d=>NHOMTINH.map(([t,ds])=>`<h2>${t}</h2><ul class="muc">${ds.map(k=>{const g=DG[k]||DGX[k];return g?d('#/diemgay/'+k,g.t,g.v):d('#/diemgay/meyerding','Meyerding','Độ trượt đốt sống theo phần trăm')}).join('')}</ul>`).join('')+'<div class="cuoi"><p class="phu">Điểm chỉ hỗ trợ, dùng cùng khám lâm sàng và phim.</p></div>';
+const tabTinh=d=>NHOMTINH.map(([t,ds])=>`<h2>${t}</h2><ul class="muc coanh">${ds.map(k=>{const g=DG[k]||DGX[k];return g?d('#/diemgay/'+k,g.t,g.v,oIcon(k)):d('#/diemgay/meyerding','Meyerding','Độ trượt đốt sống theo phần trăm',oIcon(k))}).join('')}</ul>`).join('')+'<div class="cuoi"><p class="phu">Điểm chỉ hỗ trợ, dùng cùng khám lâm sàng và phim.</p></div>';
 function trangThuoc(k){if(k==='nb')return trangNB();if(!NHOMTC[k]){history.replaceState(null,'','#/phuluc/thuoc');return trangPhuluc('thuoc')}
   nhomTruoc=k;const cb=typeof canhBao==='function'?canhBao(D):[],ds=NHOMTC[k].ds.map(x=>x[0]);
-  trangTron(mu('Thuốc theo triệu chứng',{lui:luiTMT,them:`<div class="che" role="group" aria-label="Nhóm triệu chứng">${nutc(THUTUTC.map(x=>[x,x]),k)}</div>`})+'<div class="nd gd-thuocs"></div>');
+  trangTron(mu('Thuốc theo triệu chứng',{lui:luiTMT,them:`<div class="che" role="group" aria-label="Nhóm triệu chứng">${nutc(THUTUTC.map(x=>[x,TENNGAN[x]]),k)}</div>`})+'<div class="nd gd-thuocs"></div>');
   $('.gd-thuocs').innerHTML=`${LOITHUOC}
     ${cb.length?`<div class="gap"><b>Phần khám đang có cảnh báo</b><p>${cb.join('</p><p>')}</p><p>Xử trí cảnh báo trước. Danh mục thuốc gập lại bên dưới.</p></div>`:''}
     ${thanhNB()}${ds.length?veCanhThuoc(ds):''}
