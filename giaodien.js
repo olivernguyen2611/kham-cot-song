@@ -1,6 +1,7 @@
 /* Lớp tương tác dùng chung: ô chọn một chạm thay hộp xổ, hình 3D có thanh kéo, thang điểm, mục lục trong trang.
    Chỉ lo cách trình bày. Hộp <select> gốc vẫn nằm trong trang và vẫn phát 'change', nên phần tính toán và cảnh báo không đổi. */
 Object.assign(IC,{
+ viem:'<path d="M8 3.500h5v4H8zM8 10h5v4H8zM8 16.500h5v4H8z"/><path d="M18 6c-1.500 2 .5 3-1 5M18 13c-1.500 2 .5 3-1 5"/>',
  A:'<path d="M9 3.500h5v4H9zM9 10h5v4H9zM9 16.500h5v4H9z"/><path d="M19.500 5.500l-2.300 4h3l-2.300 4"/>',
  B:'<path d="M5 3.500h5v4H5zM5 10h5v4H5zM5 16.500h5v4H5z"/><circle cx="17" cy="14.500" r="4.300"/><path d="M17 12v2.700l1.700 1"/>',
  C:'<path d="M8 3v18"/><path d="M8 7c4 .3 6 1.700 8.500 4.500M8 12c3.500.3 6 2 8.500 5.500"/><path d="M19 8.500l1.500-1.500M20 13h1.500"/>',
