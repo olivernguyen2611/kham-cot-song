@@ -45,7 +45,7 @@ function truc(o){
   s+=(o.cat||[]).map(d=>`<path class="m-cat" d="${d}"/>`).join('')+(o.them||'')+(o.nguy||[]).map(([x,y,r])=>O_('m-nguy',x,y,r)).join('');
   const P=(x,y)=>o.lat?[360-x,H-y]:[x,y];
   const nh=(o.nhan||[]).map(([x,y,t,a='',c=''])=>{const [u,v]=P(x,y);return `<text class="nho ${o.lat&&a?(a==='s'?'e':'s'):a} ${c}" x="${u}" y="${v+3.5}">${t}</text>`}).join('');
-  return `<svg viewBox="0 -8 360 ${H+8}" role="img" aria-label="Mặt cắt ngang ${o.v==='L'?'thắt lưng':'cổ'}, phía trên là phía ${o.lat?'sau':'trước'}"><defs><marker id="mtm" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5 0 10Z" class="muit"/></marker></defs><g${o.lat?` transform="rotate(180 180 ${cy})"`:''}>${s}</g>${nh}<text class="nho m-huong" x="180" y="${o.v==='L'?6:4}">${o.lat?'Sau':'Trước'}</text></svg>`}
+  return `<svg viewBox="0 -8 360 ${H+8}" role="img" aria-label="Mặt cắt ngang ${o.v==='L'?'thắt lưng':'cổ'}, phía trên là phía ${o.lat?'sau':'trước'}"><defs><marker id="mtm" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5 0 10Z" class="muit"/></marker></defs><g${o.lat?` transform="rotate(180 180 ${cy})"`:''}>${s}</g>${nh}<text class="nho m-huong" x="180" y="${o.v==='L'?6:4}">${o.lat?'Sau':'Trước'}</text><text class="nho m-huong s" x="4" y="${o.v==='L'?6:4}">${o.lat?'Trái':'Phải'}</text><text class="nho m-huong e" x="356" y="${o.v==='L'?6:4}">${o.lat?'Phải':'Trái'}</text></svg>`}
 /* dụng cụ */
 const vitD=(x1,y1,x2,y2,w=5)=>{const a=Math.atan2(y2-y1,x2-x1);return `<path class="m-vit" style="stroke-width:${w}" d="M${x1} ${y1}L${x2} ${y2}"/><path class="m-ren" style="stroke-width:${w+2.4}" d="M${x1} ${y1}L${x2} ${y2}"/>${O_('m-dau',tron1(x1-5*Math.cos(a)),tron1(y1-5*Math.sin(a)),w+1.6)}`};
 const cage=(x,y,w,h,r=0)=>`<g transform="rotate(${r} ${x} ${y})"><rect class="m-cage" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="5"/><rect class="m-lo" x="${x-w/4}" y="${y-h/5}" width="${w/2}" height="${h/2.5}" rx="3"/></g>`;
@@ -86,10 +86,11 @@ function matSau(o){ // v:'L'|'C', b:[bước…]
   if(has('thanh'))for(const b of [-1,1])s+=`<path class="m-thanhd" d="M${180+b*(L?35:52)} ${Y(o.tu||0)+(L?-24:-14)}V${Y(o.den||2)+(L?-6:8)}"/>`;
   if(has('nong')) s+=`<circle class="m-ong" cx="200" cy="${Y(1)+26}" r="20"/>`;
   const nh=ten.map((t,i)=>`<text class="nho" x="${L?180:180}" y="${Y(i)+(L?8:4)}">${t}</text>`).join('')+(o.nhan||[]).map(([x,y,t,a='',c=''])=>`<text class="nho ${a} ${c}" x="${x}" y="${y}">${t}</text>`).join('');
-  return `<svg viewBox="24 0 312 ${L?272:216}" role="img" aria-label="Nhìn từ phía sau"><defs><marker id="mtm" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5 0 10Z" class="muit"/></marker></defs>${s}${nh}</svg>`}
+  const pt=`<text class="nho m-huong s" x="28" y="${L?266:210}">Trái</text><text class="nho m-huong e" x="332" y="${L?266:210}">Phải</text>`;
+  return `<svg viewBox="24 0 312 ${L?272:216}" role="img" aria-label="Nhìn từ phía sau"><defs><marker id="mtm" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5 0 10Z" class="muit"/></marker></defs>${s}${nh}${pt}</svg>`}
 
 /* ================= Nhìn nghiêng thắt lưng ================= */
-function ben(o){ // gay 0..1, b:[vit,thanh,vitgay,catthan,long,nepben,cage], dia: đĩa đặt cage
+function ben(o){ // vitO: các đốt có vít (mặc định đốt trên và dưới); gay 0..1, b:[vit,thanh,vitgay,catthan,long,nepben,cage], dia: đĩa đặt cage
   const has=k=>(o.b||[]).includes(k),g=o.gay||0;let s='';const ten=o.ten||['D12','L1','L2'];
   const goc=g*13;const X=132,Y=[52,128,204];
   const kh=(i,h)=>i===0?`<g transform="rotate(${-goc} 170 128) translate(0 ${g*13})">${h}</g>`:h;
@@ -101,8 +102,8 @@ function ben(o){ // gay 0..1, b:[vit,thanh,vitgay,catthan,long,nepben,cage], dia
     if(i===1&&g>.3&&!has('catthan'))s+=`<path class="v-xuong manh" d="M168 ${y-22}L${176+g*6} ${y-18} ${176+g*6} ${y+2} 166 ${y+4}Z"/><path class="gay" d="M120 ${y-18}L132 ${y} 124 ${y+20}"/>`;
     s+=kh(i,`<path class="v-xuong" d="M166 ${y-14}H190V${y-2}H166Z"/><path class="v-xuong" d="M190 ${y-24}Q200 ${y-26} 200 ${y-12}L206 ${y-2}Q236 ${y+2} 250 ${y+20} 236 ${y+32} 208 ${y+22}L198 ${y+34}Q188 ${y+32} 190 ${y+14}Z"/>`)}
   s=`<path class="v-bao" style="opacity:.8" d="M177 0Q${179+g*5} 128 177 262H187Q${189+g*5} 128 187 0Z"/>`+s;
-  for(let i=0;i<3;i++){if(i===1?has('vitgay'):has('vit')){const y=Y[i];s+=kh(i,vitD(204,y-9,i===1?146:116,y-8,5))}}
-  if(has('thanh'))s+=`<path class="m-thanhd" d="M${211-g*4} ${34+g*8}Q215 120 211 212"/>`;
+  for(let i=0;i<3;i++){if(o.vitO?o.vitO.includes(i):i===1?has('vitgay'):has('vit')){const y=Y[i];s+=kh(i,vitD(204,y-9,i===1&&!o.vitO?146:116,y-8,5))}}
+  if(has('thanh'))s+=o.vitO?`<path class="m-thanhd" d="M212 ${Y[o.vitO[0]]-20}Q215 ${(Y[o.vitO[0]]+Y[o.vitO.at(-1)])/2} 211 ${Y[o.vitO.at(-1)]+8}"/>`:`<path class="m-thanhd" d="M${211-g*4} ${34+g*8}Q215 120 211 212"/>`;
   if(has('long'))s+=`<rect class="m-cage" x="110" y="84" width="44" height="88" rx="4"/><path class="m-luoi" d="M110 106H154M110 128H154M110 150H154M132 84V172"/>`;
   if(has('nepben'))s+=O_('m-dau',118,56,5)+O_('m-dau',146,60,5)+O_('m-dau',118,200,5)+O_('m-dau',146,196,5)+`<path class="m-thanhd" d="M118 56V200M146 60V196"/>`;
   if(has('cage'))s+=cage(132,o.dia===0?90:166,56,16);

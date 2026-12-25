@@ -50,7 +50,7 @@ function matCat(){const id='c'+(++soTT);
    <path class="v-bo b1" d="M148 14H192L184 72H156Z"/><ellipse class="v-bo b2" cx="97" cy="78" rx="26" ry="19"/><ellipse class="v-bo b2" cx="243" cy="78" rx="26" ry="19"/><ellipse class="v-bo b3" cx="104" cy="138" rx="27" ry="13"/><ellipse class="v-bo b3" cx="236" cy="138" rx="27" ry="13"/><g class="v-hong"></g></g>
    <text x="170" y="12">Phía sau</text><text x="170" y="195">Phía trước</text><text class="nho" x="30" y="100">Phải</text><text class="nho" x="310" y="100">Trái</text>
    <text class="nho t" x="97" y="82">Vận động</text><text class="nho t" x="243" y="82">Vận động</text><text class="nho t" x="104" y="142">Đau, nhiệt</text><text class="nho t" x="236" y="142">Đau, nhiệt</text><text class="nho t" x="170" y="38">Sâu</text></svg>`);
-  n.dat=(k,t=1)=>{const g=n.querySelector('.v-hong');g.innerHTML=KIEU[k]?KIEU[k].v:'';g.style.opacity=Math.min(1,Math.max(0,(t-.35)/.5))};return n}
+  n.dat=(k,t=1,ben='R')=>{const g=n.querySelector('.v-hong');g.innerHTML=KIEU[k]?(k==='bs'&&ben==='L'?KIEU[k].v.replace('x="50"','x="170"'):KIEU[k].v):'';g.style.opacity=Math.min(1,Math.max(0,(t-.35)/.5))};return n}
 
 /* ================= Cơ chế, cắt dọc cột sống cổ ================= */
 const R2=(x,y,a)=>{const c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]};
@@ -105,22 +105,22 @@ function catDoc(loai,t){
   if(t>.05){const top=P(N-1,0,-30);const m={uon:`M${top[0]-34} ${top[1]-2}q30 -14 62 2`,gap:`M${top[0]+36} ${top[1]-2}q-30 -14 -62 2`,truot:`M${top[0]+44} ${top[1]+24}h-34`}[loai];if(m)h+=`<path class="lo" d="${m}" marker-end="url(#mtx)" style="opacity:${Math.min(1,t*2)}"/>`}
   return h}
 /* Cơ chế nửa tủy: mặt cắt ngang đốt sống, dao đi từ sau bên */
-function catXuyen(t){
-  const x=36+72*t,y=30+62*t;
-  return `<ellipse class="v-co" cx="92" cy="60" rx="54" ry="34"/><ellipse class="v-co" cx="248" cy="60" rx="54" ry="34"/>
+function catXuyen(t,ben){
+  const x=36+72*t,y=30+62*t;const lat=ben==='L'?' transform="translate(340) scale(-1 1)"':'';
+  return `<g${lat}><ellipse class="v-co" cx="92" cy="60" rx="54" ry="34"/><ellipse class="v-co" cx="248" cy="60" rx="54" ry="34"/>
   <path class="v-xuong" d="M120 160Q118 208 170 212 222 208 220 160 170 148 120 160Z"/>
   <path class="v-xuong" d="M122 164L104 148 72 146 74 134 108 132 116 112 160 84 165 34h10l5 50 44 28 8 20 34 2 2 12-32 2-18 16-6-10 4-24-32-28h-28l-32 28 4 24Z"/>
   <ellipse class="v-lo" cx="170" cy="129" rx="40" ry="24"/><ellipse class="v-tuy" cx="170" cy="129" rx="30" ry="16"/><path class="v-xam" d="M158 118q3 9-4 18M182 118q-3 9 4 18M156 129h28" style="fill:none;stroke:var(--xam);stroke-width:4"/>
   <path class="v-ton" d="M170 113A30 16 0 0 0 170 145Z" style="opacity:${Math.max(0,(t-.55)/.45)*.75}"/>
-  <g transform="translate(${tron1(x)} ${tron1(y)}) rotate(41)"><path class="v-dao" d="M0 -7H52Q66 -4 74 3H0Z"/><rect class="v-can" x="-34" y="-7" width="35" height="11" rx="3"/></g>
+  <g transform="translate(${tron1(x)} ${tron1(y)}) rotate(41)"><path class="v-dao" d="M0 -7H52Q66 -4 74 3H0Z"/><rect class="v-can" x="-34" y="-7" width="35" height="11" rx="3"/></g></g>
   <text class="nho" x="170" y="190">Thân đốt</text><text x="170" y="16">Phía sau</text><text class="nho" x="60" y="196">Phải</text><text class="nho" x="280" y="196">Trái</text>`}
 const MTX='<defs><marker id="mtx" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" class="muit"/></marker><marker id="mtc" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" class="muic"/></marker></defs>';
-function veCoChe(loai,t){return loai==='xuyen'?`<svg viewBox="0 0 340 222" role="img" aria-label="Cơ chế tổn thương">${MTX}${catXuyen(t)}</svg>`:`<svg viewBox="30 14 260 246" role="img" aria-label="Cơ chế tổn thương, cột sống cổ cắt dọc, bên trái hình là phía trước">${MTX}${catDoc(loai,t)}<text class="nho" x="52" y="256">Trước</text><text class="nho" x="262" y="256">Sau</text></svg>`}
+function veCoChe(loai,t,ben){return loai==='xuyen'?`<svg viewBox="0 0 340 222" role="img" aria-label="Cơ chế tổn thương">${MTX}${catXuyen(t,ben)}</svg>`:`<svg viewBox="30 14 260 246" role="img" aria-label="Cơ chế tổn thương, cột sống cổ cắt dọc, bên trái hình là phía trước">${MTX}${catDoc(loai,t)}<text class="nho" x="52" y="256">Trước</text><text class="nho" x="262" y="256">Sau</text></svg>`}
 
 /* ================= Đường dẫn truyền: vì sao mất bên đó ================= */
-function duongTruyen(k){
+function duongTruyen(k,ben='R'){
   // bên trái hình là bên phải người bệnh. làn: vận động ngoài, sâu giữa, đau nhiệt trong
-  const cat={ht:{v:'RL',s:'RL',d:'RL'},tt:{v:'rl',s:'',d:'RL'},bs:{v:'R',s:'R',d:'L'},tr:{v:'RL',s:'',d:'RL'},sa:{v:'',s:'RL',d:''}}[k];
+  const cat={ht:{v:'RL',s:'RL',d:'RL'},tt:{v:'rl',s:'',d:'RL'},bs:ben==='R'?{v:'R',s:'R',d:'L'}:{v:'L',s:'L',d:'R'},tr:{v:'RL',s:'',d:'RL'},sa:{v:'',s:'RL',d:''}}[k];
   const m=(b,x)=>b==='R'?x:340-x;const L=132;
   let h=`<path class="nao" d="M108 34Q110 8 170 8T232 34Q230 50 200 50H140Q110 50 108 34Z"/><path class="tuyt" d="M118 50H222L214 84V214H126V84Z"/><path class="gachn" d="M170 12V212"/>`;
   const v=(c,d,hong,dau)=>`<path class="dt ${c}${hong?' hong':''}" d="${d}"${dau?` marker-end="url(#mt${c})"`:''}/>`;
@@ -134,14 +134,16 @@ function duongTruyen(k){
     // đau nhiệt: bắt chéo ngay khi vào tủy
     h+=v('dd',`M${m(b,72)} 214L${m(b,158)} 176L${m(o,158)} 160V${L}`,0)+v('dd',`M${m(o,158)} ${L}V30`,cat.d.includes(b),1);
   }
-  const ton={ht:`<rect x="122" y="${L-8}" width="96" height="16"/>`,bs:`<rect x="122" y="${L-8}" width="48" height="16"/>`,tr:`<rect x="122" y="${L-8}" width="18" height="16"/><rect x="152" y="${L-8}" width="36" height="16"/><rect x="200" y="${L-8}" width="18" height="16"/>`,sa:`<rect x="141" y="${L-8}" width="10" height="16"/><rect x="189" y="${L-8}" width="10" height="16"/>`,tt:`<rect x="150" y="154" width="40" height="26" rx="6"/><rect x="130" y="${L-6}" width="8" height="12"/><rect x="202" y="${L-6}" width="8" height="12"/>`}[k];
+  const ton={ht:`<rect x="122" y="${L-8}" width="96" height="16"/>`,bs:`<rect x="${ben==='R'?122:170}" y="${L-8}" width="48" height="16"/>`,tr:`<rect x="122" y="${L-8}" width="18" height="16"/><rect x="152" y="${L-8}" width="36" height="16"/><rect x="200" y="${L-8}" width="18" height="16"/>`,sa:`<rect x="141" y="${L-8}" width="10" height="16"/><rect x="189" y="${L-8}" width="10" height="16"/>`,tt:`<rect x="150" y="154" width="40" height="26" rx="6"/><rect x="130" y="${L-6}" width="8" height="12"/><rect x="202" y="${L-6}" width="8" height="12"/>`}[k];
   const kq={ht:['Liệt','Mất sâu','Mất đau nhiệt'],tt:['Yếu, tay nặng hơn','Đau nhiệt mất','theo vai và tay'],tr:['Liệt','Mất đau nhiệt','Còn sâu'],sa:['Còn vận động','Mất sâu','Còn đau nhiệt']}[k];
   const cot=(x,a,ds)=>`<text class="nho ${a}" x="${x}" y="110">${ds.map((s,i)=>`<tspan x="${x}" dy="${i?14:0}"${i===0?' class="dam"':''}>${s}</tspan>`).join('')}</text>`;
-  h+=k==='bs'?cot(112,'e',['Bên phải','Liệt','Mất sâu','Còn đau nhiệt'])+cot(228,'s',['Bên trái','Còn vận động','Còn sâu','Mất đau nhiệt']):cot(112,'e',['Bên phải',...kq])+cot(228,'s',['Bên trái',...kq]);
+  const hong=['Liệt','Mất sâu','Còn đau nhiệt'],lanh=['Còn vận động','Còn sâu','Mất đau nhiệt'];
+  h+=k==='bs'?cot(112,'e',['Bên phải',...(ben==='R'?hong:lanh)])+cot(228,'s',['Bên trái',...(ben==='R'?lanh:hong)]):cot(112,'e',['Bên phải',...kq])+cot(228,'s',['Bên trái',...kq]);
   return `<svg viewBox="0 0 340 246" role="img" aria-label="Đường đi của ba bó sợi và chỗ bắt chéo"><defs>${['dv','ds','dd'].map(c=>`<marker id="mt${c}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5 0 10Z" class="m${c}"/></marker>`).join('')}</defs>${h}<g class="v-ton2">${ton}</g><text class="nho" x="170" y="24">Não</text><text class="nho s" x="230" y="73">Hành não</text></svg>`}
 
 /* ================= Đĩa nào ép rễ nào ================= */
-function diaRe(vung,i,vt3){
+function diaRe(vung,i,vt3,ben='R'){
+  const D_=ben==='R'?1:-1; // nhìn từ phía sau nên bên phải người bệnh nằm bên phải hình
   // vt3: gi (giữa), be (sau bên), lo (lỗ liên hợp và ngoài lỗ)
   const LV=vung==='L'?['D12','L1','L2','L3','L4','L5','S1','S2']:['C2','C3','C4','C5','C6','C7','D1','D2'];
   const reCo={C3:'C3',C4:'C4',C5:'C5',C6:'C6',C7:'C7',D1:'C8',D2:'D1'};
@@ -157,11 +159,12 @@ function diaRe(vung,i,vt3){
     h+=`<path class="v-reo${on?' on':''}" d="${d}"/>`;
     const ty=vung==='L'?y+54:y-20;if(ty<306&&ty>8)h+=`<text class="${on?'dam do ':''}${s>0?'s':'e'}" x="${X(118)}" y="${ty}">${ten}</text>`};
   const bi=vung==='L'?(vt3==='be'?v[2]:vt3==='lo'?v[1]:null):(vt3==='gi'?null:reCo[v[2]]);
-  for(let j=0;j<4;j++)if(v[j]){const t=vung==='L'?v[j]:reCo[v[j]];if(t)for(const b of [-1,1])re(t,j,b,b===1&&t===bi)}
+  for(let j=0;j<4;j++)if(v[j]){const t=vung==='L'?v[j]:reCo[v[j]];if(t)for(const b of [-1,1])re(t,j,b,b===D_&&t===bi)}
   for(let j=0;j<4;j++)if(v[j])for(const b of [-1,1])h+=`<ellipse class="v-xuong" cx="${170+b*44}" cy="${Y(j)-13}" rx="9" ry="11"/>`;
   for(let j=0;j<4;j++)if(v[j])h+=`<text class="nho" x="170" y="${Y(j)+4}">${v[j]}</text>`;
-  const yd=Y(1)+37;const kh={gi:[170,vung==='L'?19:20,13],be:[170+30,15,11],lo:[170+(vung==='L'?74:56),16,11]}[vt3];
+  const yd=Y(1)+37;const kh={gi:[170,vung==='L'?19:20,13],be:[170+D_*30,15,11],lo:[170+D_*(vung==='L'?74:56),16,11]}[vt3];
   h+=`<ellipse class="v-thoat" cx="${kh[0]}" cy="${yd}" rx="${kh[1]}" ry="${kh[2]}"/>`;
+  h+='<text class="nho e" x="336" y="300">Phải</text><text class="nho s" x="4" y="300">Trái</text>';
   return {svg:`<svg viewBox="0 0 340 304" role="img" aria-label="Nhìn từ phía sau, đã bỏ cung sau">${h}</svg>`,re:bi,dia:`${v[1]}–${v[2]}`,b:bi}}
 
 /* ================= Khối thoát vị ép đuôi ngựa, cắt ngang ================= */

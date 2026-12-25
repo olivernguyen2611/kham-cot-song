@@ -50,8 +50,9 @@ S3:{dau:'Mông trong, đáy chậu',yeu:'Cơ thắt',px:'Hành hang',nham:['Bệ
 'S4-5':{dau:'Quanh hậu môn, sinh dục',yeu:'Cơ thắt hậu môn, bàng quang',px:'Hậu môn, hành hang',nham:['Bệnh lý hậu môn trực tràng']}};
 for(let i=2;i<=12;i++)RE['D'+i]={dau:`Đau vòng quanh ${i<7?'ngực':i<11?'bụng trên':'bụng dưới'}, tăng khi ho hoặc xoay người`,yeu:i<7?'Khó phát hiện':'Thành bụng cùng bên phình khi ho',px:i<7?'Không có':'Phản xạ da bụng cùng bên có thể mất',nham:['Zona: tìm mụn nước theo dải','Tim, phổi, bụng ngoại khoa','Thoát vị đĩa ngực hiếm. Nghĩ lao, u, xẹp đốt sống trước']};
 
-/* năm kiểu tổn thương tủy */
+/* năm kiểu tổn thương tủy. kht: không hoàn toàn, chưa rõ kiểu, chỉ mở từ kết quả chấm điểm */
 const TYPE={
+kht:{ten:'Tổn thương tủy không hoàn toàn',vd:'Còn một phần',s:'Còn một phần',d:'Còn một phần'},
 ht:{ten:'Tổn thương tủy hoàn toàn',vd:'Liệt hết',s:'Mất',d:'Mất',
  cc:'Gãy trật: đốt trên trượt ra trước. Tủy bị nghiến giữa cung sau của đốt trên và thân đốt dưới.',
  vi:'Cả ba bó đứt ở hai bên nên dưới mức không còn gì, kể cả vùng S4–5.',tl:'Trong lúc sốc tủy chưa kết luận được hoàn toàn hay không. Khám lại khi phản xạ hành hang trở lại.',keo:'Kéo để đốt trên trượt'},
@@ -59,8 +60,8 @@ tt:{ten:'Hội chứng tủy trung tâm',vd:'Yếu hai bên, tay nặng hơn ch�
  cc:'Ống sống cổ hẹp sẵn vì gai xương. Ngã đập mặt, cổ ưỡn mạnh, dây chằng vàng gấp vào. Tủy bị kẹp từ hai phía, vùng giữa dập và phù nặng nhất. Có thể không gãy xương.',
  vi:'Sợi đau nhiệt bắt chéo ngay giữa tủy nên đứt trước. Tay nặng hơn chân vì, theo giải thích kinh điển, sợi cho tay nằm gần giữa hơn. Gần đây nhiều tác giả cho rằng bó vỏ gai bên vốn chủ yếu lo cho bàn tay.',tl:'Hay gặp nhất. Chân hồi phục trước, rồi bàng quang, cánh tay, bàn tay sau cùng.',keo:'Kéo để cổ ưỡn ra sau'},
 bs:{ten:'Hội chứng Brown-Séquard',vd:'Liệt cùng bên tổn thương',s:'Mất cùng bên tổn thương',d:'Mất đối bên, thấp hơn 1–2 đoạn',
- cc:'Dao, đạn hoặc mảnh xương cắt một nửa tủy. Hình vẽ tổn thương bên phải.',
- vi:'Bó vận động và bó cảm giác sâu bắt chéo ở hành não, nên trong tủy chúng chạy cùng bên. Bó đau nhiệt bắt chéo ngay khi vào tủy, nên cắt bên phải thì mất đau nhiệt bên trái.',tl:'Tiên lượng vận động tốt nhất trong các hội chứng tủy.',keo:'Kéo để dao đi vào'},
+ cc:'Dao, đạn hoặc mảnh xương cắt một nửa tủy.',
+ vi:'Bó vận động và bó cảm giác sâu bắt chéo ở hành não, nên trong tủy chúng chạy cùng bên. Bó đau nhiệt bắt chéo ngay khi vào tủy, nên mất đau nhiệt ở bên kia, bắt đầu thấp hơn 1–2 đoạn.',tl:'Tiên lượng vận động tốt nhất trong các hội chứng tủy.',keo:'Kéo để dao đi vào'},
 tr:{ten:'Hội chứng tủy trước',vd:'Liệt hai bên',s:'Còn',d:'Mất hai bên',
  cc:'Cổ gập kèm ép dọc trục. Thân đốt vỡ, mảnh sau lùi vào ống sống, ép phần trước tủy hoặc làm tắc động mạch tủy trước. Cũng gặp khi mổ động mạch chủ hay tụt huyết áp nặng.',
  vi:'Động mạch tủy trước nuôi hai phần ba trước, nơi có bó vận động và bó đau nhiệt. Cột sau có mạch riêng nên cảm giác tư thế và rung còn.',tl:'Tiên lượng vận động xấu nhất trong nhóm không hoàn toàn.',keo:'Kéo để cổ gập ra trước'},
@@ -89,12 +90,13 @@ const MJOA=[
 ['Cảm giác bàn tay',['Mất hẳn','Tê nặng hoặc đau','Tê nhẹ','Bình thường']],
 ['Đi tiểu',['Không kiểm soát được','Rất khó tiểu','Hơi khó tiểu','Bình thường']]];
 const NGUON=[
-['Phiếu ISNCSCI (ASIA, bản 4/2026)','https://asia-spinalinjury.org/wp-content/uploads/2026/07/ISNCSCI-Worksheet_Both-Sides_4_2026.pdf'],
+['Phiếu ISNCSCI 2026 (trang tài liệu của ASIA, tải phiếu ở đầu trang)','https://asia-spinalinjury.org/isncsci-resources/'],
+['ISNCSCI bản 2026, lần thứ 9: toàn văn. Cách khám và cách xếp loại không đổi đáng kể so với 2019','https://tscir.kglmeridian.com/view/journals/tscr/32/4/article-p141.xml'],
 ['Thuật toán ISNCSCI của Praxis, dùng để đối chiếu phần chấm điểm','https://github.com/praxis-isncsci/algorithm'],
 ['Vùng bảo tồn một phần theo ISNCSCI 2019, Spinal Cord','https://www.nature.com/articles/s41393-023-00950-x.pdf'],
 ['Khám ISNCSCI: tư thế từng cơ và xác định mức vận động','https://pmc.ncbi.nlm.nih.gov/articles/PMC3232637'],
 ['Hội chứng tủy trung tâm do chấn thương, tổng quan','https://pmc.ncbi.nlm.nih.gov/articles/PMC6512200'],
-['Hội chứng tủy trước, StatPearls','https://www.statpearls.com/articlelibrary/viewarticle/31079'],
+['Hội chứng tủy trước, StatPearls','https://www.ncbi.nlm.nih.gov/books/NBK541011/'],
 ['Các hội chứng tủy không hoàn toàn, RadioGraphics','https://pubmed.ncbi.nlm.nih.gov/29995620/'],
 ['Sốc thần kinh và sốc tủy, Queensland Spinal Cord Injuries Service','https://qscis.health.qld.gov.au/resources/cardiovascular/spinal-and-neurogenic-shock/'],
 ['Dấu lâm sàng bệnh lý tủy cổ: độ nhạy, độ đặc hiệu','https://pmc.ncbi.nlm.nih.gov/articles/PMC11906348/'],
@@ -107,4 +109,5 @@ const NGUON=[
 ['Phân biệt bệnh rễ và bệnh một dây thần kinh','https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2016.00111/full'],
 ['Thoát vị đĩa thắt lưng, Orthobullets','https://www.orthobullets.com/spine/2035/lumbar-disc-herniation'],
 ['Đuôi ngựa và nón tủy, Emergency Care BC','https://emergencycarebc.ca/clinical_resource/clinical-summary/cauda-equina-and-conus-medullaris-syndromes/'],
+['Gãy ngực – thắt lưng: hỏng riêng nón tủy là hiếm (8 trên 1.323 ca mổ)','https://pmc.ncbi.nlm.nih.gov/articles/PMC6818151'],
 ['Dấu gợi ý ép đuôi ngựa trên cộng hưởng từ','https://link.springer.com/article/10.1007/s00586-024-08474-5']];
