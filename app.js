@@ -6,7 +6,7 @@ const NUTCHEP='<p style="margin-top:1rem"><button type="button" class="nut chepk
 const NUTXOA='<p class="gd-actions"><button type="button" class="nut nhe xoa">Xóa phần này</button><button class="nut moi" type="button">Ca mới</button></p>';
 function caMoi(){
   if(!confirm('Xóa dấu khám, điểm và lựa chọn ở tất cả các mục để bắt đầu ca mới?'))return
-  D=TRONG();NB=NBTRONG();nhanh=NHANHM();phieu=PHIEUM();mj=[null,null,null,null];xuong=false;butC=2;butV=5
+  D=TRONG();NB=NBTRONG();DON=[];nhanh=NHANHM();phieu=PHIEUM();mj=[null,null,null,null];xuong=false;butC=2;butV=5
   tabTim='te';tabDiem='nhanh';loaiCG='da';cachCham='mot';khoanhKeo=vt('D4')
   for(const k in chonLD)delete chonLD[k]
   for(const k in chonDG)chonDG[k]=[]
@@ -36,7 +36,7 @@ const gioKham=()=>new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-di
 const boThe=h=>h.replace(/<br>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 /* gộp khoanh liền nhau: C6–D12, S1 */
 const khoangKhoanh=ds=>{const v=[...new Set(ds.map(vt))].sort((x,y)=>x-y),r=[];for(const i of v){const c=r.at(-1);c&&c[1]===i-1?c[1]=i:r.push([i,i])}return r.map(([x,y])=>x===y?hien(MUC[x]):y===x+1?`${hien(MUC[x])}, ${hien(MUC[y])}`:`${hien(MUC[x])}–${hien(MUC[y])}`.replace('S4–5','S5')).join(', ')};
-const ANHBC={ct:'l-gay',co:'l-reco',lung:'l-daulung',yeu:'l-tuycap'};
+const ANHBC={ct:'l-gay',co:'l-reco',lung:'l-daulung',nguc:'l-dican',yeu:'l-tuycap'};
 const nhomHoi=(t,o,nd,id='')=>`<div class="nhomh"><div class="nh-d"><h4${id?` id="${id}"`:''}>${t}</h4><label class="tich">${o}<span class="an">Đã hỏi, </span>Không có</label></div>${nd}</div>`;
 const NHOM4=[['C',7],['D',12],['L',5],['S',4]];
 
@@ -183,7 +183,7 @@ const TRONG=()=>({chanThuong:'?',dienTien:'?',thoiGian:'?',tronAm:false,hanhNao:
   /* GD7: bệnh cảnh và cờ đỏ. Ô trống không phải âm tính */
   bc:null,dauTroi:'?',dauTang:[],sucCo:'?',coDo:{ut:[],nt:[],gay:[],kdh:[]},coDoAm:{ut:false,nt:false,gay:false,kdh:false},dauHaiBen:false,np:{},lasGoc:{},khapCo:false,khap:{},mach:{R:{},L:{}},abi:null});
 let D=TRONG(),cachCham='mot',loaiCG='da',khoanhKeo=vt('D4'),tabTim='te',bcDat='',ctTuDat=false; // ctTuDat: ô Chấn thương đang là 'Không' do máy đặt, chưa phải người khám bấm
-const BCCHIP=[['ct','Chấn thương'],['co','Đau cổ, tay'],['lung','Đau lưng, chân'],['yeu','Yếu, tê chưa rõ']];
+const BCCHIP=[['ct','Chấn thương'],['co','Đau cổ, tay'],['lung','Đau lưng, chân'],['nguc','Đau lưng ngực'],['yeu','Yếu, tê chưa rõ']];
 const DAUTANG={di:'Đi, đứng lâu',ngoi:'Ngồi, cúi',ho:'Ho, rặn',nam:'Nằm, ban đêm'};
 const TENSUC={le3:'từ 3/5 trở xuống','4cn':'4/5, làm giảm chức năng','4':'4/5, không ảnh hưởng chức năng',khong:'không yếu'};
 const KHAP=[['dau','Đau mông, chân khi đi'],['cui','Đỡ khi cúi hoặc ngồi'],['xe','Đỡ khi đẩy xe hoặc đạp xe'],['dungyen','Đứng yên là đỡ']],VITRI={tren:'Trên gối',bap:'Bắp chân',ca:'Cả hai',ben:'Bẹn, háng'};
@@ -256,24 +256,24 @@ function trangTim(){
   const o3=(l,k,t)=>['R','L'].map(b=>`<button type="button" data-l="${l}" data-k="${k}" data-b="${b}" data-t="${t} bên ${TENBEN[b]}"></button>`).join('');
   const hang=(ds,l,t0='')=>`<div class="dong2 dau2"><span></span><span>Phải</span><span>Trái</span></div>${Object.entries(ds).map(([k,x])=>`<div class="dong2"><span>${x.t||x}</span>${o3(l,k,t0+(x.t||x))}</div>`).join('')}`;
   const nhieu=(ds,l)=>`<div class="chon nhieu" data-l="${l}">${Object.entries(ds).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}</div>`;
-  const kct=D.bc&&D.bc!=='ct',lung=D.bc==='lung',coT=D.bc==='co';
+  const kct=D.bc&&D.bc!=='ct',lung=D.bc==='lung',coT=D.bc==='co',nguc=D.bc==='nguc';
   const sub=(ds,ks)=>Object.fromEntries(ks.map(k=>[k,ds[k]]));
   /* nhóm hỏi: tick “không có” thì nhóm thu lại còn một dòng */
   const khoiCoDo=()=>`<details class="gd-codo" open><summary><span role="img" aria-label="Cờ đỏ">🚩</span>&nbsp;Toàn thân <span class="cdso"></span></summary><p class="phu">🚩 là dấu gợi ý bệnh nguy hiểm như ung thư, nhiễm trùng, gãy xương. Chọn dấu hiện có. Nhóm đã hỏi mà không có thì tick ô của nhóm. Không chọn không đồng nghĩa đã loại trừ.</p>${Object.entries(CODO).map(([g,x])=>nhomHoi(x.t,`<input type="checkbox" class="cdam" data-g="${g}">`,`<div class="chon nhieu" data-cd="${g}">${Object.entries(x.ds).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}</div>`)).join('')}<p class="phu">Sốt không có ở khoảng một nửa ca nhiễm trùng cột sống, nên không sốt không làm yên tâm. Tiền sử ung thư là 🚩 mạnh nhất cho bệnh ác tính.</p></details>`;
   const npHang=ks=>`<h3>Nghiệm pháp</h3>${coT&&D.chanThuong==='co'?'<p class="gap gd-spur"><b>Không làm Spurling khi nghi gãy hoặc mất vững cổ.</b></p>':''}<p class="phu">Bấm tên nghiệm pháp để xem cách làm.</p><div class="dong2 dau2"><span></span><span>Phải</span><span>Trái</span></div>${ks.map(k=>`<div class="dong2"><span><button type="button" class="link npc" data-np="${k}">${TENNP[k]}</button></span>${['R','L'].map(b=>`<button type="button" data-npk="${k}" data-b="${b}" data-t="${TENNP[k]} bên ${TENBEN[b]}"${k==='spur'&&D.chanThuong==='co'?' disabled':''}></button>`).join('')}</div>`).join('')}${lung?'<div class="gd-goc"><label>Góc Lasègue phải (độ)<input type="number" inputmode="numeric" min="0" max="90" data-goc="R"></label><label>Góc Lasègue trái (độ)<input type="number" inputmode="numeric" min="0" max="90" data-goc="L"></label></div>':''}`;
   const khoiBC=()=>!kct?'':D.bc==='yeu'?`<section class="gd-bck">${khoiCoDo()}</section>`:`<section class="gd-bck">${khoiCoDo()}
    ${lung?`<h3>Cơ thắt (tiểu, đại tiện), yên ngựa</h3>${nhieu(TENTRON,'tron')}<div class="chon"><button type="button" data-bx="dauHaiBen">Đau rễ hai bên hoặc luân phiên</button></div><label class="tich"><input type="checkbox" class="tronAm2">Đã hỏi và khám: không bí, không són, dòng tiểu bình thường, còn cảm giác quanh hậu môn và vùng yên ngựa</label>`:`<h3>Dấu tủy</h3>${nhieu(TENTUY,'tuy')}`}
-   ${npHang(lung?['las','lasc','cdui']:['spur','dtay'])}
-   ${lung?`<h3>Khập khiễng</h3><div class="chon"><button type="button" data-bx="khapCo">Có khập khiễng</button></div><div class="gd-khap gd-context">${KHAP.map(([k,t])=>`<label>${t}<select data-kp="${k}"><option value="?">Chưa rõ</option><option value="co">Có</option><option value="khong">Không</option></select></label>`).join('')}<label>Vị trí đau<select data-kp="vitri"><option value="?">Chưa rõ</option>${Object.entries(VITRI).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label></div>
-    <h3>Mạch chân</h3><div class="dong2 dau2"><span></span><span>Phải</span><span>Trái</span></div>${Object.entries(TENMACH).map(([k,t])=>`<div class="dong2"><span>${t}</span>${['R','L'].map(b=>`<button type="button" data-mach="${k}" data-b="${b}" data-t="Mạch ${t.toLowerCase()} bên ${TENBEN[b]}"></button>`).join('')}</div>`).join('')}<div class="gd-goc"><label>ABI (tùy chọn)<input type="number" inputmode="decimal" step="0.01" min="0" max="3" class="abi"></label></div>`:''}
-   <h3>Khám ${lung?'4 rễ L2–S1':'rễ C5–C8'}</h3><p class="phu">Dùng chung với bảng Cơ và Phản xạ.</p>${hang(sub(DONGTAC,lung?['hg','gd','cg','cai','cn']:['vai','kg','cd','kd','ng','nx']),'co')}${hang(sub(PHANXA,lung?['goi','got']:['nd','tq','td']),'px','Phản xạ ')}</section>`;
+   ${nguc?'<p class="luu">Đoạn ngực là nơi hay gặp lao, di căn và gãy lún. Thử kim ở thân từ dưới lên để tìm mức cảm giác, thử Babinski và sức cơ hai chân. Đau dạng đai một bên: nhìn da tìm mụn nước của zona.</p></section>':npHang(lung?['las','lasc','cdui']:['spur','dtay'])}
+   ${nguc?'':(lung?`<h3>Khập khiễng</h3><div class="chon"><button type="button" data-bx="khapCo">Có khập khiễng</button></div><div class="gd-khap gd-context">${KHAP.map(([k,t])=>`<label>${t}<select data-kp="${k}"><option value="?">Chưa rõ</option><option value="co">Có</option><option value="khong">Không</option></select></label>`).join('')}<label>Vị trí đau<select data-kp="vitri"><option value="?">Chưa rõ</option>${Object.entries(VITRI).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label></div>
+    <div class="gd-mach"><h3>Mạch chân</h3><div class="dong2 dau2"><span></span><span>Phải</span><span>Trái</span></div>${Object.entries(TENMACH).map(([k,t])=>`<div class="dong2"><span>${t}</span>${['R','L'].map(b=>`<button type="button" data-mach="${k}" data-b="${b}" data-t="Mạch ${t.toLowerCase()} bên ${TENBEN[b]}"></button>`).join('')}</div>`).join('')}<div class="gd-goc"><label>ABI (tùy chọn)<input type="number" inputmode="decimal" step="0.01" min="0" max="3" class="abi"></label></div></div>`:'')+`
+   <h3>Khám ${lung?'4 rễ L2–S1':'rễ C5–C8'}</h3><p class="phu">Dùng chung với bảng Cơ và Phản xạ.</p>${hang(sub(DONGTAC,lung?['hg','gd','cg','cai','cn']:['vai','kg','cd','kd','ng','nx']),'co')}${hang(sub(PHANXA,lung?['goi','got']:['nd','tq','td']),'px','Phản xạ ')}</section>`}`;
   nd.innerHTML=`<div class="be"><p class="chugiai"></p></div>
   <div class="gd-bc" role="group" aria-label="Bệnh cảnh">${BCCHIP.map(([k,t])=>`<button type="button" data-bc="${k}" aria-pressed="${D.bc===k}"><img src="anh/${ANHBC[k]}.webp" alt="" width="240" height="240"><span>${t}</span></button>`).join('')}</div>${bcDat?`<p class="phu gd-bcdat">Đã đặt Chấn thương: ${bcDat} · <button type="button" class="link bcsua">Sửa</button></p>`:''}
   <div class="gd-context">
     <label>Chấn thương gần đây<select name="chanThuong"><option value="?">Chưa rõ</option><option value="co">Có</option><option value="khong">Không</option></select></label>
     <label>Diễn tiến<select name="dienTien"><option value="?">Chưa rõ</option><option value="moi">Mới xuất hiện</option><option value="dot">Đột ngột</option><option value="tang">Nặng dần</option><option value="on">Mạn ổn định</option></select></label>
     <label>Thời gian từ lúc bắt đầu<select name="thoiGian"><option value="?">Chưa rõ</option><option value="gio">Dưới 1 ngày</option><option value="ngay">1–7 ngày</option><option value="tuan">1–4 tuần</option><option value="thang">Trên 4 tuần</option></select></label>
-    ${kct?`<label>Đau trội ở<select name="dauTroi"><option value="?">Chưa rõ</option>${coT?'<option value="co">Cổ</option><option value="tay">Tay</option>':'<option value="lung">Lưng</option><option value="chan">Chân</option>'}<option value="ngang">Ngang nhau</option></select></label>`:''}
+    ${kct&&!nguc?`<label>Đau trội ở<select name="dauTroi"><option value="?">Chưa rõ</option>${coT?'<option value="co">Cổ</option><option value="tay">Tay</option>':'<option value="lung">Lưng</option><option value="chan">Chân</option>'}<option value="ngang">Ngang nhau</option></select></label>`:''}
     ${lung||coT?`<label>Yếu nặng nhất<select name="sucCo"><option value="?">Chưa rõ</option><option value="khong">Không yếu</option><option value="4">4/5, không ảnh hưởng chức năng</option><option value="4cn">4/5, làm giảm chức năng</option><option value="le3">Từ 3/5 trở xuống</option></select></label>`:''}
   </div>
   ${kct?`<div class="gd-tang"><b>Đau tăng khi</b>${nhieu(DAUTANG,'dauTang')}</div>`:''}
@@ -285,7 +285,7 @@ function trangTim(){
    <h3>Cảm giác sâu</h3><p class="phu">Tư thế ngón, rung âm thoa.</p>${hang(TENSAU,'sau','Cảm giác sâu ')}</section>
   <section data-t="co"><p class="phu" style="margin-top:.9rem">Chạm ô và chọn kết quả khám. Dấu bình thường cũng dùng để phân biệt.</p>${hang(DONGTAC,'co')}<button type="button" class="link conlai" data-c="co">Ghi các cơ còn lại là bình thường</button></section>
   <section data-t="px"><p class="phu" style="margin-top:.9rem">Chạm ô và chọn trực tiếp mức phản xạ.</p>${hang(PHANXA,'px','Phản xạ ')}<button type="button" class="link conlai" data-c="px">Ghi các phản xạ còn lại là bình thường</button></section>
-  <section data-t="khac"><h3>Dấu báo động</h3><label class="tich"><input type="checkbox" id="khoTho">Khó thở</label>${nhieu(TENTRON,'tron')}<p class="phu">Chỉ chọn dấu hiện có. Không chọn không đồng nghĩa đã loại trừ.</p><label class="tich"><input type="checkbox" id="tronAm">Đã hỏi và khám: không bí, không són, dòng tiểu bình thường, còn cảm giác quanh hậu môn và vùng yên ngựa</label><h3>Hành não, cổ</h3>${nhieu(TENHN,'hanhNao')}<h3>Dấu tháp, dáng đi</h3>${nhieu(TENTUY,'tuy')}</section>
+  <section data-t="khac"><h3>Dấu báo động</h3><label class="tich"><input type="checkbox" id="khoTho">Khó thở</label><div class="gd-trong2"${lung?' hidden':''}>${nhieu(TENTRON,'tron')}</div><p class="phu">Chỉ chọn dấu hiện có. Không chọn không đồng nghĩa đã loại trừ.</p>${lung?'<p class="phu">Dấu cơ thắt, yên ngựa: ghi ở khối bệnh cảnh phía trên.</p>':''}<label class="tich"${lung?' hidden':''}><input type="checkbox" id="tronAm">Đã hỏi và khám: không bí, không són, dòng tiểu bình thường, còn cảm giác quanh hậu môn và vùng yên ngựa</label><h3>Hành não, cổ</h3>${nhieu(TENHN,'hanhNao')}<h3>Dấu tháp, dáng đi</h3>${nhieu(TENTUY,'tuy')}</section>
   ${D.bc==='yeu'?khoiBC():''}
   <h2 id="kqt">Kết quả</h2><div class="kqs"></div><div class="bcs"></div>${NUTCHEP}${NUTXOA}`;
   for(const sel of $$('.gd-context select[name]',nd)){sel.value=D[sel.name];sel.onchange=()=>{D[sel.name]=sel.value;if(sel.name==='chanThuong')ctTuDat=false;if(sel.name==='chanThuong'&&bcDat){bcDat='';$('.gd-bcdat')?.remove()}if(sel.name==='chanThuong'&&D.bc==='co')return di();ve()}}
@@ -326,7 +326,7 @@ function trangTim(){
     /* GD7: chip bệnh cảnh. Không ghi đè ô chấn thương đã chọn, không xóa dấu đã nhập */
     if(b.dataset.bc){const x=b.dataset.bc;bcDat='';if(D.bc===x)D.bc=null;else{D.bc=x;
       if(x==='ct'){if(D.chanThuong==='?'||(D.chanThuong==='khong'&&ctTuDat)){D.chanThuong='co';ctTuDat=false}}else if(D.chanThuong==='?'){D.chanThuong='khong';bcDat='Không';ctTuDat=true} // không tự đổi Có thành Không: chấn thương thì phải giữ cảnh báo Spurling
-      tabTim=x==='yeu'?'khac':x==='ct'?tabTim:'co'}return di()}
+      tabTim=x==='yeu'?'khac':x==='nguc'?'te':x==='ct'?tabTim:'co'}return di()}
     if(b.classList.contains('bcsua')){const s=$('select[name=chanThuong]',nd).parentElement;s.scrollIntoView({block:'center',behavior:CUON()});return $('button',s).focus({preventScroll:true})};
     if(b.parentElement?.dataset.cd){const g=b.parentElement.dataset.cd,a=D.coDo[g];a.includes(k)?a.splice(a.indexOf(k),1):(a.push(k),D.coDoAm[g]=false);return ve()}
     if(b.dataset.bx){D[b.dataset.bx]=!D[b.dataset.bx];return ve()}
@@ -338,7 +338,7 @@ function trangTim(){
     else if(b.parentElement?.dataset.l){const l=b.parentElement.dataset.l,a=D[l];a.includes(k)?a.splice(a.indexOf(k),1):a.push(k);if(l==='tron'&&a.length)D.tronAm=false;ve()}
     else if(b.classList.contains('chepkq'))xemTruoc(chuTim(D,timMuc(D))+chepThuoc(NB));
     else if(b.classList.contains('xoa')){if(!confirm('Xóa riêng dấu khám Định khu?'))return;D=TRONG();di()}}
-  let r=null,theBC=null;
+  let r=null,theBC=null,cdXong=false;
   /* cột sống ở giữa trôi tới chỗ nghi nhất */
   function canh(){const x=r?.kq[0],k=MUC[khoanhKeo],coTen=(g,b)=>Object.keys(CODT).some(q=>CODT[q].includes(g)&&D.co[b][q]==='yeu')?'mat':'';
     const t={da:(k,b)=>D.da[b].includes(k)?'mat':D.dn[b].includes(k)?'dn':'',coTen,co:()=>'',diem:tabTim==='te'?[[k,'R',hien(k)],[k,'L','']]:[],dot:[],che:'khong',phuDe:r?.n?['Chưa rõ chỗ','cần thêm dấu']:['Chưa nhập dấu',''],moTa:'Các dấu đã ghi trên người'};
@@ -346,7 +346,7 @@ function trangTim(){
     else if(x?.loai==='re'||x?.loai==='dai'){const q=x.loai==='re'?x.k:x.k[0];Object.assign(t,{che:'re',muc:vt(q),ben:x.b,phuDe:[`Nghi rễ ${hien(q)} ${TENBEN[x.b]}`,x.loai==='dai'?'hoặc zona':'']})}
     else if(x?.loai==='duoi')Object.assign(t,{che:'duoi',tang:3,muc:vt('L5'),phuDe:[x.som?'Đuôi ngựa sớm?':'Nghi đuôi ngựa','']});
     else if(x?.loai==='tk')t.phuDe=['Dây thần kinh','ngoại biên'];else if(x?.loai==='dtk')t.phuDe=['Đa dây thần kinh',''];else if(x?.loai==='soi')t.phuDe=['Phản xạ sôi nổi','chưa rõ chỗ'];else if(x?.loai==='tuy')t.phuDe=['Nghi tủy','chưa định được mức'];
-    if(t.che==='khong')t.toi={lung:'L3',co:'C5'}[D.bc]; // chưa định khu được thì cho xem đúng vùng đang khám
+    if(t.che==='khong')t.toi={lung:'L3',co:'C5',nguc:'D7'}[D.bc]; // chưa định khu được thì cho xem đúng vùng đang khám
     t.moTa+=`. ${t.phuDe.join(' ')}`;SAN.dat(t)}
   function ve(){veKeo();
     const cau=(l,t)=>{const x=['R','L'].filter(b=>D[l][b].length).map(b=>`${TENBEN[b]} ${khoangKhoanh(D[l][b])}`);return x.length?`${t}: ${x.join('; ')}.`:''};
@@ -364,7 +364,8 @@ function trangTim(){
     $$('[data-bx]').forEach(b=>b.setAttribute('aria-pressed',!!D[b.dataset.bx]));
     $$('[data-npk]').forEach(b=>{const v=D.np[b.dataset.npk]?.[b.dataset.b];b.textContent=v==='duong'?'Dương':v==='am'?'Âm':'';b.className=!v?'':v==='am'?'btx':'b1x';b.setAttribute('aria-label',`${b.dataset.t}: ${v==='duong'?'dương tính':v==='am'?'âm tính':'chưa làm'}`)});
     $$('[data-mach]').forEach(b=>{const v=D.mach[b.dataset.b][b.dataset.mach];b.textContent=v?CHUMACH[v]:'';b.className=!v?'':v==='ro'?'btx':'b1x';b.setAttribute('aria-label',`${b.dataset.t}: ${v?CHUMACH[v].toLowerCase():'chưa khám'}`)});
-    {const k=$('.gd-khap');if(k)k.hidden=!(D.dauTang.includes('di')||D.khapCo)}
+    {const k=$('.gd-khap'),can=D.dauTang.includes('di')||D.khapCo;if(k)k.hidden=!can;const m=$('.gd-mach');if(m)m.hidden=!can&&!Object.keys(D.mach.R).length&&!Object.keys(D.mach.L).length&&D.abi===null}
+    {const c=$('.gd-codo'),H=coDoHoi(D),xong=H.du&&!H.co.length;if(c&&xong&&!cdXong)c.open=false;cdXong=xong}
     const dem=l=>['R','L'].reduce((a,b)=>a+Object.values(D[l][b]).filter(v=>v!=='bt').length,0),so={te:(D.da.R.length||D.dn.R.length?1:0)+(D.da.L.length||D.dn.L.length?1:0)+dem('sau'),co:dem('co'),px:dem('px'),khac:D.tuy.length+D.tron.length+D.hanhNao.length};
     $$('.tabt button').forEach(b=>{const n=so[b.dataset.k];b.innerHTML=TABT.find(x=>x[0]===b.dataset.k)[1]+(n?`<i>${n}</i>`:'')});
     r=timMuc(D);const q=$('.kqs'),nt=demNT(D);$('.chepkq').parentElement.hidden=!r.n&&!r.alerts.length&&!nt&&!D.khoTho&&!D.bc;canh();
@@ -614,7 +615,7 @@ function trangLuudo(id){const L=LD.find(x=>x.id===id);if(!L)return trangPhuluc()
   const ve=()=>kieuLD==='ca'?toanbo():buoc();ve();if(cuonLD){cuonLD=false;const c=$$('.ld>li',n).at(-1);c&&setTimeout(()=>c.scrollIntoView({block:'center'}),0)}}
 
 /* ---------- điểm gãy ---------- */
-const chonDG={tlics:[],aosis:[],slic:[],sins:[],of:[]};let phanTramTruot=null;
+const chonDG={tlics:[],aosis:[],slic:[],sins:[],of:[],viem:[]};let phanTramTruot=null;
 function trangDiemgay(k){if(!DG[k]&&!DGX[k]&&k!=='meyerding')k='tlics';
   trangTron(mu('Công cụ tính',{lui:luiTinh,them:`<div class="che" role="group" aria-label="Thang điểm">${nutc([...Object.entries(DG),...Object.entries(DGX)].map(([a,b])=>[a,b.t]).concat([['meyerding','Meyerding']]),k)}</div>`})+'<div class="nd"></div>');
   batChon($('.mu .che'),x=>{k=x;history.replaceState(null,'','#/diemgay/'+x);ve()});
@@ -644,7 +645,8 @@ function trangDiemgay(k){if(!DG[k]&&!DGX[k]&&k!=='meyerding')k='tlics';
     const f=()=>{td.dat(null);const du=G.g.filter((_,i)=>S_[i]===undefined).length,A=$('.ais',n),M=$('.mt',n),P=$('.toi',n);$('.chepg',n).hidden=du>0;
       if(du){A.textContent='?';A.style.color='var(--phu)';M.textContent=`Còn ${du} mục chưa chọn`;P.textContent='';bar.innerHTML=`<b>Còn ${du} mục chưa chọn</b>`;return}
       const d=G.g.reduce((a,[,ds],i)=>a+ds[S_[i]][1],0),[t,c]=G.kq(d),kh=G.khac?.(S_);td.dat(d);A.textContent=d;A.style.color=c==='c'?'var(--dung)':c==='x'?'var(--canh)':'';M.textContent=t;P.textContent=kh?kh[0]:'Dùng cùng đánh giá lâm sàng đầy đủ.';bar.innerHTML=`<b>${d} điểm. ${t}</b>`;
-      $('.chepkq',n).onclick=()=>xemTruoc([`${G.t} (${gioKham()}): ${d} điểm. ${t}.${kh?' '+kh[0]+'.':''}`,...G.g.map(([q,ds],i)=>`${q}: ${ds[S_[i]][0]}`)].join('\n'))};
+      if(kh?.[2]){td.dat(null);A.textContent='–';A.style.color='var(--phu)';M.textContent=kh[0];P.textContent='';bar.innerHTML='<b>Không áp dụng</b>'}
+      $('.chepkq',n).onclick=()=>xemTruoc([kh?.[2]?`${G.t} (${gioKham()}): ${kh[0]}.`:`${G.t} (${gioKham()}): ${d} điểm. ${t}.${kh?' '+kh[0]+'.':''}`,...G.g.map(([q,ds],i)=>`${q}: ${ds[S_[i]][0]}`)].join('\n'))};
     $$('.chon',n).forEach(g=>batChon(g,()=>{S_[+g.dataset.g]=$$('button',g).findIndex(b=>b.getAttribute('aria-pressed')==='true');f()}));f()}
   ve()}
 
@@ -674,6 +676,9 @@ function thanhCa(a){$$('.gd-ca').forEach(x=>x.remove());
   if(!coMoi){const cho=$('.mu>div',app)||$('.san-dau',app),b=el(`<button type="button" class="san-nut moi moi-nho" aria-label="Ca mới">${icon('xoa')}<span>Ca mới</span></button>`);if(!cho)t.append(b);else if(cho.classList.contains('san-dau'))cho.append(b);else cho.prepend(b)}
   if(!t.childElementCount)return;
   const nd=$('.nd',app);nd?nd.before(t):app.prepend(t)}
+/* không lưu dữ liệu ca: hỏi lại trước khi rời hoặc tải lại trang khi đã nhập */
+const daNhapCa=()=>JSON.stringify(D)!==JSON.stringify(TRONG())||JSON.stringify(NB)!==JSON.stringify(NBTRONG())||JSON.stringify([nhanh.m,phieu.R,phieu.L])!==JSON.stringify([NHANHM().m,PHIEUM().R,PHIEUM().L]);
+addEventListener('beforeunload',e=>{if(daNhapCa())e.preventDefault()});
 addEventListener('hashchange',di);di();
 RONG.addEventListener('change',()=>{if(/^#\/diem/.test(location.hash)&&tabDiem==='day')di()}); // xoay máy: bảng đủ mới có hình hoặc bỏ hình
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
