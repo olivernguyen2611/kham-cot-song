@@ -1,0 +1,56 @@
+# nhóm cơ -> rễ. Thứ tự rễ và dấu ! ? theo quy ước trong than.js
+import re
+NHOM=[
+('x','',r'^$'),
+('scm','C3',r'^sternocleidomastoid'),
+('thang','C4 C3',r'part of trapezius|^trapezius'),
+('delta','C5 C6',r'part of deltoid|^deltoid'),
+('nguc','C7? C8 D1',r'pectoralis major'),
+('nhidau','C5 C6',r'biceps brachii'),
+('canhtay','C5 C6',r'^brachialis|coracobrachialis'),
+('tamdau','C7 C8',r'triceps brachii'),
+('quaytay','C6 C5',r'^brachioradialis'),
+('duoicotay','C6 C7',r'extensor carpi radialis'),
+('gapcotay','C7 C6',r'flexor carpi radialis|pronator teres'),
+('gapnong','C8 C7',r'palmaris longus|flexor digitorum superficialis'),
+('trutruoc','C8 D1',r'flexor carpi ulnaris'),
+('gapsau','C8 D1',r'flexor digitorum profundus'),('gapcai','C8 D1',r'flexor pollicis longus|pronator quadratus'),
+('duoingon','C7 C8',r'^extensor digitorum$|extensor indicis|extensor digiti minimi|extensor pollicis|abductor pollicis longus|supinator'),
+('trusau','C7 C8',r'extensor carpi ulnaris'),
+('khuyu','C7',r'^anconeus'),
+('bantay','D1 C8',r'(of hand$)(?<!digiti minimi of hand)|pollicis brevis|opponens pollicis|adductor pollicis'),
+('ngonut','D1 C8',r'digiti minimi (brevis )?of hand'),
+('rang','C6 C5 C7',r'^serratus anterior'),
+('b7','D7',r'^$'),('b8','D8',r'^$'),('b9','D9',r'^$'),('b10','D10',r'^$'),('b11','D11',r'^$'),('b12','D12',r'^$'),
+('duoigai','C5 C6',r'^infraspinatus|^teres minor|^supraspinatus'),
+('trontO','C6 C5',r'^teres major'),
+('tram','C5 C4',r'^rhomboid|^levator scapulae'),
+('lungrong','C7? C8',r'^$'),
+('lungsau','D10',r'spinalis|longissimus|iliocostalis|serratus posterior|splenius|semispinalis|multifidus|rotator|interspinal|intertransvers|quadratus lumborum'),
+('mongnho','L5 S1',r'^gluteus medius'),('mongbe','L5 S1',r'^gluteus minimus'),
+('cangmac','L5 S1',r'tensor fasciae latae'),
+('monglon','S1 L5',r'^gluteus maximus'),
+('chau','L2 L3',r'^iliacus|^psoas'),
+('may','L2 L3',r'^sartorius'),
+('khep','L2 L3',r'^adductor (longus|brevis|magnus|minimus)|^pectineus|^gracilis'),
+('tudau','L3 L4 L2',r'^rectus femoris|^vastus'),
+('duisaungoai','S1 L5!',r'biceps femoris'),
+('duisautrong','L5 S1!',r'^semitendinosus|^semimembranosus'),
+('chaytruoc','L4 L5!',r'^tibialis anterior'),
+('duoicai','L5 L4',r'^extensor hallucis longus'),
+('duoichan','L5 L4',r'^extensor digitorum longus|^fibularis tertius'),
+('mac','L5 S1',r'^fibularis (longus|brevis)'),
+('bungchan','S1 S2',r'gastrocnemius'),
+('dep','S1 S2',r'^soleus'),('chayduoi','S1 S2',r'^plantaris|^popliteus|^flexor digitorum longus|^flexor hallucis longus'),
+('chaysau','L5 L4',r'^tibialis posterior'),
+('muchan','L5 S1',r'extensor hallucis brevis|extensor digitorum brevis'),
+('ganchan','S2 S1',r'of foot$|abductor hallucis|flexor hallucis brevis|flexor digitorum brevis|flexor accessorius|adductor hallucis'),
+('hongsau','L5 S1',r'gemellus|obturator|piriformis|quadratus femoris'),
+('cotruoc','C3',r'scalenus|sternohyoid|omohyoid|sternothyroid|thyrohyoid|digastric|mylohyoid|stylohyoid|geniohyoid|longus colli|longus capitis'),
+]
+TT={n[0]:i for i,n in enumerate(NHOM)}
+def nhom(ten):
+    t=re.sub(r'\b(right|left)\b ?','',ten,flags=re.I).strip()
+    for i,(k,r,rx) in enumerate(NHOM):
+        if rx!='^$' and re.search(rx,t,re.I):return i
+    return 0

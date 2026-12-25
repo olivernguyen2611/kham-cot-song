@@ -1,3 +1,39 @@
+Hình người, cơ, xương 3D (3d/da.bin, 3d/co.bin, 3d/xuong.bin và ảnh trong anh/)
+
+BodyParts3D, © The Database Center for Life Science, giấy phép CC BY 4.0
+https://lifesciencedb.jp/bp3d/   https://creativecommons.org/licenses/by/4.0/
+Lấy qua bản chuẩn bị của Human Atlas và gói npm @dagno/anatomy-model 0.1.2.
+Đã thay đổi: giảm lưới, làm mịn, bỏ nét riêng, đối xứng hai bên, tách và gộp nhóm cơ, cắt mặt cắt, dựng thêm tủy, rễ, cơ lưng rộng, cân.
+
+----------------------------------------------------------------
+Phông Commissioner và Be Vietnam Pro: SIL Open Font License 1.1, toàn văn trong thư mục font/
+
+----------------------------------------------------------------
+three.js 0.180 (gói sẵn trong 3d/san-khau.min.js)
+
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+----------------------------------------------------------------
 react-native-body-highlighter (https://www.npmjs.com/package/react-native-body-highlighter), dùng cho đường viền người và hình cơ trong than.js
 
 MIT License
