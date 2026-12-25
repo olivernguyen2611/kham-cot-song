@@ -248,6 +248,8 @@ function chuTim(d,r){const o=[`KHÁM THẦN KINH CỘT SỐNG (${gioKham()})`];
   if(r.kq.length){o.push('Gợi ý:');r.kq.forEach((x,i)=>{const g=lamGi(x);o.push(`${i+1}. ${tenKQ(x)}${x.kieu&&x.kieu.k!=='bs'?'. '+x.kieu.t:''}${g?'. '+g:''}`)})}
   {const g=benhCanh(d,r);if(g.length){o.push('Bệnh cảnh gợi ý (app):');g.forEach((x,i)=>o.push(`${i+1}. ${x.t}. ${x.v.join(' ')}`))}}
   o.push('(Gợi ý tự động theo quy tắc, cần bác sĩ xác nhận)');return o.join('\n')}
+/* đọc số trong khoảng cho phép. Ngoài khoảng thì báo, xóa ô, trả về null */
+function soTrong(o,a,b,ten){const s=String(o.value).trim().replace(',','.');if(!s)return null;const v=Number(s);if(isFinite(v)&&v>=a&&v<=b)return v;o.value='';thongBao(`${ten} phải từ ${String(a).replace('.',',')} đến ${b}. Nhập lại.`);return null}
 function trangTim(){
   const TABT=[['te','Tê'],['co','Cơ'],['px','Phản xạ'],['khac','Báo động']];
   const nd=dungSan({lop:'thap',dau:`<h1 class="san-ten">Định khu</h1><button type="button" class="san-nut moi">${icon('xoa')}Ca mới</button>`,hang:`<div class="vien rong tabt" role="group" aria-label="Loại dấu hiệu">${nutc(TABT,tabTim)}</div>`});
@@ -290,8 +292,8 @@ function trangTim(){
   for(const sel of $$('select[data-kp]',nd)){sel.value=D.khap[sel.dataset.kp]||'?';sel.onchange=()=>{D.khap[sel.dataset.kp]=sel.value;ve()}}
   $$('.gd-context select',nd).forEach(x=>thayHop(x));
   if(kct){const q=(a)=>[...nd.querySelectorAll('.gd-bck h3')].find(h=>a.test(h.textContent)),m=mucLuc(nd,[['🚩 Toàn thân',$('.gd-codo',nd)],[lung?'Cơ thắt':'Dấu tủy',q(/^(Cơ thắt|Dấu tủy)/)],['Nghiệm pháp',q(/^Nghiệm/)],['Khập khiễng',q(/^Khập/)],['Mạch chân',q(/^Mạch/)],['Rễ',q(/^Khám /)],['Tê, cơ, phản xạ',D.bc==='yeu'?null:$('section[data-t]',nd)?.parentElement&&$('.mlt',nd)]]);if(m)$('.gd-alert',nd).before(m)}
-  for(const i of $$('input[data-goc]',nd)){i.value=D.lasGoc[i.dataset.goc]??'';i.onchange=()=>{const v=parseFloat(i.value);if(isFinite(v))D.lasGoc[i.dataset.goc]=v;else delete D.lasGoc[i.dataset.goc];ve()}}
-  {const a=$('.abi',nd);if(a){a.value=D.abi??'';a.onchange=()=>{const v=parseFloat(String(a.value).replace(',','.'));D.abi=isFinite(v)?v:null;ve()}}}
+  for(const i of $$('input[data-goc]',nd)){i.value=D.lasGoc[i.dataset.goc]??'';i.onchange=()=>{const v=soTrong(i,0,90,'Góc Lasègue');if(v!==null)D.lasGoc[i.dataset.goc]=v;else delete D.lasGoc[i.dataset.goc];ve()}}
+  {const a=$('.abi',nd);if(a){a.value=D.abi??'';a.onchange=()=>{D.abi=soTrong(a,.2,3,'ABI');ve()}}}
   for(const c of $$('.cdam',nd))c.onchange=()=>{const g=c.dataset.g;D.coDoAm[g]=c.checked&&!D.coDo[g].length;ve()}
   {const t=$('.tronAm2',nd);if(t)t.onchange=()=>{D.tronAm=t.checked&&!D.tron.length;ve()}}
   $('#khoTho').checked=D.khoTho;$('#khoTho').onchange=e=>{D.khoTho=e.target.checked;ve()}
@@ -336,7 +338,7 @@ function trangTim(){
     else if(b.parentElement?.dataset.l){const l=b.parentElement.dataset.l,a=D[l];a.includes(k)?a.splice(a.indexOf(k),1):a.push(k);if(l==='tron'&&a.length)D.tronAm=false;ve()}
     else if(b.classList.contains('chepkq'))xemTruoc(chuTim(D,timMuc(D))+chepThuoc(NB));
     else if(b.classList.contains('xoa')){if(!confirm('Xóa riêng dấu khám Định khu?'))return;D=TRONG();di()}}
-  let r=null;
+  let r=null,theBC=null;
   /* cột sống ở giữa trôi tới chỗ nghi nhất */
   function canh(){const x=r?.kq[0],k=MUC[khoanhKeo],coTen=(g,b)=>Object.keys(CODT).some(q=>CODT[q].includes(g)&&D.co[b][q]==='yeu')?'mat':'';
     const t={da:(k,b)=>D.da[b].includes(k)?'mat':D.dn[b].includes(k)?'dn':'',coTen,co:()=>'',diem:tabTim==='te'?[[k,'R',hien(k)],[k,'L','']]:[],dot:[],che:'khong',phuDe:r?.n?['Chưa rõ chỗ','cần thêm dấu']:['Chưa nhập dấu',''],moTa:'Các dấu đã ghi trên người'};
@@ -367,13 +369,13 @@ function trangTim(){
     $$('.tabt button').forEach(b=>{const n=so[b.dataset.k];b.innerHTML=TABT.find(x=>x[0]===b.dataset.k)[1]+(n?`<i>${n}</i>`:'')});
     r=timMuc(D);const q=$('.kqs'),nt=demNT(D);$('.chepkq').parentElement.hidden=!r.n&&!r.alerts.length&&!nt&&!D.khoTho&&!D.bc;canh();
     const luu=canhBaoCoDo(D).luu,lkCD=[coDoCo(D,'ut')&&'<a href="#/luudo/dican">Nghi di căn</a>',coDoCo(D,'nt')&&'<a href="#/luudo/nhiemtrung">Nghi nhiễm trùng</a>'].filter(Boolean);
-    $('.gd-alert').innerHTML=(r.alerts.length?'<div class="gap"><b>Cần đánh giá khẩn</b><p>'+r.alerts.join('</p><p>')+'</p><a href="#/luudo/bandau">Hướng dẫn chấn thương</a> · <a href="#/luudo/duoingua">Đuôi ngựa</a>'+lkCD.map(x=>' · '+x).join('')+'</div>':'')+(luu.length?'<div class="luu gd-luu"><b>Cần lưu ý</b><p>'+luu.join('</p><p>')+'</p></div>':'')
+    $('.gd-alert').innerHTML=(r.alerts.length?'<div class="gap"><b>Cần đánh giá khẩn</b><p>'+r.alerts.join('</p><p>')+'</p>'+(D.chanThuong==='co'?'<a href="#/luudo/bandau">Hướng dẫn chấn thương</a> · ':'')+'<a href="#/luudo/duoingua">Đuôi ngựa</a>'+lkCD.map(x=>' · '+x).join('')+'</div>':'')+(luu.length?'<div class="luu gd-luu"><b>Cần lưu ý</b><p>'+luu.join('</p><p>')+'</p></div>':'')
     /* GD7: bệnh cảnh gợi ý là thẻ riêng, đứng sau định khu, không bao giờ trên cảnh báo */
-    {const g=benhCanh(D,r),li2=ds=>ds.map(x=>`<li class="k">${x}</li>`).join('');$('.bcs').innerHTML=g.length?`<h3 class="gd-bct">Bệnh cảnh gợi ý</h3>`+g.map(x=>`<div class="kqm gd-bcg ${x.muc==='gap'?'gapm':x.muc}" data-muc="${x.muc}"><h3>${x.t}</h3>${x.v.map(v=>`<p>${v}</p>`).join('')}${x.kh.length?`<ul>${li2(x.kh)}</ul>`:''}${x.lk.length?`<p>${x.lk.map(([t,h])=>`<a href="${h}">${t}</a>`).join(' ')}</p>`:''}${lkThuoc(x,r)}</div>`).join('')+'<p class="phu">Gợi ý theo quy tắc, ghi rõ dấu dẫn tới. Không tính điểm, không xếp hạng. Chưa có bác sĩ chuyên khoa duyệt.</p>':''}
+    {const g=benhCanh(D,r),li2=ds=>ds.map(x=>`<li class="k">${x}</li>`).join('');theBC=g.find(x=>x.muc!=='thieu')||g[0];$('.bcs').innerHTML=g.length?`<h3 class="gd-bct">Bệnh cảnh gợi ý</h3>`+g.map(x=>`<div class="kqm gd-bcg ${x.muc==='gap'?'gapm':x.muc}" data-muc="${x.muc}"><h3>${x.t}</h3>${x.v.map(v=>`<p>${v}</p>`).join('')}${x.kh.length?`<ul>${li2(x.kh)}</ul>`:''}${x.lk.length?`<p>${x.lk.map(([t,h])=>`<a href="${h}">${t}</a>`).join(' ')}</p>`:''}${lkThuoc(x,r)}</div>`).join('')+'<p class="phu">Gợi ý theo quy tắc, ghi rõ dấu dẫn tới. Không tính điểm, không xếp hạng. Chưa có bác sĩ chuyên khoa duyệt.</p>':''}
     bar.onclick=()=>$(r.alerts.length?'.gd-alert':'#kqt').scrollIntoView({block:'center'})
     if(!r.n){const ghiNT=nt?`Đã ghi ${nt} mục không đánh giá được (NT)`:'',label=r.alerts.length?'Cần đánh giá khẩn':nt?ghiNT+' · chưa đủ dữ kiện định khu':r.tot?'Mục đã khám chưa thấy bất thường':'Chưa nhập dấu khám';
       q.innerHTML=`<p>${label}.</p>${nt?'<p class="phu">NT không được tính là bình thường hay bất thường. Khám lại khi người bệnh hợp tác, hoặc ghi lý do trong hồ sơ.</p>':''}${r.tot?`<p class="phu">Đã ghi ${r.tot} mục bình thường. Ô chưa khám không được coi là âm tính.</p>`:''}`;
-      bar.innerHTML='<b>'+label+'</b>';bar.classList.toggle('gapm',!!r.alerts.length);return}
+      bar.innerHTML=!r.alerts.length&&theBC?`<b>${theBC.t}</b><span>Vì sao${icon('toi')}</span>`:'<b>'+label+'</b>';bar.classList.toggle('gapm',!!r.alerts.length||theBC?.muc==='gap');return}
     const li=(ds,c)=>ds.map(x=>`<li class="${c}">${x.replace('S4-5','S4–5')}</li>`).join('');
     q.innerHTML=r.kq.map((x,i)=>{const nhat=i===0?' nhat':'',g=lamGi(x);
       if(x.loai==='thieu')return '<div class="kqm"><h3>'+x.t+'</h3>Khám bổ sung sức cơ, cảm giác và phản xạ hai bên.</div>'
