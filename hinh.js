@@ -244,7 +244,7 @@ function catHep(t){
   const hep=sa(160)-tr(160),bi=t>=.7;
   [0,1,2,3].forEach(i=>{const x=y=>tron1(tr(y)+(sa(y)-tr(y))*(.2+.2*i));h+=`<path class="v-reo2${bi?' on':''}" d="M${Y.map(y=>x(y)+' '+y).join('L')}"/>`});
   if(t>.7)h+=`<ellipse class="v-ton" cx="${tron1((tr(160)+sa(160))/2)}" cy="160" rx="7" ry="13" style="opacity:${tron1((t-.7)/.3*.6)}"/>`;
-  return {svg:`<svg viewBox="40 6 280 252" role="img" aria-label="Cột sống thắt lưng cắt dọc, bên trái hình là phía trước">${h}<text class="nho" x="52" y="252">Trước</text><text class="nho" x="300" y="252">Sau</text><text class="nho" x="272" y="164">Dây chằng vàng</text></svg>`,hep:tron1(hep)}}
+  return {svg:`<svg viewBox="40 6 280 252" role="img" aria-label="Cột sống thắt lưng cắt dọc, bên trái hình là phía trước">${h}<text class="nho" x="64" y="252">Trước</text><text class="nho" x="300" y="252">Sau</text><text class="nho" x="272" y="164">Dây chằng vàng</text></svg>`,hep:tron1(hep)}}
 
 /* H2 · trượt đốt sống nhìn nghiêng, phía trước ở bên trái. p: phần trăm trượt 0–120. kieu: th (L4 trên L5) hoặc eo (L5 trên S1) */
 function catTruot(p,kieu){

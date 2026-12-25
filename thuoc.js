@@ -25,6 +25,10 @@ Object.assign(NG,{
  tylcod:['Nhãn paracetamol và codein, Mỹ (DailyMed)','https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=160cd55a-a8ed-43f2-baf7-046d3c3b317f'],
  amifda:['Nhãn amitriptyline, Mỹ 2025','https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/085968s112lbl.pdf'],
  mobic:['Nhãn Mobic (meloxicam), Mỹ 2024','https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/020938s030lbl.pdf'],
+ meloemc:['Tóm tắt đặc tính meloxicam, Anh (emc 15474)','https://www.medicines.org.uk/emc/product/15474/smpc'],
+ ibufda:['Nhãn ibuprofen, Mỹ (DailyMed)','https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=42b6faf5-ef47-6a7a-e063-6394a90ac409'],
+ nsfda:['FDA: hướng dẫn dùng thuốc nhóm NSAID','https://webarchive.library.unt.edu/web/20120915203902/http://www.fda.gov/downloads/Drugs/DrugSafety/ucm088646.pdf'],
+ celepdr:['PDR: Celebrex (celecoxib)','https://www.pdr.net/drug-summary/Celebrex-celecoxib-532'],
  celespc:['Tóm tắt đặc tính celecoxib, Anh','https://www.medicines.org.uk/emc/product/14537/smpc'],
  etorispc:['Tóm tắt đặc tính etoricoxib, Anh','https://www.medicines.org.uk/emc/product/9317/smpc'],
  paraspc:['Tóm tắt đặc tính paracetamol, Anh','https://www.medicines.org.uk/emc/product/5164/smpc'],
@@ -70,24 +74,24 @@ const TENYT=k=>k==='gia'?'Tuổi từ 65':k==='thai1'?'Có thai dưới 20 tuầ
 const NS=['nsaid','diclo','etori','cele','melo'];
 const QT={
  gia:{nsaid:['t','',['ng59']],diclo:['t','',['ng59']],etori:['t','',['ng59']],cele:['t','Người lớn tuổi bắt đầu 200 mg mỗi ngày',['ng59','nhsnsaid']],melo:['t','',['ng59']],para:['t','Nguy cơ cao hơn khi suy gan, suy thận',['who23']],tram:['t','Trên 75 tuổi tối đa 300 mg mỗi ngày. Dễ suy hô hấp, ngã, táo bón',['ultram','dttra']],cod:['t','Dễ suy hô hấp',['tylcod']],dulo:['t','Ngã, hạ huyết áp tư thế',['dulo']],ami:['t','Rất nhạy với tác dụng kháng cholinergic: lú lẫn, ngã, táo bón. Bắt đầu liều thấp',['amifda','beers23']],gaba:['t','Nguy cơ suy hô hấp, bắt đầu liều thấp nhất',['fdagaba']],epe:['t','Cân nhắc giảm liều',['myonal']]},
- thai1:{diclo:['d','Dược thư ghi chống chỉ định khi có thai hoặc định có thai',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],para:['t','FDA 2025: có ghi nhận liên quan với tự kỷ, ADHD, chưa xác lập nhân quả, vẫn hợp lý trong một số tình huống',['fdapara']],tram:['t','Chỉ dùng khi lợi ích lớn hơn nguy cơ. Dùng lâu: hội chứng cai ở trẻ sơ sinh',['dttra','ultram']],cod:['t','Dùng lâu: hội chứng cai ở trẻ sơ sinh',['tylcod']],epe:['t','Chỉ dùng khi lợi ích lớn hơn nguy cơ',['dtepe']],thio:['d','',['emathio']]},
+ thai1:{melo:['tr','Tránh, trừ khi thật cần, liều thấp, ngắn ngày',['meloemc']],diclo:['d','Dược thư ghi chống chỉ định khi có thai hoặc định có thai',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],para:['t','FDA 2025: có ghi nhận liên quan với tự kỷ, ADHD, chưa xác lập nhân quả, vẫn hợp lý trong một số tình huống',['fdapara']],tram:['t','Chỉ dùng khi lợi ích lớn hơn nguy cơ. Dùng lâu: hội chứng cai ở trẻ sơ sinh',['dttra','ultram']],cod:['t','Dùng lâu: hội chứng cai ở trẻ sơ sinh',['tylcod']],epe:['t','Chỉ dùng khi lợi ích lớn hơn nguy cơ',['dtepe']],thio:['d','',['emathio']]},
  thai2:{nsaid:['tr','Chỉ khi bác sĩ thấy cần, liều thấp nhất, ngắn nhất, siêu âm ối nếu quá 48 giờ',['fdathai']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],melo:['tr','Chỉ khi cần, liều thấp nhất, ngắn nhất',['fdathai','mobic']],para:['t','Xem ghi chú FDA 2025',['fdapara']],tram:['t','',['dttra','ultram']],cod:['t','',['tylcod']],epe:['t','',['dtepe']],thio:['d','',['emathio']]},
- thai3:{nsaid:['d','Dược thư: chống chỉ định ba tháng cuối. FDA: tránh từ 30 tuần vì đóng sớm ống động mạch',['dtibu','fdathai']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],melo:['tr','Tránh từ 30 tuần',['mobic','fdathai']],para:['t','Xem ghi chú FDA 2025',['fdapara']],tram:['t','Không dùng trước và trong khi đẻ',['dttra']],cod:['t','',['tylcod']],epe:['t','',['dtepe']],thio:['d','',['emathio']]},
+ thai3:{nsaid:['d','Dược thư: chống chỉ định ba tháng cuối. FDA: tránh từ 30 tuần vì đóng sớm ống động mạch',['dtibu','fdathai']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],melo:['d','Chống chỉ định ba tháng cuối',['meloemc']],para:['t','Xem ghi chú FDA 2025',['fdapara']],tram:['t','Không dùng trước và trong khi đẻ',['dttra']],cod:['t','',['tylcod']],epe:['t','',['dtepe']],thio:['d','',['emathio']]},
  kt:{cele:['d','Phụ nữ có khả năng mang thai không tránh thai hiệu quả',['celespc']],thio:['d','Phụ nữ có khả năng mang thai không tránh thai phù hợp',['emathio']]},
- bu:{nsaid:['tr','Nhà sản xuất khuyên không dùng',['dtibu']],diclo:['t','Chỉ khi thật cần',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],tram:['tr','Không cho con bú trong thời gian dùng thuốc',['dttra','ultram']],cod:['tr','Đã có trẻ bú mẹ tử vong khi mẹ chuyển hóa CYP2D6 siêu nhanh',['tylcod']],epe:['d','Dược thư ghi chống chỉ định, nhãn Nhật ghi tránh dùng',['dtepe','myonal']],thio:['d','',['emathio']]},
+ bu:{melo:['tr','Không khuyên dùng',['meloemc']],nsaid:['tr','Nhà sản xuất khuyên không dùng',['dtibu']],diclo:['t','Chỉ khi thật cần',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],tram:['tr','Không cho con bú trong thời gian dùng thuốc',['dttra','ultram']],cod:['tr','Đã có trẻ bú mẹ tử vong khi mẹ chuyển hóa CYP2D6 siêu nhanh',['tylcod']],epe:['d','Dược thư ghi chống chỉ định, nhãn Nhật ghi tránh dùng',['dtepe','myonal']],thio:['d','',['emathio']]},
  t3059:{cod:['t','Dễ gặp tác dụng không mong muốn',['tylcod']],gaba:['t','Thải qua thận: chỉnh liều theo chức năng thận',['fdagaba']]},
- t30:{nsaid:['d','Mức lọc cầu thận dưới 30',['dtibu']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],melo:['tr','Suy thận nặng: không khuyên. Lọc máu: tối đa 7,5 mg mỗi ngày',['mobic']],para:['t','Thận trọng khi suy thận nặng',['paraspc']],tram:['d','Dược thư: chống chỉ định khi suy thận nặng. Nhãn Mỹ cho mỗi 12 giờ, tối đa 200 mg mỗi ngày',['dttra','ultram']],cod:['t','',['tylcod']],dulo:['tr','',['dulo']],gaba:['t','Chỉnh liều theo chức năng thận và khi lọc máu',['fdagaba']]},
+ t30:{nsaid:['d','Mức lọc cầu thận dưới 30',['dtibu']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],melo:['d','Suy thận nặng chưa lọc máu: chống chỉ định. Đang lọc máu: tối đa 7,5 mg mỗi ngày',['meloemc','mobic']],para:['t','Thận trọng khi suy thận nặng',['paraspc']],tram:['d','Dược thư: chống chỉ định khi suy thận nặng. Nhãn Mỹ cho mỗi 12 giờ, tối đa 200 mg mỗi ngày',['dttra','ultram']],cod:['t','',['tylcod']],dulo:['tr','',['dulo']],gaba:['t','Chỉnh liều theo chức năng thận và khi lọc máu',['fdagaba']]},
  gan:{nsaid:['t','',['ng59']],diclo:['t','Theo dõi chức năng gan khi dùng lâu',['dtdic','ng59']],etori:['t','Child-Pugh 5–6 tối đa 60 mg, 7–9 tối đa 30 mg',['etorispc']],para:['t','Thận trọng khi suy gan nặng. Tổn thương gan có thể xảy ra từ 5 g khi có yếu tố nguy cơ',['paraspc']],cod:['t','Tăng nguy cơ suy gan do paracetamol',['tylcod']],dulo:['tr','Tránh khi bệnh gan mạn, xơ gan',['dulo']],epe:['t','Có thể làm nặng rối loạn chức năng gan',['myonal','dtepe']]},
- gc:{nsaid:['d','',['dtibu']],diclo:['d','Suy gan nặng',['dtdic']],etori:['d','Child-Pugh từ 10',['etorispc']],cele:['d','Child-Pugh từ 10',['celespc']],melo:['t','Suy gan nặng chưa được nghiên cứu đủ',['mobic']],tram:['d','Dược thư: chống chỉ định khi suy gan nặng. Nhãn Mỹ cho 50 mg mỗi 12 giờ',['dttra','ultram']]},
+ gc:{nsaid:['d','',['dtibu']],diclo:['d','Suy gan nặng',['dtdic']],etori:['d','Child-Pugh từ 10',['etorispc']],cele:['d','Child-Pugh từ 10',['celespc']],melo:['d','Suy gan nặng',['meloemc']],tram:['d','Dược thư: chống chỉ định khi suy gan nặng. Nhãn Mỹ cho 50 mg mỗi 12 giờ',['dttra','ultram']]},
  ruou:{para:['t','Uống rượu thường xuyên là yếu tố nguy cơ tổn thương gan',['paraspc']],tram:['t','Tăng an thần, suy hô hấp',['ultram']],cod:['t','Tăng an thần và nguy cơ suy gan',['tylcod']],dulo:['tr','Nguy cơ tổn thương gan',['dulo']],ami:['t','Tăng an thần',['amifda']],gaba:['t','Thuốc ức chế thần kinh trung ương khác',['fdagaba']]},
- loet:{nsaid:['d','',['dtibu']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']]},
- tsloet:{nsaid:['t','Cân nhắc thuốc bảo vệ dạ dày',['ng59','byt361']],diclo:['d','Chống chỉ định nếu từng chảy máu dạ dày do NSAID, thận trọng với tiền sử loét khác',['dtdic']],etori:['t','Cân nhắc thuốc bảo vệ dạ dày',['ng59']],cele:['t','Cân nhắc thuốc bảo vệ dạ dày',['ng59']],melo:['t','Cân nhắc thuốc bảo vệ dạ dày',['ng59']]},
- ibd:{etori:['d','',['etorispc']],cele:['d','',['celespc']]},
- suytim:{nsaid:['d','Dược thư: chống chỉ định suy tim độ IV, thận trọng độ II–III',['dtibu']],diclo:['d','',['mhradic','dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']]},
+ loet:{melo:['d','',['meloemc']],nsaid:['d','',['dtibu']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']]},
+ tsloet:{nsaid:['t','Cân nhắc thuốc bảo vệ dạ dày',['ng59','byt361']],diclo:['d','Chống chỉ định nếu từng chảy máu dạ dày do NSAID, thận trọng với tiền sử loét khác',['dtdic']],etori:['t','Cân nhắc thuốc bảo vệ dạ dày',['ng59']],cele:['t','Cân nhắc thuốc bảo vệ dạ dày',['ng59']],melo:['d','Chống chỉ định nếu loét tái phát (từ 2 đợt), hoặc từng chảy máu, thủng do NSAID. Tiền sử khác: thận trọng',['meloemc']]},
+ ibd:{melo:['t','Có thể làm bệnh nặng lên',['meloemc']],etori:['d','',['etorispc']],cele:['d','',['celespc']]},
+ suytim:{melo:['d','Chống chỉ định khi suy tim nặng',['meloemc']],nsaid:['d','Dược thư: chống chỉ định suy tim độ IV, thận trọng độ II–III',['dtibu']],diclo:['d','',['mhradic','dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']]},
  mv:{diclo:['d','',['mhradic','dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],ami:['t','Loạn nhịp, nhồi máu cơ tim, đột quỵ chủ yếu ở liều cao',['amifda']]},
  nmc:{diclo:['d','',['mhradic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],ami:['d','Giai đoạn hồi phục cấp sau nhồi máu cơ tim',['amifda']]},
  nhip:{ami:['t','',['amifda']]},
- cabg:{diclo:['d','Giảm đau sau mổ bắc cầu chủ vành',['dtdic']],melo:['d','',['mobic']]},
+ cabg:{cele:['d','Giảm đau quanh mổ bắc cầu chủ vành',['celepdr']],nsaid:['d','Không dùng NSAID quanh mổ bắc cầu chủ vành',['ibufda','nsfda']],diclo:['d','Giảm đau sau mổ bắc cầu chủ vành',['dtdic']],melo:['d','',['mobic']]},
  tha:{nsaid:['t','Có thể làm tăng huyết áp',['dtibu']],diclo:['t','',['mhradic']],etori:['d','',['etorispc']],melo:['t','Giảm tác dụng thuốc hạ áp',['mobic']]},
  ytnc:{diclo:['t','Chỉ bắt đầu sau khi cân nhắc kỹ',['mhradic','dtdic']]},
  hen:{nsaid:['d','',['dtibu']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],melo:['d','',['mobic']]},
@@ -104,7 +108,7 @@ const QT={
  dtd:{tram:['t','Hạ đường huyết',['ultram']]},
  lamdung:{tram:['t','Lệ thuộc, lạm dụng',['ultram']],cod:['t','',['tylcod']]},
  laixe:{tram:['t','Không lái xe, vận hành máy',['dttra']],epe:['t','',['myonal','dtepe']]},
- chongdong:{nsaid:['d','Dược thư: chống chỉ định với thuốc chống đông coumarin, tăng chảy máu với thuốc khác',['dtibu']],diclo:['d','',['dtdic']],melo:['t','Tăng chảy máu',['mobic']],tram:['t','Warfarin: theo dõi INR',['ultram']],dulo:['t','Tăng chảy máu',['dulo']]},
+ chongdong:{nsaid:['d','Dược thư: chống chỉ định với thuốc chống đông coumarin, tăng chảy máu với thuốc khác',['dtibu']],diclo:['d','',['dtdic']],melo:['tr','Không khuyên phối hợp với thuốc chống đông. Không tránh được thì theo dõi INR chặt',['meloemc']],tram:['t','Warfarin: theo dõi INR',['ultram']],dulo:['t','Tăng chảy máu',['dulo']]},
  cort:{nsaid:['t','Tăng nguy cơ loét',['dtibu']],diclo:['tr','Tăng tổn thương dạ dày ruột',['dtdic']]},
  nsaid:{nsaid:['tr','Không phối hợp hai NSAID',['dtibu','byt361']],diclo:['tr','Không phối hợp hai NSAID',['dtdic','byt361']],etori:['tr','Không phối hợp hai NSAID',['byt361']],cele:['tr','Không phối hợp hai NSAID',['byt361']],melo:['tr','Không phối hợp hai NSAID',['mobic','byt361']],dulo:['t','Tăng chảy máu',['dulo']]},
  para:{para:['t','Cộng dồn, tối đa 4 g trong 24 giờ',['paraspc','byt361']],cod:['t','Cộng dồn paracetamol, tối đa 4 g trong 24 giờ',['tylcod']]},
@@ -206,26 +210,34 @@ function nhomTuThe(x,bao){if(x.muc==='gap'||x.muc==='thieu')return null;const t=
   return null}
 
 /* soát một thuốc: trả về danh sách nhãn đã sắp từ đỏ tới xám */
-const THU={d:0,tr:1,t:2,chua:3};
+const THU={d:0,tr:1,lop:2,t:3,thieu:4,chua:5};
+/* Yếu tố đã chọn mà thuốc chưa có quy tắc: không được im lặng, vì im lặng trông như không có vấn đề.
+   lop: thuốc cùng nhóm NSAID đã bị chống chỉ định vì chính yếu tố đó, trừ các yếu tố chỉ riêng một thuốc (LOPTRU).
+   b6 là ghi chú cho phần khám, không phải yếu tố soát thuốc. gc đã gồm gan, dkk đã gồm dk. */
+const LOPTRU=['sulfa','kt'];
+function chuaCoQuyTac(yt,c){const boi=new Set(['b6']);if(yt.has('gc'))boi.add('gan');if(yt.has('dkk'))boi.add('dk');
+  return [...yt].filter(k=>!boi.has(k)&&!(QT[k]&&QT[k][c])).map(k=>{const cung=NS.includes(c)&&!LOPTRU.includes(k)&&NS.some(x=>x!==c&&QT[k]?.[x]?.[0]==='d');
+    return {muc:cung?'lop':'thieu',ly:'Chưa có quy tắc cho: '+TENYT(k)+(cung?'. NSAID khác bị chống chỉ định vì yếu tố này, cần đối chiếu nhãn trước khi dùng':''),ng:[]}})}
 function soatThuoc(nb,ma){const T=THUOC[ma],c=T&&T.cot;if(!c)return {nhan:[],duLieu:false};
   const yt=yeuTo(nb),nhan=[],nhomCan=new Set();
   for(const [k,cot] of Object.entries(QT)){if(!cot[c])continue;nhomCan.add(nhomCua(k));
     if(yt.has(k)){const [m,ghi,ng]=cot[c];nhan.push({muc:m,ly:TENYT(k)+(ghi?'. '+ghi:''),ng})}}
+  nhan.push(...chuaCoQuyTac(yt,c));
   for(const g of nhomCan){const hoi=g==='tuoi'?nb.tuoi!=null:nb.am[g]||nb.g[g].length;if(!hoi)nhan.push({muc:'chua',ly:'Chưa hỏi '+(g==='tuoi'?'tuổi':NBNHOM[g].t.toLowerCase()),ng:[]})}
   return {nhan:nhan.sort((a,b)=>THU[a.muc]-THU[b.muc]),duLieu:true,soMuc:nhomCan.size}}
 
 /* đoạn thêm vào bản chép. Rỗng khi chưa nhập gì, để bản chép cũ không đổi */
 function chepThuoc(nb){const h=daHoiNB(nb);if(!h.da&&nb.bao==='?')return '';const yt=[...yeuTo(nb)].map(TENYT);
   const am=Object.keys(NBNHOM).filter(g=>nb.am[g]).map(g=>NBNHOM[g].t);
-  const canh=[];for(const ma in THUOC){const s=soatThuoc(nb,ma);const x=s.nhan.filter(n=>n.muc==='d'||n.muc==='tr');if(x.length)canh.push(`${THUOC[ma].t}: ${x.map(n=>(n.muc==='d'?'chống chỉ định':'tránh')+' ('+n.ly.split('. ')[0]+')').join('; ')}`)}
+  const canh=[];for(const ma in THUOC){const s=soatThuoc(nb,ma);const x=s.nhan.filter(n=>n.muc==='d'||n.muc==='tr'||n.muc==='lop');if(x.length)canh.push(`${THUOC[ma].t}: ${x.map(n=>n.muc==='lop'?n.ly.split('. ')[0].replace('Chưa','chưa')+', NSAID khác chống chỉ định':(n.muc==='d'?'chống chỉ định':'tránh')+' ('+n.ly.split('. ')[0]+')').join('; ')}`)}
   return ['','Soát thuốc (app, không phải đơn thuốc, chưa có dược sĩ duyệt): đã hỏi '+h.da+'/'+h.tong+' nhóm.',
    nb.bao!=='?'?'Đau đã bao lâu: '+BAO[nb.bao].toLowerCase()+'.':'',nb.tuoi!=null?'Tuổi: '+nb.tuoi+'.':'',
    yt.length?'Có: '+yt.join(', ')+'.':'',am.length?'Đã hỏi, không có: '+am.join(', ').toLowerCase()+'.':'',
-   ...(canh.length?['Thuốc có nhãn đỏ hoặc cam:',...canh.map(x=>'- '+x)]:[])].filter((x,i)=>i===0||x).join('\n')}
+   ...(canh.length?['Thuốc cần chú ý:',...canh.map(x=>'- '+x)]:[])].filter((x,i)=>i===0||x).join('\n')}
 
 /* ---------- trang #/thuoc và #/thuoc/<nhóm> ---------- */
 let NB=NBTRONG();
-const MUCSOAT={d:['gd-bd','Chống chỉ định'],tr:['gd-btr','Tránh'],t:['gd-bt','Thận trọng'],chua:['gd-bc','Chưa soát']};
+const MUCSOAT={d:['gd-bd','Chống chỉ định'],tr:['gd-btr','Tránh'],lop:['gd-bl','Chưa có quy tắc, NSAID khác bị cấm'],t:['gd-bt','Thận trọng'],thieu:['gd-bc','Chưa có quy tắc'],chua:['gd-bc','Chưa soát']};
 const nhanSoat=(m,chu)=>`<span class="gd-b ${MUCSOAT[m][0]}">${chu||MUCSOAT[m][1]}</span>`;
 function tomSoat(s){if(!s.duLieu)return nhanSoat('chua','Chưa đủ dữ liệu để soát');if(!s.nhan.length)return '<span class="gd-b gd-bk">Không thấy trong các mục đã soát</span>';
   const dem={};for(const x of s.nhan)dem[x.muc]=(dem[x.muc]||0)+1;return Object.keys(MUCSOAT).filter(m=>dem[m]).map(m=>nhanSoat(m,m==='chua'?`Chưa soát ${dem[m]} nhóm`:`${MUCSOAT[m][1]}${dem[m]>1?' ×'+dem[m]:''}`)).join('')}
@@ -240,30 +252,64 @@ function veNhom(k){const G=NHOMTC[k],co=G.ds.filter(x=>!KHONGCOSO.includes(x[0])
   return `<h2>${G.t}</h2><div class="luu gd-kthuoc"><b>Không dùng thuốc, chuyển khoa</b><p>${G.khong}</p></div>${G.gay?`<p class="luu">${G.gay}</p>`:''}${G.lk?`<p class="lk">${G.lk.map(([t,h])=>`<a href="${h}">${t}</a>`).join('')}</p>`:''}
    ${co.length?`<h3>Thuốc</h3>${co.map(khoiThuoc).join('')}`:'<p class="phu">Nhóm này không có thuốc gợi ý riêng.</p>'}
    ${khong.length?`<details class="gd-khongco"><summary>Không có ở cơ sở của bạn (${khong.length})</summary>${khong.map(khoiThuoc).join('')}</details>`:''}${nguonNho(G.ng)}`}
-function veNB(){const h=daHoiNB(NB),o=k=>NB.g.thai.includes(k);
-  return `<details class="gd-nb"${h.da?' open':''}><summary>Thông tin người bệnh để soát <span class="phu">đã hỏi ${h.da}/${h.tong} nhóm</span></summary>
-  <p class="phu">Chỉ giữ trong trang, xóa khi bấm Ca mới. Ô để trống là chưa hỏi, không phải là không có.</p>
-  <div class="gd-context"><label>Tuổi<input type="number" inputmode="numeric" min="0" max="120" class="gd-sel gd-tuoi" value="${NB.tuoi??''}"></label>${o('co')?`<label>Tuần thai<input type="number" inputmode="numeric" min="1" max="42" class="gd-sel gd-tuan" value="${NB.tuanThai??''}"></label>`:''}</div>
-  <h3>Đau đã bao lâu</h3><div class="chon gd-bao">${Object.entries(BAO).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${NB.bao===k}">${t}</button>`).join('')}</div>
-  ${Object.entries(NBNHOM).map(([g,G])=>`<h3>${G.t}</h3><div class="chon gd-nbg" data-g="${g}">${Object.entries(G.ds).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${NB.g[g].includes(k)}">${t}</button>`).join('')}</div><label class="tich"><input type="checkbox" data-am="${g}"${NB.am[g]?' checked':''}${NB.g[g].length?' disabled':''}> Đã hỏi, không có</label>`).join('')}
-  <p class="gd-nbnut"><button type="button" class="gd-chepthuoc">Chép phần soát thuốc</button><button type="button" class="gd-xoanb">Xóa thông tin người bệnh</button></p></details>`}
-function trangThuoc(k){if(k&&!NHOMTC[k])k='';const cb=typeof canhBao==='function'?canhBao(D):[];
-  trangTron(mu('Thuốc theo triệu chứng',{lui:luiPL,them:`<div class="che" role="group" aria-label="Nhóm triệu chứng">${nutc(THUTUTC.map(x=>[x,x]),k)}</div>`})+'<div class="nd gd-thuocs"></div>');
-  const n=$('.gd-thuocs');
-  const ve=()=>{const mo=[...$$('details.gd-thuoc[open]',n)].map(x=>x.dataset.ma),moNB=$('.gd-nb',n)?.open;
-    n.innerHTML=`<div class="gap gd-mocanh" role="note"><b>Hỗ trợ quyết định cho bác sĩ, không phải đơn thuốc.</b><p>App không kê đơn, không tính liều. Bản nháp có dẫn nguồn, chưa có dược sĩ lâm sàng duyệt. Khi các nguồn mâu thuẫn, app theo phác đồ Bộ Y tế 2014 và ghi kèm nguồn khác. Soát chỉ gồm các mục đã có nguồn, nên không thấy nhãn không có nghĩa là dùng được.</p></div>
-    ${cb.length?`<div class="gap"><b>Phần khám đang có cảnh báo</b><p>${cb.join('</p><p>')}</p><p>Xử trí cảnh báo trước. Danh mục thuốc gập lại bên dưới.</p></div>`:''}
-    ${veNB()}
-    ${k?(cb.length?`<details class="gd-gapcb"><summary>Mở danh mục thuốc</summary>${veNhom(k)}</details>`:veNhom(k)):`<h2>Chọn nhóm triệu chứng</h2><div class="o6 gd-dsnhom">${THUTUTC.map(x=>`<a href="#/thuoc/${x}" class="gd-chu"><div><b>${x}. ${NHOMTC[x].t}</b><span>${NHOMTC[x].ds.length?NHOMTC[x].ds.length+' mục thuốc':'Không có thuốc riêng'}</span></div></a>`).join('')}</div>`}`;
-    mo.forEach(m=>{const d=$(`details.gd-thuoc[data-ma="${m}"]`,n);if(d)d.open=true});if(moNB)$('.gd-nb',n).open=true};
+/* ---------- người bệnh: trang nhập riêng #/thuoc/nb, thanh tóm tắt và cảnh báo tự động ---------- */
+const luiTMT=['#/phuluc/thuoc','Thuốc, máy tính'];let nhomTruoc='';
+const daNhapNB=()=>daHoiNB(NB).da>0||NB.bao!=='?';
+function tomNB(){const h=daHoiNB(NB),a=[NB.tuoi!=null?NB.tuoi+' tuổi':'',...Object.keys(NBNHOM).flatMap(g=>NB.g[g].map(k=>k==='co'&&NB.tuanThai?`Có thai ${NB.tuanThai} tuần`:NBNHOM[g].ds[k])),NB.bao!=='?'?'đau '+BAO[NB.bao].toLowerCase():''].filter(Boolean);
+  return {chu:a.join(', ')||(h.da?'Đã hỏi, chưa thấy yếu tố nào':'Chưa nhập'),hoi:`Đã hỏi ${h.da}/${h.tong} nhóm`}}
+const thanhNB=()=>{const x=tomNB(),co=daNhapNB();return `<a class="gd-nbbar${co?'':' trong'}" href="#/thuoc/nb"><span><b>Người bệnh</b><span>${x.chu}</span><small>${co?x.hoi:'Nhập để app tự báo thuốc chống chỉ định'}</small></span><em>${co?'Sửa':'Nhập'}</em></a>`};
+/* cảnh báo tự động cho một danh sách thuốc */
+function canhThuoc(ds){const o={d:[],tr:[],lop:[],khong:[]};
+  for(const ma of ds){const s=soatThuoc(NB,ma);if(!s.duLieu){if(THUOC[ma].nhom.startsWith('NSAID'))o.khong.push(ma);continue}
+    const m=['d','tr','lop'].find(q=>s.nhan.some(n=>n.muc===q));if(m)o[m].push([ma,s.nhan.filter(n=>n.muc===m)])}return o}
+function veCanhThuoc(ds){if(!daNhapNB())return '';const o=canhThuoc(ds),yt=yeuTo(NB).size;
+  /* gộp theo lý do để danh sách ngắn: một yếu tố, các thuốc dính yếu tố đó. Ghi chú riêng từng thuốc nằm trong thẻ thuốc */
+  const khoi=(k,t)=>{if(!o[k].length)return '';const g=new Map();for(const [ma,n] of o[k])for(const x of n){const l=x.ly.replace('Chưa có quy tắc cho: ','').split('. ')[0];g.set(l,[...(g.get(l)||[]),THUOC[ma].t+(KHONGCOSO.includes(ma)?' (không có ở cơ sở)':'')])}
+    return `<div class="gd-cb gd-cb-${k}"><b>${t} (${o[k].length} thuốc)</b><ul>${[...g].map(([l,ds])=>`<li><b>${l}</b><span>${[...new Set(ds)].join(', ')}</span></li>`).join('')}</ul></div>`};
+  const r=khoi('d','Chống chỉ định')+khoi('tr','Nên tránh')+khoi('lop','Chưa có quy tắc, nhưng NSAID khác bị chống chỉ định');
+  const h=daHoiNB(NB),con=h.tong-h.da;
+  return `<section class="gd-cbs" aria-live="polite">${r||(yt?'<p class="luu">Chưa thấy thuốc nào bị chống chỉ định trong các quy tắc đã có. Quy tắc chưa đủ, vẫn cần đối chiếu nhãn thuốc.</p>':'')}
+   ${o.khong.length&&yt?`<p class="phu">Chưa soát được: ${o.khong.map(m=>THUOC[m].t).join(', ')}.</p>`:''}${con?`<p class="phu">Còn ${con} nhóm chưa hỏi, nên cảnh báo có thể chưa đủ.</p>`:''}</section>`}
+function trangNB(){
+  trangTron(mu('Thông tin người bệnh',{lui:nhomTruoc?['#/thuoc/'+nhomTruoc,'Nhóm '+nhomTruoc]:luiTMT})+'<div class="nd gd-thuocs"></div>');const n=$('.gd-thuocs');
+  n.innerHTML=`<p class="phu">Chỉ giữ trong trang, xóa khi bấm Ca mới. Ô để trống là chưa hỏi, không phải là không có.</p>
+  <div class="gd-nb"><div class="gd-context"><label>Tuổi<input type="number" inputmode="numeric" min="0" max="120" class="gd-sel gd-tuoi" value="${NB.tuoi??''}"></label><label class="gd-otuan">Tuần thai<input type="number" inputmode="numeric" min="1" max="42" class="gd-sel gd-tuan" value="${NB.tuanThai??''}"></label></div>
+  <h3>Đau đã bao lâu</h3><div class="chon gd-bao">${Object.entries(BAO).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}</div>
+  ${Object.entries(NBNHOM).map(([g,G])=>`<h3 id="nb-${g}">${G.t}</h3><div class="chon gd-nbg" data-g="${g}" role="group" aria-labelledby="nb-${g}">${Object.entries(G.ds).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}</div><label class="tich"><input type="checkbox" data-am="${g}"> Đã hỏi, không có</label>`).join('')}
+  </div><h2 class="gd-kqnb">Cảnh báo thuốc</h2><div class="gd-kqcb"></div>
+  <p class="gd-nbnut"><button type="button" class="gd-chepthuoc">Chép phần soát thuốc</button><button type="button" class="gd-xoanb">Xóa thông tin người bệnh</button></p>
+  <h2>Xem thuốc theo triệu chứng</h2>${dsNhomTC()}`;
+  const bar=el('<button type="button" class="tomtat"><b></b><span>Xem</span></button>');gim(bar);bar.addEventListener('click',()=>$('.gd-kqnb',n).scrollIntoView({behavior:CUON(),block:'start'}));
+  const nap=()=>{ // chỉ đổi trạng thái nút, không dựng lại ô, để đang gõ tuổi mà chạm nút khác thì không mất lần chạm
+    $$('.gd-bao button',n).forEach(b=>b.setAttribute('aria-pressed',NB.bao===b.dataset.k));
+    $$('.gd-nbg',n).forEach(d=>$$('button',d).forEach(b=>b.setAttribute('aria-pressed',NB.g[d.dataset.g].includes(b.dataset.k))));
+    $$('[data-am]',n).forEach(x=>{x.checked=NB.am[x.dataset.am];x.disabled=NB.g[x.dataset.am].length>0});
+    $('.gd-otuan',n).hidden=!NB.g.thai.includes('co');
+    $('.gd-kqcb',n).innerHTML=veCanhThuoc(Object.keys(THUOC))||'<p class="phu">Chọn yếu tố ở trên, app báo ngay thuốc cần tránh.</p>';
+    const o=canhThuoc(Object.keys(THUOC)),h=daHoiNB(NB),c=o.d.length,t=o.tr.length+o.lop.length;bar.classList.toggle('gapm',c>0);
+    $('b',bar).textContent=!daNhapNB()?'Chưa nhập thông tin':c||t?[c?c+' thuốc chống chỉ định':'',t?t+' nên tránh':''].filter(Boolean).join(', '):`Đã hỏi ${h.da}/${h.tong} nhóm`};
   n.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.closest('.gd-bao')){NB.bao=NB.bao===b.dataset.k?'?':b.dataset.k;ve();return}
-    const g=b.closest('.gd-nbg')?.dataset.g;if(g){const a=NB.g[g],q=b.dataset.k,i=a.indexOf(q);if(i<0)a.push(q);else a.splice(i,1);if(a.length)NB.am[g]=false;if(g==='thai'&&!a.includes('co'))NB.tuanThai=null;ve();return}
-    if(b.classList.contains('gd-chepthuoc')){const t=chepThuoc(NB);if(t)chep(t.trim());else thongBao('Chưa nhập thông tin người bệnh.');return}
-    if(b.classList.contains('gd-xoanb')&&confirm('Xóa thông tin người bệnh trong trang thuốc?')){NB=NBTRONG();ve()}});
-  n.addEventListener('change',e=>{const t=e.target;if(t.dataset.am){NB.am[t.dataset.am]=t.checked;ve();return}
-    if(t.classList.contains('gd-tuoi')||t.classList.contains('gd-tuan')){const v=parseInt(t.value,10),ok=isFinite(v)&&v>=0;if(t.classList.contains('gd-tuoi'))NB.tuoi=ok&&v<=120?v:null;else NB.tuanThai=ok&&v>=1&&v<=42?v:null;ve()}});
-  batChon($('.che'),x=>{location.hash='#/thuoc/'+x});ve()}
+    if(b.closest('.gd-bao'))NB.bao=NB.bao===b.dataset.k?'?':b.dataset.k;
+    else if(b.closest('.gd-nbg')){const g=b.closest('.gd-nbg').dataset.g,a=NB.g[g],q=b.dataset.k,i=a.indexOf(q);if(i<0)a.push(q);else a.splice(i,1);if(a.length)NB.am[g]=false;if(g==='thai'&&!a.includes('co')){NB.tuanThai=null;$('.gd-tuan',n).value=''}}
+    else if(b.classList.contains('gd-chepthuoc')){const t=chepThuoc(NB);if(t)chep(t.trim());else thongBao('Chưa nhập thông tin người bệnh.');return}
+    else if(b.classList.contains('gd-xoanb')){if(!confirm('Xóa thông tin người bệnh trong trang thuốc?'))return;NB=NBTRONG();$('.gd-tuoi',n).value='';$('.gd-tuan',n).value=''}
+    else return;nap()});
+  n.addEventListener('change',e=>{const t=e.target;if(t.dataset.am){NB.am[t.dataset.am]=t.checked;nap()}});
+  n.addEventListener('input',e=>{const t=e.target,v=parseInt(t.value,10),ok=isFinite(v)&&v>=0;
+    if(t.classList.contains('gd-tuoi'))NB.tuoi=ok&&v<=120?v:null;else if(t.classList.contains('gd-tuan'))NB.tuanThai=ok&&v>=1&&v<=42?v:null;else return;nap()});nap()}
+const dsNhomTC=()=>`<ul class="muc">${THUTUTC.map(x=>`<li><a href="#/thuoc/${x}"><div><b>${x}. ${NHOMTC[x].t}</b><span>${NHOMTC[x].ds.length?NHOMTC[x].ds.length+' mục thuốc':'Không có thuốc riêng'}</span></div>${icon('toi')}</a></li>`).join('')}</ul>`;
+const LOITHUOC='<div class="gap gd-mocanh" role="note"><b>Hỗ trợ quyết định cho bác sĩ, không phải đơn thuốc.</b><p>App không kê đơn, không tính liều. Bản nháp có dẫn nguồn, chưa có dược sĩ lâm sàng duyệt. Khi các nguồn mâu thuẫn, app theo phác đồ Bộ Y tế 2014 và ghi kèm nguồn khác. Soát chỉ gồm các mục đã có nguồn, nên không thấy nhãn không có nghĩa là dùng được.</p></div>';
+/* nội dung tab Thuốc, máy tính trong Hướng dẫn */
+function tabThuoc(d){nhomTruoc='';return `<h2 style="margin-top:1.2rem">Thuốc theo triệu chứng</h2>${thanhNB()}${veCanhThuoc(Object.keys(THUOC))}${dsNhomTC()}
+  <h2>Máy tính</h2><ul class="muc">${[...Object.entries(DG),...Object.entries(DGX)].map(([k,g])=>d('#/diemgay/'+k,g.t,g.v)).join('')}${d('#/diemgay/meyerding','Meyerding','Độ trượt đốt sống theo phần trăm')}</ul><div class="cuoi">${LOITHUOC}</div>`}
+function trangThuoc(k){if(k==='nb')return trangNB();if(!NHOMTC[k]){history.replaceState(null,'','#/phuluc/thuoc');return trangPhuluc('thuoc')}
+  nhomTruoc=k;const cb=typeof canhBao==='function'?canhBao(D):[],ds=NHOMTC[k].ds.map(x=>x[0]);
+  trangTron(mu('Thuốc theo triệu chứng',{lui:luiTMT,them:`<div class="che" role="group" aria-label="Nhóm triệu chứng">${nutc(THUTUTC.map(x=>[x,x]),k)}</div>`})+'<div class="nd gd-thuocs"></div>');
+  $('.gd-thuocs').innerHTML=`${LOITHUOC}
+    ${cb.length?`<div class="gap"><b>Phần khám đang có cảnh báo</b><p>${cb.join('</p><p>')}</p><p>Xử trí cảnh báo trước. Danh mục thuốc gập lại bên dưới.</p></div>`:''}
+    ${thanhNB()}${ds.length?veCanhThuoc(ds):''}
+    ${cb.length?`<details class="gd-gapcb"><summary>Mở danh mục thuốc</summary>${veNhom(k)}</details>`:veNhom(k)}`;
+  batChon($('.che'),x=>{location.hash='#/thuoc/'+x})}
 
 /* lối vào từ thẻ bệnh cảnh: chỉ khi thẻ không phải cần khẩn hay thiếu dữ kiện, và phần khám không có cảnh báo */
 function lkThuoc(x,r){const k=nhomTuThe(x,NB.bao);if(!k||(r&&r.alerts&&r.alerts.length)||canhBao(D).length)return '';
