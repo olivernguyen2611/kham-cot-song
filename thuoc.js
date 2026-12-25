@@ -1,0 +1,270 @@
+/* GD8: hướng điều trị và danh mục thuốc theo triệu chứng, kèm soát chống chỉ định theo thông tin người bệnh.
+   Hỗ trợ quyết định cho bác sĩ, KHÔNG phải đơn thuốc. App không kê đơn, không tính liều.
+   Khi các nguồn mâu thuẫn: theo phác đồ Bộ Y tế (người dùng chốt 26/12/2026), ghi kèm nguồn nước ngoài.
+   Nội dung là bản nháp có dẫn nguồn, chưa có dược sĩ lâm sàng duyệt. Kế hoạch: GD8, Kham_cot_song_GD8_Ke_hoach_danh_muc_thuoc.md bản 1.1.
+   Quy tắc soát chỉ gồm các ô đã có nguồn. Ô còn dấu hỏi trong kế hoạch KHÔNG có ở đây, nên danh sách soát chưa đầy đủ. */
+Object.assign(NG,{
+ byt361:['Bộ Y tế 2014, Quyết định 361/QĐ-BYT: hướng dẫn bệnh cơ xương khớp (bản chép trên vnras)','https://vnras.com/huong-dan-chan-doan-va-dieu-tri-cac-benh-co-xuong-khop-theo-bo-y-te-quyet-dinh-so-361-qd-byt-ngay-25-01-2014/'],
+ acp17:['ACP 2017: điều trị không xâm lấn đau thắt lưng','https://pubmed.ncbi.nlm.nih.gov/28192789/'],
+ who23:['WHO 2023: đau thắt lưng mạn nguyên phát','https://www.who.int/publications/i/item/9789240081789'],
+ cashin21:['Cashin, BMJ 2021: thuốc giãn cơ cho đau thắt lưng','https://pmc.ncbi.nlm.nih.gov/articles/PMC8262447'],
+ goldberg15:['Goldberg, JAMA 2015: corticoid uống cho đau rễ thắt lưng','https://pmc.ncbi.nlm.nih.gov/articles/PMC5875432'],
+ mhradic:['MHRA 2013: chống chỉ định mới của diclofenac','https://www.gov.uk/drug-safety-update/diclofenac-new-contraindications-and-warnings'],
+ coch13:['Cochrane 2013: điều trị không mổ hẹp ống sống có khập khiễng','https://cochranelibrary.com/cdsr/doi/10.1002/14651858.CD010712/information'],
+ mart23:['Tổng quan 2023: gabapentin, pregabalin trong hẹp ống sống','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10716263/'],
+ emathio:['EMA 2013: hạn chế thiocolchicoside uống và tiêm','https://www.ema.europa.eu/en/documents/press-release/european-medicines-agency-recommends-restricting-use-thiocolchicoside-mouth-or-injection_en.pdf'],
+ ematolp:['EMA 2012: hạn chế tolperisone','https://www.ema.europa.eu/en/medicines/human/referrals/tolperisone'],
+ qld11147:['Cục Quản lý Dược 2013, Công văn 11147/QLD-ĐK: tolperison (bản chép trên vnras)','https://vnras.com/cong-van-11147-qld-dk/'],
+ nhsnsaid:['NHS Highland: danh mục NSAID','https://www.rightdecisions.scot.nhs.uk/tam-treatments-and-medicines-nhs-highland/formularies/highland-formulary/musculoskeletal-and-joint-disease/drugs-used-in-rheumatic-diseases-and-gout/non-steroidal-anti-inflammatory-drugs-nsaids-formulary'],
+ msdnsaid:['MSD Manual: bảng NSAID','https://merckmanuals.com/professional/multimedia/table/nonsteroidal-anti-inflammatory-drugs-nsaids'],
+ fdathai:['FDA 2020: tránh NSAID từ tuần 20 của thai kỳ','https://www.fda.gov/drugs/drug-safety-and-availability/fda-recommends-avoiding-use-nsaids-pregnancy-20-weeks-or-later-because-they-can-result-low-amniotic'],
+ fdapara:['FDA 2025: paracetamol khi có thai','https://www.fda.gov/news-events/press-announcements/fda-responds-evidence-possible-association-between-autism-and-acetaminophen-use-during-pregnancy'],
+ fdagaba:['FDA 2019: gabapentin, pregabalin và suy hô hấp (bản tóm tắt IHS)','https://www.ihs.gov/nptc/pharmacovigilance/medication-safety-resources-archive/2019/serious-breathing-difficulty-risk-with-gabapentinoids/'],
+ dulo:['Nhãn Cymbalta (duloxetine), Mỹ','https://uspl.lilly.com/cymbalta/cymbalta.html'],
+ ultram:['Nhãn Ultram (tramadol), Mỹ 2023','https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/020281s040lbl.pdf'],
+ tylcod:['Nhãn paracetamol và codein, Mỹ (DailyMed)','https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=160cd55a-a8ed-43f2-baf7-046d3c3b317f'],
+ amifda:['Nhãn amitriptyline, Mỹ 2025','https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/085968s112lbl.pdf'],
+ mobic:['Nhãn Mobic (meloxicam), Mỹ 2024','https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/020938s030lbl.pdf'],
+ celespc:['Tóm tắt đặc tính celecoxib, Anh','https://www.medicines.org.uk/emc/product/14537/smpc'],
+ etorispc:['Tóm tắt đặc tính etoricoxib, Anh','https://www.medicines.org.uk/emc/product/9317/smpc'],
+ paraspc:['Tóm tắt đặc tính paracetamol, Anh','https://www.medicines.org.uk/emc/product/5164/smpc'],
+ emacalci:['EMA 2012: hạn chế dùng lâu calcitonin','https://www.ema.europa.eu/en/news/european-medicines-agency-recommends-limiting-long-term-use-calcitonin-medicines'],
+ tgab6:['TGA: vitamin B6 và bệnh thần kinh ngoại biên','https://www.tga.gov.au/news/safety-updates/medicines-containing-vitamin-b6-pyridoxine-pyridoxal-or-pyridoxamine'],
+ myonal:['Nhãn Myonal (eperisone), bản dịch nhãn Nhật','https://www.rxreasoner.com/monographs/myonal/precautions'],
+ epevn:['Tờ hướng dẫn eperison 50 mg lưu hành tại Việt Nam','https://trungtamthuoc.com/pdf/huong-dan-su-dung-thuoc-at-eperison-50mg-trungtamthuoc.pdf'],
+ beers23:['AGS Beers 2023 (tóm tắt AFP)','https://www.aafp.org/pubs/afp/issues/2024/0400/practice-guidelines-inappropriate-medication-use-older-adults.pdf'],
+ dtibu:['Dược thư Quốc gia 2022: ibuprofen (bản tóm lược trên trungtamthuoc)','https://trungtamthuoc.com/hoat-chat/ibuprofen'],
+ dtdic:['Dược thư Quốc gia 2022: diclofenac (bản tóm lược trên trungtamthuoc)','https://trungtamthuoc.com/hoat-chat/diclofenac'],
+ dttra:['Dược thư Quốc gia 2022: tramadol (bản tóm lược trên trungtamthuoc)','https://trungtamthuoc.com/hoat-chat/tramadol'],
+ dtepe:['Dược thư Quốc gia 2022: eperison (bản tóm lược trên trungtamthuoc)','https://trungtamthuoc.com/hoat-chat/eperisone']});
+
+/* Thuốc không có ở cơ sở: vẫn hiện để biết khuyến cáo, nhưng gập ở cuối nhóm. Theo lời người dùng 26/12/2026: có eperison, tramadol, hầu hết các thuốc khác; không có duloxetine. */
+const KHONGCOSO=['dulo'];
+
+/* ---------- thông tin người bệnh (chỉ trong bộ nhớ trang, xóa khi Ca mới) ---------- */
+const NBNHOM={
+ thai:{t:'Thai, cho con bú',ds:{co:'Có thai',kt:'Có thể có thai, không tránh thai',bu:'Đang cho con bú'}},
+ than:{t:'Thận',ds:{t3059:'eGFR 30–59',t30:'eGFR dưới 30 hoặc lọc máu'}},
+ gan:{t:'Gan, rượu',ds:{gan:'Bệnh gan mạn',gc:'Xơ gan Child-Pugh C, suy gan nặng',ruou:'Uống rượu nhiều'}},
+ th:{t:'Tiêu hóa',ds:{loet:'Loét hoặc xuất huyết tiêu hóa đang có',tsloet:'Tiền sử loét hoặc xuất huyết',ibd:'Bệnh viêm ruột'}},
+ tim:{t:'Tim mạch',ds:{suytim:'Suy tim NYHA II–IV',mv:'Bệnh mạch vành, đột quỵ, động mạch ngoại biên',nmc:'Mới nhồi máu cơ tim, đang hồi phục',nhip:'Rối loạn nhịp, rối loạn dẫn truyền',cabg:'Sắp hoặc mới mổ bắc cầu chủ vành',tha:'Tăng huyết áp trên 140/90 chưa kiểm soát',ytnc:'Có yếu tố nguy cơ tim mạch (tăng huyết áp, mỡ máu, đái tháo đường, hút thuốc)'}},
+ dh:{t:'Dị ứng, hô hấp',ds:{hen:'Hen hoặc phản ứng sau aspirin, NSAID',sulfa:'Dị ứng sulfonamide',suyhh:'Suy hô hấp đáng kể',hh:'Bệnh hô hấp mạn, ngưng thở khi ngủ'}},
+ tk:{t:'Thần kinh, mắt, tiểu',ds:{dk:'Động kinh',dkk:'Động kinh chưa kiểm soát',glau:'Glaucoma góc hẹp',bitieu:'Bí tiểu, phì đại tuyến tiền liệt',nga:'Nguy cơ ngã',tramcam:'Trầm cảm, ý nghĩ tự tử',lc:'Rối loạn lưỡng cực'}},
+ khac:{t:'Khác',ds:{dtd:'Đái tháo đường',lamdung:'Lạm dụng thuốc, chất gây nghiện',laixe:'Lái xe, vận hành máy'}},
+ thuoc:{t:'Thuốc đang dùng',ds:{chongdong:'Chống đông, chống kết tập tiểu cầu',cort:'Corticoid toàn thân',nsaid:'NSAID khác, kể cả không kê đơn',para:'Sản phẩm khác có paracetamol',ssri:'SSRI, SNRI, thuốc ba vòng, triptan',imao:'IMAO',linez:'Linezolid, xanh methylen tiêm',ucthan:'Opioid khác, benzodiazepine, thuốc ngủ',khangchol:'Thuốc kháng cholinergic khác',cyp1a2:'Ức chế CYP1A2 mạnh (fluvoxamine, ciprofloxacin)',cyp2d6:'Ức chế CYP2D6 (fluoxetine, paroxetine, bupropion, quinidine)',cyp3a4:'Ức chế CYP3A4 (erythromycin, ketoconazole, ritonavir)',camung:'Carbamazepine, rifampin, phenytoin',hapap:'Lợi tiểu, ức chế men chuyển, chẹn thụ thể angiotensin, chẹn beta',lithi:'Lithium',mtx:'Methotrexate, ciclosporin',metho:'Methocarbamol',cisa:'Cisaprid',b6:'Vitamin B6 trên 50 mg mỗi ngày'}}};
+const NBTRONG=()=>({tuoi:null,tuanThai:null,bao:'?',g:Object.fromEntries(Object.keys(NBNHOM).map(k=>[k,[]])),am:Object.fromEntries(Object.keys(NBNHOM).map(k=>[k,false]))});
+const BAO={cap:'Dưới 4 tuần',bancap:'4–12 tuần',man:'Trên 12 tuần'};
+/* tuổi là nhóm thứ 10, coi là đã hỏi khi có số */
+const daHoiNB=nb=>({da:(nb.tuoi!=null?1:0)+Object.keys(NBNHOM).filter(g=>nb.am[g]||nb.g[g].length).length,tong:1+Object.keys(NBNHOM).length});
+const nhomCua=k=>k==='gia'?'tuoi':k.startsWith('thai')?'thai':Object.keys(NBNHOM).find(g=>k in NBNHOM[g].ds);
+/* yếu tố đang có. Có thai mà chưa ghi tuần thì tính cả ba mốc tuần */
+function yeuTo(nb){const s=new Set();if(nb.tuoi>=65)s.add('gia');
+  for(const g in NBNHOM)for(const k of nb.g[g])if(k!=='co')s.add(k);
+  if(nb.g.thai.includes('co')){const w=nb.tuanThai;if(!(w>0))['thai1','thai2','thai3'].forEach(x=>s.add(x));else s.add(w<20?'thai1':w<30?'thai2':'thai3')}
+  if(s.has('gc'))s.add('gan');if(s.has('dkk'))s.add('dk');return s}
+const TENYT=k=>k==='gia'?'Tuổi từ 65':k==='thai1'?'Có thai dưới 20 tuần':k==='thai2'?'Có thai 20–29 tuần':k==='thai3'?'Có thai từ 30 tuần':NBNHOM[nhomCua(k)].ds[k];
+
+/* ---------- quy tắc soát: yếu tố → {cột thuốc: [mức, ghi thêm, nguồn]} ----------
+   Mức: d chống chỉ định, tr tránh, t thận trọng. Cột: nsaid (ibuprofen, naproxen, NSAID không có cột riêng), diclo, etori, cele, melo,
+   para, tram, cod (paracetamol và codein), dulo, ami, gaba (gabapentin, pregabalin), epe, thio. Nguồn mâu thuẫn thì giữ mức chặt hơn. */
+const NS=['nsaid','diclo','etori','cele','melo'];
+const QT={
+ gia:{nsaid:['t','',['ng59']],diclo:['t','',['ng59']],etori:['t','',['ng59']],cele:['t','Người lớn tuổi bắt đầu 200 mg mỗi ngày',['ng59','nhsnsaid']],melo:['t','',['ng59']],para:['t','Nguy cơ cao hơn khi suy gan, suy thận',['who23']],tram:['t','Trên 75 tuổi tối đa 300 mg mỗi ngày. Dễ suy hô hấp, ngã, táo bón',['ultram','dttra']],cod:['t','Dễ suy hô hấp',['tylcod']],dulo:['t','Ngã, hạ huyết áp tư thế',['dulo']],ami:['t','Rất nhạy với tác dụng kháng cholinergic: lú lẫn, ngã, táo bón. Bắt đầu liều thấp',['amifda','beers23']],gaba:['t','Nguy cơ suy hô hấp, bắt đầu liều thấp nhất',['fdagaba']],epe:['t','Cân nhắc giảm liều',['myonal']]},
+ thai1:{diclo:['d','Dược thư ghi chống chỉ định khi có thai hoặc định có thai',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],para:['t','FDA 2025: có ghi nhận liên quan với tự kỷ, ADHD, chưa xác lập nhân quả, vẫn hợp lý trong một số tình huống',['fdapara']],tram:['t','Chỉ dùng khi lợi ích lớn hơn nguy cơ. Dùng lâu: hội chứng cai ở trẻ sơ sinh',['dttra','ultram']],cod:['t','Dùng lâu: hội chứng cai ở trẻ sơ sinh',['tylcod']],epe:['t','Chỉ dùng khi lợi ích lớn hơn nguy cơ',['dtepe']],thio:['d','',['emathio']]},
+ thai2:{nsaid:['tr','Chỉ khi bác sĩ thấy cần, liều thấp nhất, ngắn nhất, siêu âm ối nếu quá 48 giờ',['fdathai']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],melo:['tr','Chỉ khi cần, liều thấp nhất, ngắn nhất',['fdathai','mobic']],para:['t','Xem ghi chú FDA 2025',['fdapara']],tram:['t','',['dttra','ultram']],cod:['t','',['tylcod']],epe:['t','',['dtepe']],thio:['d','',['emathio']]},
+ thai3:{nsaid:['d','Dược thư: chống chỉ định ba tháng cuối. FDA: tránh từ 30 tuần vì đóng sớm ống động mạch',['dtibu','fdathai']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],melo:['tr','Tránh từ 30 tuần',['mobic','fdathai']],para:['t','Xem ghi chú FDA 2025',['fdapara']],tram:['t','Không dùng trước và trong khi đẻ',['dttra']],cod:['t','',['tylcod']],epe:['t','',['dtepe']],thio:['d','',['emathio']]},
+ kt:{cele:['d','Phụ nữ có khả năng mang thai không tránh thai hiệu quả',['celespc']],thio:['d','Phụ nữ có khả năng mang thai không tránh thai phù hợp',['emathio']]},
+ bu:{nsaid:['tr','Nhà sản xuất khuyên không dùng',['dtibu']],diclo:['t','Chỉ khi thật cần',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],tram:['tr','Không cho con bú trong thời gian dùng thuốc',['dttra','ultram']],cod:['tr','Đã có trẻ bú mẹ tử vong khi mẹ chuyển hóa CYP2D6 siêu nhanh',['tylcod']],epe:['d','Dược thư ghi chống chỉ định, nhãn Nhật ghi tránh dùng',['dtepe','myonal']],thio:['d','',['emathio']]},
+ t3059:{cod:['t','Dễ gặp tác dụng không mong muốn',['tylcod']],gaba:['t','Thải qua thận: chỉnh liều theo chức năng thận',['fdagaba']]},
+ t30:{nsaid:['d','Mức lọc cầu thận dưới 30',['dtibu']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],melo:['tr','Suy thận nặng: không khuyên. Lọc máu: tối đa 7,5 mg mỗi ngày',['mobic']],para:['t','Thận trọng khi suy thận nặng',['paraspc']],tram:['d','Dược thư: chống chỉ định khi suy thận nặng. Nhãn Mỹ cho mỗi 12 giờ, tối đa 200 mg mỗi ngày',['dttra','ultram']],cod:['t','',['tylcod']],dulo:['tr','',['dulo']],gaba:['t','Chỉnh liều theo chức năng thận và khi lọc máu',['fdagaba']]},
+ gan:{nsaid:['t','',['ng59']],diclo:['t','Theo dõi chức năng gan khi dùng lâu',['dtdic','ng59']],etori:['t','Child-Pugh 5–6 tối đa 60 mg, 7–9 tối đa 30 mg',['etorispc']],para:['t','Thận trọng khi suy gan nặng. Tổn thương gan có thể xảy ra từ 5 g khi có yếu tố nguy cơ',['paraspc']],cod:['t','Tăng nguy cơ suy gan do paracetamol',['tylcod']],dulo:['tr','Tránh khi bệnh gan mạn, xơ gan',['dulo']],epe:['t','Có thể làm nặng rối loạn chức năng gan',['myonal','dtepe']]},
+ gc:{nsaid:['d','',['dtibu']],diclo:['d','Suy gan nặng',['dtdic']],etori:['d','Child-Pugh từ 10',['etorispc']],cele:['d','Child-Pugh từ 10',['celespc']],melo:['t','Suy gan nặng chưa được nghiên cứu đủ',['mobic']],tram:['d','Dược thư: chống chỉ định khi suy gan nặng. Nhãn Mỹ cho 50 mg mỗi 12 giờ',['dttra','ultram']]},
+ ruou:{para:['t','Uống rượu thường xuyên là yếu tố nguy cơ tổn thương gan',['paraspc']],tram:['t','Tăng an thần, suy hô hấp',['ultram']],cod:['t','Tăng an thần và nguy cơ suy gan',['tylcod']],dulo:['tr','Nguy cơ tổn thương gan',['dulo']],ami:['t','Tăng an thần',['amifda']],gaba:['t','Thuốc ức chế thần kinh trung ương khác',['fdagaba']]},
+ loet:{nsaid:['d','',['dtibu']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']]},
+ tsloet:{nsaid:['t','Cân nhắc thuốc bảo vệ dạ dày',['ng59','byt361']],diclo:['d','Chống chỉ định nếu từng chảy máu dạ dày do NSAID, thận trọng với tiền sử loét khác',['dtdic']],etori:['t','Cân nhắc thuốc bảo vệ dạ dày',['ng59']],cele:['t','Cân nhắc thuốc bảo vệ dạ dày',['ng59']],melo:['t','Cân nhắc thuốc bảo vệ dạ dày',['ng59']]},
+ ibd:{etori:['d','',['etorispc']],cele:['d','',['celespc']]},
+ suytim:{nsaid:['d','Dược thư: chống chỉ định suy tim độ IV, thận trọng độ II–III',['dtibu']],diclo:['d','',['mhradic','dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']]},
+ mv:{diclo:['d','',['mhradic','dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],ami:['t','Loạn nhịp, nhồi máu cơ tim, đột quỵ chủ yếu ở liều cao',['amifda']]},
+ nmc:{diclo:['d','',['mhradic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],ami:['d','Giai đoạn hồi phục cấp sau nhồi máu cơ tim',['amifda']]},
+ nhip:{ami:['t','',['amifda']]},
+ cabg:{diclo:['d','Giảm đau sau mổ bắc cầu chủ vành',['dtdic']],melo:['d','',['mobic']]},
+ tha:{nsaid:['t','Có thể làm tăng huyết áp',['dtibu']],diclo:['t','',['mhradic']],etori:['d','',['etorispc']],melo:['t','Giảm tác dụng thuốc hạ áp',['mobic']]},
+ ytnc:{diclo:['t','Chỉ bắt đầu sau khi cân nhắc kỹ',['mhradic','dtdic']]},
+ hen:{nsaid:['d','',['dtibu']],diclo:['d','',['dtdic']],etori:['d','',['etorispc']],cele:['d','',['celespc']],melo:['d','',['mobic']]},
+ sulfa:{cele:['d','',['celespc']]},
+ suyhh:{tram:['d','',['ultram','dttra']],cod:['d','',['tylcod']],gaba:['t','',['fdagaba']]},
+ hh:{tram:['t','',['ultram']],cod:['t','',['tylcod']],gaba:['t','',['fdagaba']]},
+ dk:{tram:['t','Co giật có thể xảy ra ở liều khuyên dùng',['ultram','dttra']],cod:['t','',['tylcod']],ami:['t','',['amifda']]},
+ dkk:{tram:['d','Động kinh chưa kiểm soát',['dttra']]},
+ glau:{dulo:['t','',['dulo']],ami:['t','',['amifda']]},
+ bitieu:{tram:['t','Thuốc kháng cholinergic làm tăng bí tiểu',['ultram']],dulo:['t','Có ca bí tiểu phải đặt thông tiểu',['dulo']],ami:['t','Tác dụng giống atropin',['amifda']]},
+ nga:{tram:['t','Hạ huyết áp tư thế',['ultram','dttra']],dulo:['t','',['dulo']],ami:['t','',['amifda']],gaba:['t','',['fdagaba']],epe:['t','Yếu, choáng váng, buồn ngủ',['myonal']]},
+ tramcam:{tram:['t','',['ultram']],ami:['t','Cảnh báo đóng khung về ý nghĩ tự tử ở người trẻ',['amifda']]},
+ lc:{ami:['t','Sàng lọc rối loạn lưỡng cực trước khi dùng',['amifda']]},
+ dtd:{tram:['t','Hạ đường huyết',['ultram']]},
+ lamdung:{tram:['t','Lệ thuộc, lạm dụng',['ultram']],cod:['t','',['tylcod']]},
+ laixe:{tram:['t','Không lái xe, vận hành máy',['dttra']],epe:['t','',['myonal','dtepe']]},
+ chongdong:{nsaid:['d','Dược thư: chống chỉ định với thuốc chống đông coumarin, tăng chảy máu với thuốc khác',['dtibu']],diclo:['d','',['dtdic']],melo:['t','Tăng chảy máu',['mobic']],tram:['t','Warfarin: theo dõi INR',['ultram']],dulo:['t','Tăng chảy máu',['dulo']]},
+ cort:{nsaid:['t','Tăng nguy cơ loét',['dtibu']],diclo:['tr','Tăng tổn thương dạ dày ruột',['dtdic']]},
+ nsaid:{nsaid:['tr','Không phối hợp hai NSAID',['dtibu','byt361']],diclo:['tr','Không phối hợp hai NSAID',['dtdic','byt361']],etori:['tr','Không phối hợp hai NSAID',['byt361']],cele:['tr','Không phối hợp hai NSAID',['byt361']],melo:['tr','Không phối hợp hai NSAID',['mobic','byt361']],dulo:['t','Tăng chảy máu',['dulo']]},
+ para:{para:['t','Cộng dồn, tối đa 4 g trong 24 giờ',['paraspc','byt361']],cod:['t','Cộng dồn paracetamol, tối đa 4 g trong 24 giờ',['tylcod']]},
+ ssri:{melo:['t','Tăng chảy máu',['mobic']],tram:['t','Hội chứng serotonin, co giật',['ultram','dttra']],cod:['t','Hội chứng serotonin',['tylcod']],dulo:['t','Hội chứng serotonin',['dulo']],ami:['t','Hội chứng serotonin. SSRI ức chế CYP2D6 làm tăng nồng độ, fluoxetine cần ngừng ít nhất 5 tuần',['amifda']]},
+ imao:{tram:['d','Đang dùng hoặc mới ngừng trong 14 ngày',['ultram','dttra']],cod:['d','',['tylcod']],dulo:['d','',['dulo']],ami:['d','',['amifda']]},
+ linez:{dulo:['d','Không bắt đầu thuốc',['dulo']],ami:['d','Không bắt đầu thuốc',['amifda']]},
+ ucthan:{tram:['t','An thần sâu, suy hô hấp, có thể tử vong',['ultram','dttra']],cod:['t','An thần sâu, suy hô hấp, có thể tử vong',['tylcod']],ami:['t','Tăng an thần',['amifda']],gaba:['t','Suy hô hấp',['fdagaba']]},
+ khangchol:{tram:['t','Tăng bí tiểu, táo bón',['ultram']],ami:['t','Liệt ruột, ngộ độc kháng cholinergic. Tránh hai thuốc kháng cholinergic mạnh ở người cao tuổi',['amifda','beers23']]},
+ cyp1a2:{dulo:['tr','',['dulo']]},
+ cyp2d6:{tram:['t','Tăng nồng độ tramadol, tăng nguy cơ co giật và serotonin',['ultram']],cod:['t','Giảm giảm đau. Ngừng thuốc ức chế thì tăng nguy cơ quá liều',['tylcod']],dulo:['t','Tăng nồng độ khoảng 60%',['dulo']],ami:['t','Tăng nồng độ mạnh',['amifda']]},
+ cyp3a4:{tram:['t','Tăng độc tính',['ultram']],cod:['t','Tăng độc tính',['tylcod']]},
+ camung:{tram:['tr','Carbamazepine làm giảm tác dụng',['ultram','dttra']],cod:['t','Giảm tác dụng, có thể gây cai',['tylcod']]},
+ hapap:{nsaid:['t','Giảm tác dụng hạ áp, tăng nguy cơ suy thận',['dtibu']],diclo:['t','Tăng nguy cơ suy thận',['dtdic']],melo:['t','Theo dõi huyết áp và chức năng thận',['mobic']]},
+ lithi:{nsaid:['t','Tăng nồng độ lithi',['dtibu']],diclo:['tr','',['dtdic']],melo:['t','',['mobic']],ami:['t','Hội chứng serotonin',['amifda']]},
+ mtx:{nsaid:['t','Tăng độc tính methotrexat',['dtibu']],diclo:['tr','Methotrexat. Ciclosporin: theo dõi chức năng thận',['dtdic']],melo:['t','',['mobic']]},
+ metho:{epe:['t','Rối loạn điều tiết mắt đã gặp với thuốc cùng cấu trúc',['myonal']]},
+ cisa:{ami:['d','',['amifda']]}};
+
+/* ---------- danh mục thuốc ---------- */
+/* Mỗi thuốc: t tên, nhom, cot (cột soát, null nếu chưa đủ dữ liệu để soát), cc cơ chế, lieu, tg thời gian, ccd chống chỉ định, tt thận trọng,
+   adrn tác dụng không mong muốn nghiêm trọng, adrt tác dụng phụ thường gặp, tuongtac, ng nguồn. Ô chưa có nguồn ghi “Cần dược sĩ”. */
+const CDS='Cần dược sĩ đối chiếu nhãn';
+const NSAIDCHUNG={cc:'Ức chế men COX, giảm tổng hợp prostaglandin, nên giảm viêm và giảm đau.',
+ tg:'Liều thấp nhất có hiệu quả, thời gian ngắn nhất. Không phối hợp hai NSAID (Bộ Y tế 2014).',
+ adrn:'Xuất huyết tiêu hóa, biến cố huyết khối tim mạch, tổn thương thận.',adrt:CDS+'.',
+ tuongtac:'Chống đông, chống kết tập tiểu cầu, SSRI, SNRI: tăng chảy máu. NSAID khác: không phối hợp. Ức chế men chuyển, chẹn thụ thể angiotensin, lợi tiểu: giảm tác dụng hạ áp, tăng nguy cơ suy thận. Lithium, methotrexate: tăng nồng độ hoặc độc tính. Corticoid: tăng nguy cơ loét.',
+ kem:'Cân nhắc thuốc ức chế bơm proton khi có nguy cơ tiêu hóa, nhất là với NSAID không chọn lọc (Bộ Y tế 2014, NICE).'};
+const THUOC={
+ ibu:{t:'Ibuprofen',nhom:'NSAID',cot:'nsaid',...NSAIDCHUNG,lieu:'Bộ Y tế 2014: 400 mg × 3–4 lần mỗi ngày. Dược thư: giảm đau 1,2–1,8 g mỗi ngày, duy trì 0,6–1,2 g, tối đa 2,4 g. Nguy cơ tăng khi trên 1,2 g mỗi ngày.',ccd:'Dược thư: loét dạ dày tá tràng tiến triển, quá mẫn aspirin hoặc NSAID, suy tim NYHA IV, mức lọc cầu thận dưới 30, suy gan, ba tháng cuối thai kỳ, đang dùng thuốc chống đông coumarin.',tt:'Tiền sử loét, hen, suy tim, tăng huyết áp, suy thận. Cho con bú: nhà sản xuất khuyên không dùng.',ng:['byt361','dtibu','nhsnsaid']},
+ napro:{t:'Naproxen',nhom:'NSAID',cot:'nsaid',...NSAIDCHUNG,lieu:'Bộ Y tế 2014: 500 mg × 2 lần mỗi ngày. Danh mục Anh: đau cơ xương cấp 500 mg, rồi 250 mg mỗi 6–8 giờ khi cần, từ ngày thứ hai tối đa 1 g mỗi ngày.',ccd:'Soát theo nhóm NSAID. '+CDS+' riêng cho naproxen.',tt:'Như ibuprofen.',ng:['byt361','nhsnsaid']},
+ diclo:{t:'Diclofenac',nhom:'NSAID',cot:'diclo',...NSAIDCHUNG,lieu:'Bộ Y tế 2014: 50–150 mg mỗi ngày sau ăn no. Tiêm bắp 75 mg mỗi ngày trong 2–3 ngày đầu khi đau nhiều, sau đó chuyển đường uống. Tối đa 150 mg mỗi ngày.',ccd:'Bệnh tim thiếu máu cục bộ, bệnh động mạch ngoại biên, bệnh mạch máu não, suy tim NYHA II–IV (MHRA). Dược thư thêm: đang dùng chống đông hoặc chống kết tập, loét tiến triển hoặc từng chảy máu dạ dày do NSAID, hen, rối loạn chảy máu, mức lọc cầu thận dưới 30, suy gan nặng, có thai hoặc định có thai, giảm đau sau mổ bắc cầu chủ vành.',tt:'Yếu tố nguy cơ tim mạch: chỉ dùng sau khi cân nhắc kỹ. Suy thận, suy gan, tiền sử bệnh gan.',ng:['byt361','mhradic','dtdic']},
+ melo:{t:'Meloxicam',nhom:'NSAID',cot:'melo',...NSAIDCHUNG,lieu:'Bộ Y tế 2014: 15 mg mỗi ngày (2 viên 7,5 mg sau ăn no), hoặc tiêm bắp 15 mg mỗi ngày trong 2–3 ngày đầu khi đau nhiều. Tối đa 15 mg mỗi ngày. Lọc máu: tối đa 7,5 mg.',ccd:'Hen, mày đay sau aspirin hoặc NSAID. Dùng quanh mổ bắc cầu chủ vành.',tt:'Suy thận nặng: không khuyên. Suy gan nặng: chưa nghiên cứu đủ. Thai 20–29 tuần: chỉ khi cần. Tránh từ 30 tuần.',ng:['byt361','mobic']},
+ piro:{t:'Piroxicam',nhom:'NSAID',cot:null,...NSAIDCHUNG,lieu:'Bộ Y tế 2014: 20 mg mỗi ngày sau ăn no, hoặc tiêm bắp 20 mg mỗi ngày trong 2–3 ngày đầu khi đau nhiều.',ccd:CDS+'. App chưa có quy tắc soát riêng cho piroxicam.',tt:CDS+'.',ng:['byt361']},
+ cele:{t:'Celecoxib',nhom:'NSAID chọn lọc COX-2',cot:'cele',...NSAIDCHUNG,cc:'Ức chế chọn lọc COX-2: ít gây loét hơn NSAID không chọn lọc, vẫn có nguy cơ huyết khối tim mạch.',lieu:'Bộ Y tế 2014: 200 mg × 1–2 viên mỗi ngày sau ăn no. Tối đa 400 mg mỗi ngày. Người lớn tuổi bắt đầu 200 mg mỗi ngày.',ccd:'Dị ứng sulfonamide, loét hoặc xuất huyết tiêu hóa đang có, hen hoặc dị ứng sau aspirin, NSAID, có thai, phụ nữ có khả năng mang thai không tránh thai hiệu quả, cho con bú, suy gan nặng (Child-Pugh từ 10), độ thanh thải creatinin dưới 30, bệnh viêm ruột, suy tim NYHA II–IV, bệnh tim thiếu máu cục bộ, động mạch ngoại biên, mạch máu não.',tt:'Bộ Y tế 2014: không nên dùng khi có bệnh tim mạch, thận trọng ở người cao tuổi.',ng:['byt361','celespc','nhsnsaid']},
+ etori:{t:'Etoricoxib',nhom:'NSAID chọn lọc COX-2',cot:'etori',...NSAIDCHUNG,cc:'Ức chế chọn lọc COX-2: ít gây loét hơn NSAID không chọn lọc, vẫn có nguy cơ huyết khối tim mạch.',lieu:'Bộ Y tế 2014: 60 mg mỗi ngày (đau thần kinh tọa). Bài thoái hóa cột sống ghi viên 60, 90, 120 mg, ngày 1 viên. Nhãn Anh không có chỉ định đau lưng.',ccd:'Suy tim NYHA II–IV, tăng huyết áp trên 140/90 chưa kiểm soát, bệnh tim thiếu máu cục bộ, động mạch ngoại biên, mạch máu não, độ thanh thải creatinin dưới 30, suy gan nặng (Child-Pugh từ 10), bệnh viêm ruột, loét hoặc xuất huyết tiêu hóa đang có, hen sau aspirin hoặc NSAID, có thai, cho con bú.',tt:'Child-Pugh 5–6: tối đa 60 mg. 7–9: tối đa 30 mg. Bộ Y tế 2014: thận trọng khi có bệnh tim mạch.',ng:['byt361','etorispc']},
+ para:{t:'Paracetamol',nhom:'Giảm đau bậc 1',cot:'para',cc:'Giảm đau, hạ sốt qua thần kinh trung ương, gần như không chống viêm.',lieu:'Bộ Y tế 2014: 0,5 g × 4–6 viên mỗi 24 giờ chia 3 lần sau ăn, tối đa 4 g mỗi ngày. Đau thần kinh tọa: 1–3 g mỗi ngày chia 2–4 lần. Nhãn Anh: 1 g mỗi 4 giờ khi cần, không quá 4 lần và không quá 4 g trong 24 giờ.',tg:'Nhãn Anh: không dùng quá 3 ngày nếu chưa hỏi bác sĩ.',ccd:'Quá mẫn.',tt:'Suy gan nặng, suy thận nặng. Tổn thương gan có thể xảy ra từ 5 g khi có yếu tố nguy cơ: thuốc cảm ứng men gan, uống rượu thường xuyên, nhịn đói, suy kiệt.',adrn:'Tổn thương gan, suy gan cấp khi quá liều.',adrt:CDS+'.',tuongtac:'Cộng dồn với mọi sản phẩm khác có paracetamol, kể cả thuốc phối hợp codein hoặc tramadol.',ng:['byt361','paraspc','fdapara']},
+ cod:{t:'Paracetamol phối hợp codein',nhom:'Giảm đau bậc 2, opioid yếu',cot:'cod',cc:'Codein là tiền chất, được CYP2D6 chuyển thành morphin.',lieu:'Bộ Y tế 2014: 2–4 viên mỗi 24 giờ, liều theo nhà sản xuất. Nhãn Mỹ (codein 30 mg, paracetamol 300 mg): 1–2 viên mỗi 4 giờ khi cần, tối đa 360 mg codein và 4 g paracetamol mỗi 24 giờ.',tg:'Liều thấp nhất, thời gian ngắn nhất.',ccd:'Suy hô hấp đáng kể, hen cấp hoặc nặng khi không có phương tiện theo dõi, IMAO trong 14 ngày, tắc ruột, quá mẫn, trẻ dưới 12 tuổi.',tt:'Người chuyển hóa CYP2D6 siêu nhanh không được dùng. Không khuyên khi cho con bú. Người lớn tuổi, bệnh phổi mạn. Suy thận. Bệnh gan, uống rượu.',adrn:'Suy hô hấp. Suy gan cấp do paracetamol. Lệ thuộc. Co giật, hạ huyết áp, suy thượng thận.',adrt:CDS+'.',tuongtac:'Benzodiazepine, rượu, thuốc ức chế thần kinh trung ương: an thần sâu, suy hô hấp. Ức chế CYP3A4: tăng độc tính. Cảm ứng CYP3A4: giảm tác dụng. Ức chế CYP2D6: giảm giảm đau. Thuốc serotonin: hội chứng serotonin.',ng:['byt361','tylcod']},
+ tram:{t:'Tramadol, hoặc tramadol phối hợp paracetamol',nhom:'Giảm đau bậc 2, opioid yếu',cot:'tram',cc:'Chủ vận thụ thể opioid mu, chủ yếu qua chất chuyển hóa M1 do CYP2D6 tạo ra, kèm ức chế tái hấp thu serotonin và noradrenalin.',lieu:'Bộ Y tế 2014: viên phối hợp paracetamol 2–4 viên mỗi 24 giờ, hay gây chóng mặt, buồn nôn. Dược thư, viên thường: bắt đầu 25 mg mỗi ngày rồi tăng dần, 50–100 mg mỗi 4–6 giờ, tối đa 400 mg mỗi ngày. Trên 75 tuổi tối đa 300 mg.',tg:'Ngắn nhất có thể, tránh dùng kéo dài (Bộ Y tế 2014, bài cột sống cổ). Đã phụ thuộc thì giảm liều dần.',ccd:'Dược thư: quá mẫn opioid, ngộ độc cấp rượu hoặc thuốc ức chế thần kinh trung ương, suy hô hấp nặng, hen cấp nặng, động kinh chưa kiểm soát, IMAO trong 14 ngày, suy thận hoặc suy gan nặng, tắc ruột.',tt:'Động kinh, người cao tuổi, trầm cảm, có thai (chỉ khi lợi ích lớn hơn nguy cơ), cho con bú (không cho bú), lái xe. Người chuyển hóa CYP2D6 siêu nhanh không nên dùng.',adrn:'Suy hô hấp, co giật, hội chứng serotonin, lệ thuộc, hạ đường huyết, hạ natri máu, hạ huyết áp tư thế, suy thượng thận, phản vệ, Stevens-Johnson.',adrt:'Đau đầu, ngủ gà, chóng mặt, mất ngủ, lo lắng, mệt mỏi, buồn nôn, nôn, táo bón, khô miệng, chán ăn, hạ huyết áp tư thế, ngứa, vã mồ hôi.',tuongtac:'Benzodiazepine, rượu, opioid khác: suy hô hấp. SSRI, SNRI, thuốc ba vòng, triptan, lithi, IMAO: hội chứng serotonin, co giật. Ức chế hoặc cảm ứng CYP2D6, CYP3A4: đổi nồng độ. Carbamazepine: giảm tác dụng. Warfarin: theo dõi INR. Không phối hợp sản phẩm khác có tramadol.',ng:['byt361','dttra','ultram']},
+ dulo:{t:'Duloxetine',nhom:'Chống trầm cảm SNRI',cot:'dulo',cc:'Ức chế tái hấp thu serotonin và noradrenalin, tăng đường ức chế đau đi xuống.',lieu:'Nhãn Mỹ cho đau cơ xương mạn: 30 mg mỗi ngày trong 1 tuần, rồi 60 mg mỗi ngày, tối đa 60 mg. Không có trong phác đồ Bộ Y tế 2014.',tg:'Ngừng thì giảm liều dần.',ccd:'IMAO trong 14 ngày. Không bắt đầu khi đang dùng linezolid hoặc xanh methylen tiêm.',tt:'Tránh khi bệnh gan mạn, xơ gan, uống rượu nhiều, suy thận nặng, đang dùng ức chế CYP1A2 mạnh. Thận trọng: glaucoma góc hẹp, bí tiểu, ngã, chống đông.',adrn:'Suy gan, hội chứng serotonin, chảy máu, hạ natri máu, ngất, bí tiểu, glaucoma góc đóng.',adrt:CDS+'.',tuongtac:'Ức chế CYP1A2 mạnh: tránh. Ức chế CYP2D6: tăng nồng độ. IMAO: chống chỉ định. NSAID, aspirin, chống đông: chảy máu.',ng:['dulo']},
+ ami:{t:'Amitriptylin',nhom:'Chống trầm cảm ba vòng',cot:'ami',cc:'Ức chế tái hấp thu serotonin và noradrenalin, có tác dụng kháng cholinergic mạnh.',lieu:'Bộ Y tế 2014: viên 25 mg cho đau thắt lưng mạn, không ghi liều. Nhãn Mỹ chỉ có chỉ định trầm cảm. App không ghi liều cho đau: bác sĩ quyết định.',tg:'Dùng liều thấp nhất có hiệu quả (Bộ Y tế 2014).',ccd:'IMAO trong 14 ngày, không bắt đầu khi đang dùng linezolid hoặc xanh methylen tiêm, cisaprid, giai đoạn hồi phục cấp sau nhồi máu cơ tim.',tt:'Ý nghĩ tự tử ở người trẻ, bệnh tim mạch, glaucoma góc hẹp, bí tiểu, tiền sử co giật, cường giáp, rối loạn lưỡng cực, người lớn tuổi.',adrn:'Loạn nhịp, nhồi máu cơ tim, đột quỵ (chủ yếu liều cao), glaucoma góc đóng, hội chứng serotonin, hạ natri máu.',adrt:'Khô miệng, táo bón, bí tiểu, buồn ngủ. '+CDS+' về tần suất.',tuongtac:'IMAO: chống chỉ định. Ức chế CYP2D6, cimetidin, topiramat: tăng nồng độ. Thuốc serotonin: hội chứng serotonin. Thuốc kháng cholinergic: liệt ruột. Rượu, thuốc ức chế thần kinh trung ương: tăng an thần.',ng:['byt361','amifda','beers23']},
+ gaba:{t:'Gabapentin',nhom:'Giảm đau thần kinh',cot:'gaba',cc:'Gắn tiểu đơn vị alpha-2-delta của kênh canxi, giảm giải phóng chất dẫn truyền kích thích.',lieu:'Bộ Y tế 2014: đau thắt lưng có nguồn gốc thần kinh 600–900 mg mỗi ngày chia 2–3 lần. Đau thần kinh tọa, đau kiểu rễ cổ: 600–1200 mg mỗi ngày, bắt đầu 300 mg mỗi ngày tuần đầu.',tg:'Ngừng thì giảm liều dần.',ccd:'Quá mẫn. '+CDS+'.',tt:'Dùng cùng opioid, benzodiazepine, thuốc ức chế thần kinh trung ương, có bệnh hô hấp, người cao tuổi: nguy cơ suy hô hấp, bắt đầu liều thấp. Chỉnh liều theo chức năng thận.',adrn:'Suy hô hấp: thở chậm, nông, khó thở là dấu cần đi khám.',adrt:'Chóng mặt (hay gặp nhất trong các thử nghiệm hẹp ống sống). '+CDS+'.',tuongtac:'Opioid, benzodiazepine, thuốc ức chế thần kinh trung ương: suy hô hấp.',ng:['byt361','fdagaba','ng59','precise']},
+ prega:{t:'Pregabalin',nhom:'Giảm đau thần kinh',cot:'gaba',cc:'Gắn tiểu đơn vị alpha-2-delta của kênh canxi, giảm giải phóng chất dẫn truyền kích thích.',lieu:'Bộ Y tế 2014: 150–300 mg mỗi ngày chia 2 lần, bắt đầu 75 mg mỗi ngày tuần đầu.',tg:'Ngừng thì giảm liều dần.',ccd:'Quá mẫn. '+CDS+'.',tt:'Như gabapentin.',adrn:'Suy hô hấp.',adrt:'Chóng mặt. '+CDS+'.',tuongtac:'Opioid, benzodiazepine, thuốc ức chế thần kinh trung ương: suy hô hấp.',ng:['byt361','fdagaba','ng59','precise']},
+ epe:{t:'Eperison',nhom:'Giãn cơ',cot:'epe',cc:'Giãn cơ vân và giãn mạch, tác động chủ yếu ở tủy sống: giảm phản xạ tủy và độ nhạy của thoi cơ.',lieu:'Bộ Y tế 2014: 50 mg × 2–3 lần mỗi ngày. Tờ hướng dẫn trong nước và Dược thư: 150 mg mỗi ngày chia 3 lần sau ăn, điều chỉnh theo tuổi và triệu chứng.',tg:'Ngắn ngày, khi còn co cứng cơ.',ccd:'Quá mẫn. Dược thư thêm phụ nữ cho con bú.',tt:'Tiền sử quá mẫn thuốc, rối loạn chức năng gan, người cao tuổi (giảm liều), có thai, lái xe.',adrn:'Sốc, phản vệ. Stevens-Johnson, hoại tử thượng bì nhiễm độc: ngừng thuốc.',adrt:'Rối loạn chức năng gan, thiếu máu, buồn ngủ, chóng mặt, buồn nôn, khô miệng, phát ban, mệt mỏi (Dược thư không ghi tần suất).',tuongtac:'Methocarbamol: rối loạn điều tiết mắt đã gặp với thuốc cùng cấu trúc.',ng:['byt361','dtepe','epevn','myonal','cashin21']},
+ thio:{t:'Thiocolchicoside',nhom:'Giãn cơ',cot:'thio',cc:CDS+'.',lieu:'EMA 2013: uống tối đa 8 mg mỗi 12 giờ, tiêm bắp tối đa 4 mg mỗi 12 giờ. Chỉ dùng thêm cho co cứng cơ đau do bệnh cột sống, từ 16 tuổi. Không có trong phác đồ Bộ Y tế 2014.',tg:'Uống tối đa 7 ngày liên tục, tiêm bắp tối đa 5 ngày. Không dùng cho bệnh mạn.',ccd:'Có thai, cho con bú, phụ nữ có khả năng mang thai không tránh thai phù hợp, trẻ em.',tt:'Chất chuyển hóa M2 có thể gây lệch bội nhiễm sắc thể: hại thai, giảm khả năng sinh sản ở nam.',adrn:CDS+'.',adrt:CDS+'.',tuongtac:CDS+'.',ng:['emathio']},
+ tolp:{t:'Tolperison',nhom:'Giãn cơ',cot:null,cc:'Giãn cơ tác dụng trung ương.',lieu:'Bộ Y tế 2014 có ghi cho đau lưng (uống 150 mg × 2–3 viên, tiêm 100–200 mg mỗi 24 giờ). App không đưa vào dùng, xem lý do.',tg:'',ccd:'',tt:'Cục Quản lý Dược (Công văn 11147/QLD-ĐK ngày 15/7/2013, trước phác đồ 2014) chỉ giữ một chỉ định cho thuốc uống: co cứng sau đột quỵ ở người lớn. EMA: rút giấy phép dạng tiêm, nhiều phản ứng quá mẫn.',adrn:'Phản ứng quá mẫn.',adrt:'',tuongtac:'Methocarbamol: rối loạn điều tiết mắt.',ng:['qld11147','ematolp','byt361']},
+ vitb:{t:'Vitamin B1, B6, B12, mecobalamin',nhom:'Vitamin',cot:null,cc:'Coenzym trong chuyển hóa thần kinh.',lieu:'Bộ Y tế 2014 có ghi khi đau rễ, đau thần kinh tọa, không ghi liều.',tg:'',ccd:'',tt:'Vitamin B6 có thể gây bệnh thần kinh ngoại biên (tê, nóng rát bàn tay, bàn chân), nguy cơ cao hơn ở liều cao, không loại trừ được dưới 50 mg mỗi ngày. Tê mới ở người đang uống B6 liều cao làm nhiễu khám cảm giác.',adrn:'Bệnh thần kinh ngoại biên do B6.',adrt:'',tuongtac:'',ng:['byt361','tgab6','coch13']},
+ cort:{t:'Corticoid uống (prednisone, prednisolone)',nhom:'Corticoid',cot:null,cc:'Chống viêm qua thụ thể glucocorticoid.',lieu:'Không có trong phác đồ Bộ Y tế 2014 cho đau lưng, đau thần kinh tọa. App không ghi liều.',tg:'',ccd:'',tt:'Thử nghiệm JAMA 2015 (prednisone 60, 40, 20 mg, mỗi mức 5 ngày): cải thiện chức năng nhỏ, không giảm đau, tác dụng không mong muốn ở tuần 3 nhiều gấp đôi.',adrn:'',adrt:'Mất ngủ, thèm ăn.',tuongtac:'NSAID: tăng loét.',ng:['ng59','acp17','goldberg15']},
+ benzo:{t:'Benzodiazepine (diazepam)',nhom:'An thần',cot:null,cc:'Tăng tác dụng GABA-A.',lieu:'Không có trong phác đồ Bộ Y tế 2014. App không ghi liều.',tg:'',ccd:'',tt:'Đang dùng sẵn: giải thích nguy cơ, bàn việc ngừng và triệu chứng cai (NICE 1.2.18–1.2.19).',adrn:'Suy hô hấp khi dùng cùng opioid.',adrt:'',tuongtac:'Opioid, gabapentin, pregabalin, rượu.',ng:['ng59','who23']},
+ caps:{t:'Capsaicin bôi',nhom:'Thuốc bôi',cot:null,cc:'Chiết xuất ớt cayenne.',lieu:CDS+': chế phẩm lưu hành và cách dùng.',tg:'',ccd:'',tt:'',adrn:'',adrt:'',tuongtac:'',ng:['who23']},
+ nsbo:{t:'NSAID bôi (diclofenac gel và các gel khác)',nhom:'Thuốc bôi',cot:null,cc:'Ức chế COX tại chỗ.',lieu:'Bộ Y tế 2014: xoa 2–3 lần mỗi ngày ở vị trí đau.',tg:'',ccd:'Dược thư: không bôi lên da đang tổn thương.',tt:'',adrn:'',adrt:'',tuongtac:'',ng:['byt361','dtdic']}};
+
+/* ---------- hướng điều trị theo triệu chứng ----------
+   Mức: can cân nhắc, byt theo phác đồ Bộ Y tế (nguồn nước ngoài khác), lua lựa chọn, trai khuyến cáo trái chiều, khong không khuyên, kdung không dùng trong app */
+const MUCTHUOC={can:'Cân nhắc',byt:'Theo phác đồ Bộ Y tế',lua:'Lựa chọn',trai:'Khuyến cáo trái chiều',khong:'Không khuyên',kdung:'Không dùng trong app'};
+const NHOMTC={
+ A:{t:'Đau thắt lưng cấp, bán cấp, không đau rễ',khong:'Bộ Y tế 2014: nằm nghỉ trên giường phẳng, đeo đai hỗ trợ khi ngồi dậy, đi lại, chiếu hồng ngoại hoặc điện xung, châm cứu, tăng dần hoạt động khi đỡ đau. Không lạm dụng mổ khi đau cấp, bán cấp. NICE và ACP khuyên giữ hoạt động, chườm nóng, xoa bóp, châm cứu, nắn chỉnh là lựa chọn ban đầu.',ng:['byt361','ng59','acp17'],
+  ds:[['ibu','can','Chọn một NSAID, không phối hợp hai NSAID. Cân nhắc nguy cơ tiêu hóa, tim mạch, thuốc bảo vệ dạ dày.',['byt361','ng59','acp17']],['napro','can','',['byt361']],['diclo','can','Có thể tiêm bắp 2–3 ngày đầu khi đau nhiều (Bộ Y tế 2014).',['byt361']],['melo','can','Có thể tiêm bắp 2–3 ngày đầu khi đau nhiều (Bộ Y tế 2014).',['byt361']],['piro','can','Có thể tiêm bắp 2–3 ngày đầu khi đau nhiều (Bộ Y tế 2014).',['byt361']],['cele','can','',['byt361']],['etori','can','',['byt361']],
+   ['para','byt','Bộ Y tế 2014: bậc 1, tối đa 4 g mỗi ngày. NICE: không dùng paracetamol đơn độc cho đau thắt lưng. ACP: không hơn giả dược trong đau lưng cấp.',['byt361','ng59','acp17']],
+   ['cod','can','Bộ Y tế: bậc 2. NICE: chỉ khi NSAID chống chỉ định, không dung nạp hoặc không hiệu quả, ngắn ngày.',['byt361','ng59']],['tram','can','Bộ Y tế: bậc 2, hay gây chóng mặt, buồn nôn. NICE: chỉ khi NSAID không dùng được, ngắn ngày.',['byt361','ng59']],
+   ['epe','can','Bộ Y tế 2014 kết hợp NSAID, giảm đau, giãn cơ. Tổng quan BMJ 2021: lợi ích nhỏ, chứng cứ thấp.',['byt361','acp17','cashin21']],['thio','lua','Không có trong phác đồ Bộ Y tế. Tối đa 7 ngày uống.',['emathio']],
+   ['gaba','byt','Bộ Y tế 2014: khi đau có nguồn gốc thần kinh. NICE: không dùng gabapentinoid cho đau thắt lưng.',['byt361','ng59']],['prega','byt','Như gabapentin.',['byt361','ng59']],
+   ['nsbo','lua','',['byt361']],['tolp','kdung','',['qld11147','ematolp']],['cort','khong','ACP: corticoid toàn thân không hiệu quả trong đau lưng cấp.',['acp17']],['benzo','khong','',['ng59']]]},
+ B:{t:'Đau thắt lưng mạn, trên 12 tuần, không đau rễ',khong:'Bộ Y tế 2014: kéo giãn cột sống, bơi, thể dục nhẹ, điều chỉnh lối sống và thói quen làm việc. Có thể duy trì các nhóm thuốc của đau cấp với liều thấp nhất có hiệu quả. NICE, ACP: tập luyện, chương trình phục hồi, cân nhắc phân tầng nguy cơ.',ng:['byt361','ng59','acp17'],
+  ds:[['ibu','can','Hàng đầu theo ACP. WHO 2023: có thể dùng.',['byt361','acp17','who23']],['napro','can','',['byt361']],['diclo','can','',['byt361']],['melo','can','',['byt361']],['cele','can','',['byt361']],['etori','can','',['byt361']],
+   ['ami','byt','Bộ Y tế 2014: đau thắt lưng mạn. NICE: không dùng thuốc ba vòng cho đau thắt lưng. WHO: không dùng thường quy.',['byt361','ng59','who23']],
+   ['tram','byt','Bộ Y tế 2014: có thể duy trì, liều thấp nhất. ACP: hàng hai. NICE: không opioid cho đau thắt lưng mạn. WHO: không dùng thường quy.',['byt361','acp17','ng59','who23']],['cod','byt','Như tramadol.',['byt361','ng59']],
+   ['para','byt','Bộ Y tế 2014 có thể duy trì. NICE: không dùng đơn độc. WHO: không có khuyến cáo.',['byt361','ng59','who23']],
+   ['epe','lua','Bộ Y tế 2014 có thể duy trì. WHO: giãn cơ không dùng thường quy.',['byt361','who23']],
+   ['dulo','trai','ACP: hàng hai. NICE: không dùng SNRI cho đau thắt lưng. WHO: không dùng thường quy. Không có trong phác đồ Bộ Y tế.',['acp17','ng59','who23']],
+   ['caps','lua','WHO 2023: có thể dùng, chứng cứ thấp.',['who23']],['nsbo','lua','',['byt361']],
+   ['gaba','khong','Bộ Y tế 2014 không ghi cho đau thắt lưng mạn không đau rễ. NICE, WHO: không dùng.',['ng59','who23']],['thio','khong','EMA: không dùng cho bệnh mạn.',['emathio']],['cort','khong','WHO: không dùng thường quy.',['who23']],['benzo','khong','',['who23']],['tolp','kdung','',['qld11147']]]},
+ C:{t:'Đau rễ: đau thần kinh tọa, đau kiểu rễ cổ',khong:'Bộ Y tế 2014: nằm giường cứng, tránh động tác mạnh đột ngột, mang vác nặng, đứng ngồi quá lâu. Vật lý trị liệu, bài tập. Tiêm corticoid ngoài màng cứng giảm đau do rễ, dưới màn tăng sáng hoặc CT. Mổ lấy nhân đệm sau 3 tháng điều trị không kết quả, sớm hơn khi đã có biến chứng vận động, cảm giác nặng. Bài cột sống cổ: paracetamol ưu tiên, tramadol khi không đáp ứng, NSAID liều thấp, giãn cơ, thuốc giảm đau thần kinh khi đau kiểu rễ.',ng:['byt361','ng59'],
+  ds:[['ibu','can','Bộ Y tế: tùy người bệnh, lưu ý tiêu hóa, thận, tim mạch. NICE: lợi ích hạn chế trong đau thần kinh tọa.',['byt361','ng59']],['napro','can','',['byt361']],['diclo','can','',['byt361']],['melo','can','',['byt361']],['piro','can','',['byt361']],['cele','can','',['byt361']],['etori','can','',['byt361']],
+   ['para','byt','Bộ Y tế 2014: 1–3 g mỗi ngày. Bài cột sống cổ: lựa chọn ưu tiên.',['byt361']],['cod','can','Bộ Y tế: khi đau nhiều. NICE: không dùng opioid cho đau thần kinh tọa mạn.',['byt361','ng59']],['tram','can','Bộ Y tế: khi đau nhiều, tránh dùng kéo dài. NICE: không dùng opioid cho đau thần kinh tọa mạn.',['byt361','ng59']],
+   ['gaba','byt','Bộ Y tế 2014: khi đau nhiều, đau mạn hoặc đau kiểu rễ. NICE 2020: không dùng gabapentinoid cho đau thần kinh tọa. PRECISE 2017: pregabalin không giảm đau chân hơn giả dược, tác dụng phụ nhiều hơn.',['byt361','ng59','precise']],['prega','byt','Như gabapentin.',['byt361','ng59','precise']],
+   ['epe','can','',['byt361']],['vitb','byt','Bộ Y tế 2014 có ghi. Không có khuyến cáo nước ngoài. Xem cảnh báo vitamin B6.',['byt361','tgab6']],
+   ['cort','khong','NICE: không dùng corticoid uống cho đau thần kinh tọa.',['ng59','goldberg15']],['benzo','khong','NICE: không dùng.',['ng59']],['dulo','khong','NICE chỉ đặt câu hỏi nghiên cứu. Không có trong phác đồ Bộ Y tế.',['ng59']],['tolp','kdung','',['qld11147']]]},
+ D:{t:'Co cứng cơ cạnh sống',khong:'Thuốc giãn cơ dùng thêm, ngắn ngày, khi khám thấy co cứng cơ.',ng:['byt361','cashin21'],
+  ds:[['epe','can','Cơ sở của bạn đang dùng cho đau cột sống.',['byt361','dtepe']],['thio','lua','Tối đa 7 ngày uống, 5 ngày tiêm bắp.',['emathio']],['tolp','kdung','',['qld11147','ematolp']],['benzo','khong','',['ng59']]]},
+ E:{t:'Khập khiễng thần kinh do hẹp ống sống',khong:'Chưa có thuốc nào được khuyên riêng: NASS 2013 chưa đủ chứng cứ cho điều trị bằng thuốc. Giảm đau như đau thắt lưng cấp hoặc mạn. Tiêm ngoài màng cứng giảm đau ngắn hạn. Giải ép khi vừa đến nặng (bài Hẹp ống sống). Nghi khập khiễng mạch máu: thuốc cho bệnh động mạch ngoại biên ngoài phạm vi app.',ng:['nass13','coch13','byt361'],
+  ds:[['gaba','byt','Tổng quan 2023: không giảm đau ở tuần 2–8, không kéo dài quãng đi, tác dụng không mong muốn nhiều hơn. Bộ Y tế 2014 cho dùng khi đau rễ.',['mart23','byt361']],['vitb','byt','Cochrane 2013: methylcobalamin chứng cứ rất thấp.',['coch13','byt361']]],lk:[['Bài hẹp ống sống','#/benh/hep'],['Lưu đồ khập khiễng','#/luudo/khapkhieng']]},
+ F:{t:'Triệu chứng tủy: bệnh lý tủy cổ',khong:'Không có thuốc thay cho đánh giá ngoại khoa. Đừng cho corticoid theo phản xạ. Co cứng, đau thần kinh kèm theo: hội chẩn chuyển khoa.',ng:['dcm17'],ds:[],lk:[['Bài bệnh lý tủy cổ','#/benh/tuyco'],['Chấm mJOA','#/diem/mjoa'],['Lưu đồ tủy cổ','#/luudo/tuycotk']]},
+ G:{t:'Triệu chứng tiểu',khong:'Bí tiểu, tiểu khó mới, mất cảm giác buồn tiểu, kèm đau rễ hoặc tê yên ngựa: đi lưu đồ đuôi ngựa. Không có thuốc nào thay cho chụp cộng hưởng từ cấp cứu. Không dùng thuốc chống co thắt bàng quang hay chẹn alpha để chữa triệu chứng mới khi chưa loại đuôi ngựa (đề xuất của app, chưa có bác sĩ duyệt).',ng:['girft'],ds:[],
+  gay:'Thuốc có thể gây hoặc làm nặng bí tiểu: opioid kể cả tramadol, duloxetine, amitriptylin và thuốc kháng cholinergic mạnh khác, kháng histamin thế hệ một.',lk:[['Lưu đồ nghi đuôi ngựa','#/luudo/duoingua']]},
+ H:{t:'Đau do gãy lún không chấn thương',khong:'Giảm đau như đau thắt lưng cấp. Calcitonin không đưa vào danh mục: EMA 2012 rút dạng xịt cho loãng xương vì tăng nguy cơ ung thư khi dùng lâu, dạng tiêm chỉ còn tối đa 4 tuần cho mất xương cấp do bất động. Điều trị loãng xương nền do chuyên khoa. Nhóm này cần bác sĩ bổ sung nguồn.',ng:['emacalci','dgou18'],ds:[],lk:[['Máy tính điểm OF','#/diemgay/of']]}};
+const THUTUTC=['A','B','C','D','E','F','G','H'];
+
+/* nhóm triệu chứng gợi ý từ thẻ bệnh cảnh. null: không mở lối vào thuốc.
+   Chỉ thẻ “lành” (đã hỏi đủ cờ đỏ, đã xác nhận cơ tròn, không yếu nặng) mới mở nhóm có thuốc.
+   Thẻ tủy cổ và gãy không chấn thương mở nhóm F, H: các nhóm này chỉ có hướng chuyển khoa, không có thuốc riêng. */
+function nhomTuThe(x,bao){if(x.muc==='gap'||x.muc==='thieu')return null;const t=x.t;
+  if(/đuôi ngựa|khẩn|di căn|nhiễm trùng/i.test(t))return null;
+  if(/tủy cổ/.test(t))return 'F';
+  if(/gãy không chấn thương/.test(t))return 'H';
+  if(x.muc!=='lanh')return null;
+  if(/không đặc hiệu|Đau chân trội/.test(t))return bao==='man'?'B':'A';
+  if(/đau rễ|bệnh rễ cổ/i.test(t))return 'C';
+  if(/khập khiễng thần kinh/i.test(t))return 'E';
+  return null}
+
+/* soát một thuốc: trả về danh sách nhãn đã sắp từ đỏ tới xám */
+const THU={d:0,tr:1,t:2,chua:3};
+function soatThuoc(nb,ma){const T=THUOC[ma],c=T&&T.cot;if(!c)return {nhan:[],duLieu:false};
+  const yt=yeuTo(nb),nhan=[],nhomCan=new Set();
+  for(const [k,cot] of Object.entries(QT)){if(!cot[c])continue;nhomCan.add(nhomCua(k));
+    if(yt.has(k)){const [m,ghi,ng]=cot[c];nhan.push({muc:m,ly:TENYT(k)+(ghi?'. '+ghi:''),ng})}}
+  for(const g of nhomCan){const hoi=g==='tuoi'?nb.tuoi!=null:nb.am[g]||nb.g[g].length;if(!hoi)nhan.push({muc:'chua',ly:'Chưa hỏi '+(g==='tuoi'?'tuổi':NBNHOM[g].t.toLowerCase()),ng:[]})}
+  return {nhan:nhan.sort((a,b)=>THU[a.muc]-THU[b.muc]),duLieu:true,soMuc:nhomCan.size}}
+
+/* đoạn thêm vào bản chép. Rỗng khi chưa nhập gì, để bản chép cũ không đổi */
+function chepThuoc(nb){const h=daHoiNB(nb);if(!h.da&&nb.bao==='?')return '';const yt=[...yeuTo(nb)].map(TENYT);
+  const am=Object.keys(NBNHOM).filter(g=>nb.am[g]).map(g=>NBNHOM[g].t);
+  const canh=[];for(const ma in THUOC){const s=soatThuoc(nb,ma);const x=s.nhan.filter(n=>n.muc==='d'||n.muc==='tr');if(x.length)canh.push(`${THUOC[ma].t}: ${x.map(n=>(n.muc==='d'?'chống chỉ định':'tránh')+' ('+n.ly.split('. ')[0]+')').join('; ')}`)}
+  return ['','Soát thuốc (app, không phải đơn thuốc, chưa có dược sĩ duyệt): đã hỏi '+h.da+'/'+h.tong+' nhóm.',
+   nb.bao!=='?'?'Đau đã bao lâu: '+BAO[nb.bao].toLowerCase()+'.':'',nb.tuoi!=null?'Tuổi: '+nb.tuoi+'.':'',
+   yt.length?'Có: '+yt.join(', ')+'.':'',am.length?'Đã hỏi, không có: '+am.join(', ').toLowerCase()+'.':'',
+   ...(canh.length?['Thuốc có nhãn đỏ hoặc cam:',...canh.map(x=>'- '+x)]:[])].filter((x,i)=>i===0||x).join('\n')}
+
+/* ---------- trang #/thuoc và #/thuoc/<nhóm> ---------- */
+let NB=NBTRONG();
+const MUCSOAT={d:['gd-bd','Chống chỉ định'],tr:['gd-btr','Tránh'],t:['gd-bt','Thận trọng'],chua:['gd-bc','Chưa soát']};
+const nhanSoat=(m,chu)=>`<span class="gd-b ${MUCSOAT[m][0]}">${chu||MUCSOAT[m][1]}</span>`;
+function tomSoat(s){if(!s.duLieu)return nhanSoat('chua','Chưa đủ dữ liệu để soát');if(!s.nhan.length)return '<span class="gd-b gd-bk">Không thấy trong các mục đã soát</span>';
+  const dem={};for(const x of s.nhan)dem[x.muc]=(dem[x.muc]||0)+1;return Object.keys(MUCSOAT).filter(m=>dem[m]).map(m=>nhanSoat(m,m==='chua'?`Chưa soát ${dem[m]} nhóm`:`${MUCSOAT[m][1]}${dem[m]>1?' ×'+dem[m]:''}`)).join('')}
+function khoiThuoc([ma,muc,ghi,ng]){const T=THUOC[ma],s=soatThuoc(NB,ma),dong=(t,v)=>v?`<p><b>${t}.</b> ${v}</p>`:'';
+  const nguon=[...new Set([...(ng||[]),...T.ng])];
+  return `<details class="gd-thuoc" data-ma="${ma}"><summary><b>${T.t}</b><span class="gd-m gd-m-${muc}">${MUCTHUOC[muc]}</span><span class="gd-soat">${tomSoat(s)}</span></summary><div class="gd-thnd">
+   ${ghi?`<p class="gd-ghi">${ghi}</p>`:''}<p class="phu">${T.nhom}</p>
+   ${s.duLieu&&s.nhan.length?`<div class="gd-soatds"><b>Soát theo người bệnh</b><ul>${s.nhan.map(x=>`<li>${nhanSoat(x.muc)} ${x.ly}${x.ng.length?` <span class="phu">(${x.ng.map(k=>NG[k][0].split(':')[0]).join('; ')})</span>`:''}</li>`).join('')}</ul></div>`:''}
+   ${dong('Cơ chế',T.cc)}${dong('Liều',T.lieu)}${dong('Thời gian dùng',T.tg)}${dong('Chống chỉ định',T.ccd)}${dong('Thận trọng',T.tt)}${dong('Tác dụng không mong muốn nghiêm trọng',T.adrn)}${dong('Tác dụng phụ thường gặp',T.adrt)}${dong('Tương tác thuốc',T.tuongtac)}${dong('Dùng kèm',T.kem)}
+   ${nguonNho(nguon)}</div></details>`}
+function veNhom(k){const G=NHOMTC[k],co=G.ds.filter(x=>!KHONGCOSO.includes(x[0])),khong=G.ds.filter(x=>KHONGCOSO.includes(x[0]));
+  return `<h2>${G.t}</h2><div class="luu gd-kthuoc"><b>Không dùng thuốc, chuyển khoa</b><p>${G.khong}</p></div>${G.gay?`<p class="luu">${G.gay}</p>`:''}${G.lk?`<p class="lk">${G.lk.map(([t,h])=>`<a href="${h}">${t}</a>`).join('')}</p>`:''}
+   ${co.length?`<h3>Thuốc</h3>${co.map(khoiThuoc).join('')}`:'<p class="phu">Nhóm này không có thuốc gợi ý riêng.</p>'}
+   ${khong.length?`<details class="gd-khongco"><summary>Không có ở cơ sở của bạn (${khong.length})</summary>${khong.map(khoiThuoc).join('')}</details>`:''}${nguonNho(G.ng)}`}
+function veNB(){const h=daHoiNB(NB),o=k=>NB.g.thai.includes(k);
+  return `<details class="gd-nb"${h.da?' open':''}><summary>Thông tin người bệnh để soát <span class="phu">đã hỏi ${h.da}/${h.tong} nhóm</span></summary>
+  <p class="phu">Chỉ giữ trong trang, xóa khi bấm Ca mới. Ô để trống là chưa hỏi, không phải là không có.</p>
+  <div class="gd-context"><label>Tuổi<input type="number" inputmode="numeric" min="0" max="120" class="gd-sel gd-tuoi" value="${NB.tuoi??''}"></label>${o('co')?`<label>Tuần thai<input type="number" inputmode="numeric" min="1" max="42" class="gd-sel gd-tuan" value="${NB.tuanThai??''}"></label>`:''}</div>
+  <h3>Đau đã bao lâu</h3><div class="chon gd-bao">${Object.entries(BAO).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${NB.bao===k}">${t}</button>`).join('')}</div>
+  ${Object.entries(NBNHOM).map(([g,G])=>`<h3>${G.t}</h3><div class="chon gd-nbg" data-g="${g}">${Object.entries(G.ds).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${NB.g[g].includes(k)}">${t}</button>`).join('')}</div><label class="tich"><input type="checkbox" data-am="${g}"${NB.am[g]?' checked':''}${NB.g[g].length?' disabled':''}> Đã hỏi, không có</label>`).join('')}
+  <p class="gd-nbnut"><button type="button" class="gd-chepthuoc">Chép phần soát thuốc</button><button type="button" class="gd-xoanb">Xóa thông tin người bệnh</button></p></details>`}
+function trangThuoc(k){if(k&&!NHOMTC[k])k='';const cb=typeof canhBao==='function'?canhBao(D):[];
+  trangTron(mu('Thuốc theo triệu chứng',{lui:luiPL,them:`<div class="che" role="group" aria-label="Nhóm triệu chứng">${nutc(THUTUTC.map(x=>[x,x]),k)}</div>`})+'<div class="nd gd-thuocs"></div>');
+  const n=$('.gd-thuocs');
+  const ve=()=>{const mo=[...$$('details.gd-thuoc[open]',n)].map(x=>x.dataset.ma),moNB=$('.gd-nb',n)?.open;
+    n.innerHTML=`<div class="gap gd-mocanh" role="note"><b>Hỗ trợ quyết định cho bác sĩ, không phải đơn thuốc.</b><p>App không kê đơn, không tính liều. Bản nháp có dẫn nguồn, chưa có dược sĩ lâm sàng duyệt. Khi các nguồn mâu thuẫn, app theo phác đồ Bộ Y tế 2014 và ghi kèm nguồn khác. Soát chỉ gồm các mục đã có nguồn, nên không thấy nhãn không có nghĩa là dùng được.</p></div>
+    ${cb.length?`<div class="gap"><b>Phần khám đang có cảnh báo</b><p>${cb.join('</p><p>')}</p><p>Xử trí cảnh báo trước. Danh mục thuốc gập lại bên dưới.</p></div>`:''}
+    ${veNB()}
+    ${k?(cb.length?`<details class="gd-gapcb"><summary>Mở danh mục thuốc</summary>${veNhom(k)}</details>`:veNhom(k)):`<h2>Chọn nhóm triệu chứng</h2><div class="o6 gd-dsnhom">${THUTUTC.map(x=>`<a href="#/thuoc/${x}" class="gd-chu"><div><b>${x}. ${NHOMTC[x].t}</b><span>${NHOMTC[x].ds.length?NHOMTC[x].ds.length+' mục thuốc':'Không có thuốc riêng'}</span></div></a>`).join('')}</div>`}`;
+    mo.forEach(m=>{const d=$(`details.gd-thuoc[data-ma="${m}"]`,n);if(d)d.open=true});if(moNB)$('.gd-nb',n).open=true};
+  n.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.closest('.gd-bao')){NB.bao=NB.bao===b.dataset.k?'?':b.dataset.k;ve();return}
+    const g=b.closest('.gd-nbg')?.dataset.g;if(g){const a=NB.g[g],q=b.dataset.k,i=a.indexOf(q);if(i<0)a.push(q);else a.splice(i,1);if(a.length)NB.am[g]=false;if(g==='thai'&&!a.includes('co'))NB.tuanThai=null;ve();return}
+    if(b.classList.contains('gd-chepthuoc')){const t=chepThuoc(NB);if(t)chep(t.trim());else thongBao('Chưa nhập thông tin người bệnh.');return}
+    if(b.classList.contains('gd-xoanb')&&confirm('Xóa thông tin người bệnh trong trang thuốc?')){NB=NBTRONG();ve()}});
+  n.addEventListener('change',e=>{const t=e.target;if(t.dataset.am){NB.am[t.dataset.am]=t.checked;ve();return}
+    if(t.classList.contains('gd-tuoi')||t.classList.contains('gd-tuan')){const v=parseInt(t.value,10),ok=isFinite(v)&&v>=0;if(t.classList.contains('gd-tuoi'))NB.tuoi=ok&&v<=120?v:null;else NB.tuanThai=ok&&v>=1&&v<=42?v:null;ve()}});
+  batChon($('.che'),x=>{location.hash='#/thuoc/'+x});ve()}
+
+/* lối vào từ thẻ bệnh cảnh: chỉ khi thẻ không phải cần khẩn hay thiếu dữ kiện, và phần khám không có cảnh báo */
+function lkThuoc(x,r){const k=nhomTuThe(x,NB.bao);if(!k||(r&&r.alerts&&r.alerts.length)||canhBao(D).length)return '';
+  return `<p class="gd-lkthuoc"><a href="#/thuoc/${k}">Hướng điều trị, thuốc theo triệu chứng: nhóm ${k}</a></p>`}

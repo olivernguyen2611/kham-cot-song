@@ -358,3 +358,16 @@ nav a{font-size:.72rem}
 .o6 .gd-chu .anh{display:grid;place-items:center;background:var(--sang);color:var(--su);text-align:center;padding:1rem;aspect-ratio:396/300}
 .o6 .gd-chu .anh b{font:600 1.1rem/1.3 var(--cd)}
 @media(max-width:24rem){.gd-goc{grid-template-columns:1fr}}
+/* GD8: hình TH41, trang thuốc theo triệu chứng */
+.gd-h41{margin:.5rem 0 .8rem}.gd-h41 .chon{margin:.3rem 0}.gd-h41 .phu{margin-top:.35rem}.gd-h41 .a svg{width:100%;max-width:30rem;display:block;margin:0 auto}
+.gd-h3nut{display:flex;flex-wrap:wrap;gap:.3rem 1rem;justify-content:space-between}.gd-th3{margin-top:.4rem}
+.gd-nb{margin:1rem 0;border:1px solid var(--ke);border-radius:.65rem;padding:.5rem .9rem .8rem;background:var(--mat)}.gd-nb>summary{font-weight:600;min-height:2.6rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;cursor:pointer}
+.gd-nb h3{font-size:.95rem;margin:.8rem 0 .35rem}.gd-nbnut{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}.gd-nbnut button{border:1px solid var(--ke);background:var(--mat);border-radius:1.35rem;padding:.4rem .95rem;min-height:2.65rem;font-size:.92rem}
+.gd-thuoc{border-top:1px solid var(--ke);padding:.2rem 0}.gd-thuoc>summary{cursor:pointer;padding:.5rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem;min-height:2.6rem}.gd-thuoc>summary>b{font-size:1rem}
+.gd-thnd{padding:0 0 .7rem}.gd-thnd>p{margin-top:.4rem;font-size:.94rem}.gd-ghi{font-weight:500}
+.gd-m{font-size:.76rem;border-radius:.7rem;padding:.1rem .5rem;background:var(--nhat);color:var(--muc)}.gd-m-byt{background:var(--ndung);color:var(--dung)}.gd-m-khong,.gd-m-kdung{background:var(--nson);color:var(--son)}.gd-m-trai{background:var(--ncanh);color:var(--canh)}
+.gd-soat{display:inline-flex;flex-wrap:wrap;gap:.25rem}.gd-b{font-size:.74rem;font-weight:600;border-radius:.6rem;padding:.08rem .45rem;white-space:nowrap}
+.gd-bd{background:var(--son);color:var(--nson)}.gd-btr{background:var(--canh);color:var(--ncanh)}.gd-bt{background:var(--ncanh);color:var(--canh);box-shadow:inset 0 0 0 1px var(--canh)}.gd-bc{background:var(--nhat);color:var(--phu)}.gd-bk{background:none;color:var(--phu);font-weight:400}
+.gd-soatds{margin:.5rem 0;padding:.5rem .7rem;border-radius:.55rem;background:var(--nhat)}.gd-soatds ul{margin:.3rem 0 0;padding-left:1rem}.gd-soatds li{margin:.25rem 0;font-size:.92rem}
+.gd-khongco,.gd-gapcb{margin-top:.8rem}.gd-khongco>summary,.gd-gapcb>summary{cursor:pointer;min-height:2.6rem;display:flex;align-items:center;color:var(--phu)}.gd-kthuoc{margin-top:.6rem}.gd-lkthuoc{margin-top:.45rem}
+.gd-dsnhom .gd-chu div{padding:.8rem 1rem}
