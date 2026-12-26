@@ -217,8 +217,9 @@ function benhCanh(d,r){const B=['R','L'];if(!d.bc||d.bc==='ct')return[];
   if(d.bc==='lung'&&d.chanThuong==='khong'&&yeu&&d.sucCo==='4cn'&&!coCo&&H.du&&tronOK&&!r.alerts.length)out.push({muc:'goi',t:'Yếu 4/5 làm giảm chức năng · Cân nhắc mổ sớm',v:['Cộng hưởng từ và hội chẩn ngoại khoa, cân nhắc mổ sớm, khoảng trong 8 ngày (Kögl 2024, số liệu sổ bệnh, chứng cứ thấp).'],kh:['Yếu 4/5, ảnh hưởng chức năng'],lk:[['Lưu đồ thần kinh tọa','#/luudo/thankinhtoa']]});
   /* 6. dấu tủy khi đau cổ, tay */
   /* rễ: lấy từ định khu. Định khu chưa ra rễ mà chỉ có tê đúng một khoanh chi ở một bên, không yếu, không giảm phản xạ: dùng khoanh đó để nói về bệnh cảnh, không đổi định khu */
-  let re=r.kq.find(x=>x.loai==='re');
-  if(!re&&!r.kq.some(x=>x.loai==='tk'||x.loai==='tuy'||x.loai==='duoi')){for(const b of B){const ks=[...new Set([...(d.da?.[b]||[]),...(d.dn?.[b]||[])])],kia=b==='R'?'L':'R';
+  const nre=r.kq.some(x=>x.loai==='nre'); // nhiều rễ thì không gọi tên bệnh của một rễ
+  let re=nre?undefined:r.kq.find(x=>x.loai==='re');
+  if(!re&&!nre&&!r.kq.some(x=>x.loai==='tk'||x.loai==='tuy'||x.loai==='duoi')){for(const b of B){const ks=[...new Set([...(d.da?.[b]||[]),...(d.dn?.[b]||[])])],kia=b==='R'?'L':'R';
     const sach=x=>!Object.values(d.co?.[x]||{}).includes('yeu')&&!Object.values(d.px?.[x]||{}).some(v=>v==='giam'||v==='tang');
     if(ks.length===1&&(trongKhoang(ks[0],'C5','D1')||trongKhoang(ks[0],'L2','S1'))&&sach(b)&&sach(kia)&&!(d.da?.[kia]||[]).length&&!(d.dn?.[kia]||[]).length&&!(d.tuy||[]).length){re={loai:'re',b,k:ks[0],kh:['Tê vùng '+ks[0]],gia:true};break}}}
   const reCo=re&&trongKhoang(re.k,'C5','D1'),reLung=re&&trongKhoang(re.k,'L2','S1'),tuyDau=(d.tuy||[]).length>0;
@@ -252,6 +253,15 @@ function benhCanh(d,r){const B=['R','L'];if(!d.bc||d.bc==='ct')return[];
 /* ---------- GD7: thang điểm ---------- */
 /* Meyerding theo phần trăm trượt. Đúng ngưỡng thì thuộc độ thấp hơn (quy ước của app) */
 const meyerding=p=>!(p>=0)?null:p<=25?'I':p<=50?'II':p<=75?'III':p<=100?'IV':'V';
+/* Tập rễ ít nhất mà mỗi dấu đều có một rễ chi phối chính (trọng số từ 1,6). Bằng nhau thì lấy tập có tổng trọng số lớn hơn. */
+function nhieuRe(ds){const ks=[...new Set(ds.flatMap(x=>Object.keys(x.r).filter(k=>x.r[k]>=1.6)))].sort((a,b)=>vt(a)-vt(b));let tot=null;
+  if(ks.length>12)return ks;
+  for(let m=1;m<1<<ks.length;m++){const g=ks.filter((k,i)=>m>>i&1);if(tot&&g.length>tot.g.length)continue;
+    if(!ds.every(x=>g.some(k=>x.r[k]>=1.6)))continue;const s=ds.reduce((a,x)=>a+Math.max(...g.map(k=>x.r[k]||0)),0);
+    if(!tot||g.length<tot.g.length||s>tot.s)tot={g,s}}
+  if(!tot)return[];
+  // rễ xen giữa mà cũng có dấu chi phối chính thì gộp vào, để đọc liền một dải
+  const [a,z]=[vt(tot.g[0]),vt(tot.g.at(-1))];return ks.filter(k=>vt(k)>=a&&vt(k)<=z)}
 function timMuc(d){
   const alerts=canhBao(d);
   const B=['R','L'],kia={R:'L',L:'R'},kq=[];
@@ -425,6 +435,11 @@ function timMuc(d){
         re.push({b,k,s,kh,kg,nguoc,manh:kh.reduce((a,x)=>a+(x.r[k]>=1.6?1:0),0)})}}
     re.sort((a,b)=>b.s-a.s||b.manh-a.manh);
     const lay=[];for(const x of re.filter((x,i)=>x.s>0&&i<8)){if(lay.length>=3)break;if(lay.length&&x.s<lay[0].s*.45)continue;lay.push(x)}
+    /* Không rễ nào giải thích đủ (sót từ hai dấu trở lên): ghép nhiều rễ của bên đó, đặt trước các rễ đơn */
+    for(const b of B){const ds=dau.filter(x=>x.b===b&&!(x.loai==='da'&&trongKhoang(x.k,'D2','D12')));
+      if(!lay.length||lay[0].b!==b||kq.some(x=>x.loai==='tk'&&x.b===b))continue;
+      if(Math.min(...re.filter(x=>x.b===b).map(x=>x.kg.length))<2)continue;
+      const g=nhieuRe(ds);if(g.length>1)kq.push({loai:'nre',b,ks:g,lien:vt(g.at(-1))-vt(g[0])===g.length-1,tay:trongKhoang(g[0],'C4','D1'),kh:ds.map(x=>x.t),kg:[],tong:ds.length})}
     lay.forEach(x=>kq.push({loai:'re',b:x.b,k:x.k,s:x.s,kh:x.kh.map(z=>z.t),kg:[...x.kg.map(z=>z.t),...x.nguoc.map(z=>z.t)],tong:x.kh.length+x.kg.length}));
   }
   if(!kq.length)kq.push({loai:'thieu',t:'Có bất thường, chưa đủ dữ kiện định khu',kh:[],kg:[]})
