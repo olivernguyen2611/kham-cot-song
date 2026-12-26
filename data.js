@@ -84,11 +84,17 @@ const NGHIEMPHAP=[
 ['Đặt tay lên đầu','dangvai','Bệnh nhân gác bàn tay bên đau lên đỉnh đầu. Dương khi bớt đau tay.','Độ đặc hiệu khoảng 92%, độ nhạy khoảng 17% (Wainner).','Tay giơ lên làm rễ chùng bớt.','C5–C8'],
 ['Nâng chân duỗi thẳng (Lasègue)','nangchan','Nằm ngửa, gối thẳng, nâng gót lên từ từ. Dương khi đau lan xuống dưới gối, thường trong khoảng 30 đến 70 độ.','Rễ L5, S1: độ nhạy 69%, đặc hiệu 84%. Nâng chân lành mà đau chân bệnh: đặc hiệu 96%.','Thần kinh tọa căng, kéo rễ L5 và S1 cọ vào khối thoát vị.','L5–S1'],
 ['Căng thần kinh đùi','cangdui','Nằm sấp, gấp gối, có thể nhấc đùi khỏi giường. Dương khi đau mặt trước đùi.','Rễ L2–L4: độ nhạy 50%, đặc hiệu 100% trong một nghiên cứu nhỏ.','Thần kinh đùi căng, kéo các rễ L2–L4.','L2–L4']];
-const MJOA=[
-['Vận động tay',['Không cử động được bàn tay','Cử động được nhưng không tự xúc ăn','Tự xúc ăn được nhưng không cài được nút áo','Cài được nút áo nhưng rất khó, rất chậm','Cài nút áo hơi khó','Bình thường']],
-['Vận động chân',['Liệt, mất cả cảm giác chân','Còn cảm giác nhưng không nhấc được chân','Nhấc được chân nhưng không đi được','Đi được trên nền phẳng khi có dụng cụ đỡ','Lên cầu thang phải vịn tay vịn','Loạng choạng rõ, nhưng lên cầu thang không cần vịn','Hơi loạng choạng, tự đi đều bước','Bình thường']],
-['Cảm giác bàn tay',['Mất hẳn','Tê nặng hoặc đau','Tê nhẹ','Bình thường']],
-['Đi tiểu',['Không kiểm soát được','Rất khó tiểu','Hơi khó tiểu','Bình thường']]];
+/* Thang JOA gốc 17 điểm cho bệnh lý tủy cổ (đũa, thìa), không phải mJOA 18 điểm. Hai thang không quy đổi ngang điểm. */
+const CGJOA=['Mất hoặc giảm rõ','Giảm nhẹ','Bình thường'];
+const JOA=[
+['Vận động tay',['Không tự ăn được bằng đũa hay thìa','Ăn được bằng thìa, không dùng được đũa','Dùng được đũa nhưng rất khó','Dùng được đũa, hơi vụng','Bình thường']],
+['Vận động chân',['Không đi được','Cần gậy hoặc người đỡ cả trên nền phẳng','Chỉ cần gậy, tay vịn khi lên xuống cầu thang','Tự đi được nhưng chậm','Bình thường']],
+['Cảm giác tay',CGJOA],
+['Cảm giác chân',CGJOA],
+['Cảm giác thân mình',CGJOA],
+['Đi tiểu',['Bí tiểu hoặc tiểu không tự chủ','Rối loạn nặng: rặn, tiểu không hết, rỉ nước tiểu','Rối loạn nhẹ: tiểu nhiều lần, khó bắt đầu','Bình thường']]];
+/* Mốc theo Kato 2015: trên 13 nhẹ, 9–13 vừa, dưới 9 nặng */
+const mucJOA=s=>s===17?'Tối đa':s>13?'Nhẹ':s>=9?'Vừa':'Nặng';
 const NGUON=[
 ['Phiếu ISNCSCI 2026 (trang tài liệu của ASIA, tải phiếu ở đầu trang)','https://asia-spinalinjury.org/isncsci-resources/'],
 ['ISNCSCI bản 2026, lần thứ 9: toàn văn. Cách khám và cách xếp loại không đổi đáng kể so với 2019','https://tscir.kglmeridian.com/view/journals/tscr/32/4/article-p141.xml'],
@@ -101,8 +107,9 @@ const NGUON=[
 ['Sốc thần kinh và sốc tủy, Queensland Spinal Cord Injuries Service','https://qscis.health.qld.gov.au/resources/cardiovascular/spinal-and-neurogenic-shock/'],
 ['Dấu lâm sàng bệnh lý tủy cổ: độ nhạy, độ đặc hiệu','https://pmc.ncbi.nlm.nih.gov/articles/PMC11906348/'],
 ['Cụm 5 dấu của Cook cho bệnh lý tủy cổ','https://pmc.ncbi.nlm.nih.gov/articles/PMC3113267'],
-['Thang mJOA (myelopathy.org, NHS Scotland)','https://rightdecisions.scot.nhs.uk/media/kphg53hn/mjoa-scoring-system-table-for-cx-rds-pathways-sept-24.pdf'],
-['Ngưỡng nhẹ, vừa, nặng của mJOA','https://pubmed.ncbi.nlm.nih.gov/27342612/'],
+['Thang JOA 17 điểm cho bệnh lý tủy cổ (phụ lục Machino, JBJS)','https://cdn-links.lww.com/permalink/jbjs/a/jbjs_2017_02_15_machino_2049_sdc1.pdf'],
+['Mốc nhẹ, vừa, nặng của JOA và so sánh với mJOA (Kato 2015)','https://doi.org/10.1371/journal.pone.0123022'],
+['Hướng dẫn bệnh lý tủy cổ của Hội Chỉnh hình Nhật Bản 2020','https://pmc.ncbi.nlm.nih.gov/articles/PMC11007242/'],
 ['Hướng dẫn xử trí bệnh lý tủy cổ 2017, Global Spine Journal','https://pubmed.ncbi.nlm.nih.gov/29164035/'],
 ['Nghiệm pháp chẩn đoán chèn ép rễ cổ, tổng quan hệ thống','https://pubmed.ncbi.nlm.nih.gov/28838857/'],
 ['Khám lâm sàng định vị rễ thắt lưng (Suri)','https://pmc.ncbi.nlm.nih.gov/articles/PMC2978791'],
