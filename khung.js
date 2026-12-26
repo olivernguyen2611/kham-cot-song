@@ -64,12 +64,12 @@ const SAN=(()=>{
   const hop=el('<div class="san-khung"><canvas role="img"></canvas><div class="meo" hidden></div></div>'),cv=$('canvas',hop),meo=$('.meo',hop);
   let may=null,M3=null,phang=null,t=null,lop='da',nhin=null,dang=null;const A={hop,cham:null,ghi:null,khiSan:null};
   /* hình phẳng: khi máy không vẽ được 3D, hoặc mạng quá chậm */
-  function dungPhang(){if(phang||may)return;phang=hinhNguoi();phang.classList.add('bam');hop.append(phang);hop.classList.add('phang');phang.addEventListener('click',e=>{const p=e.target.closest('.da [data-k]');if(p)A.cham?.({loai:'da',k:p.dataset.k,b:p.dataset.b})});vePhang()}
+  function dungPhang(){if(phang||may)return;phang=hinhNguoi();phang.classList.add('bam');hop.append(phang);hop.classList.add('phang');window.dispatchEvent(new Event('modelchange'));phang.addEventListener('click',e=>{const p=e.target.closest('.da [data-k]');if(p)A.cham?.({loai:'da',k:p.dataset.k,b:p.dataset.b})});vePhang()}
   function vePhang(){if(!phang||!t)return;toDa(phang,t.da);toCo(phang,t.co||(()=>''));diemThu(phang,lop==='da'?t.diem||[]:[]);phang.classList.toggle('xemco',lop==='co')}
   A.tai=()=>dang??=(async()=>{const hen=setTimeout(dungPhang,4000);
     try{if(typeof DecompressionStream!=='function'&&!window.TAI3D)throw Error('gzip');M3=await import(new URL(GOC3D+'san-khau.min.js'+BAN3D,document.baseURI).href);await M3.khoiDong(GOC3D,window.TAI3D||(u=>fetch(u+BAN3D)));
       may=new M3.SanKhau(cv);if(phang){phang.remove();phang=null;hop.classList.remove('phang')}
-      if(t){may.kieuNhin=nhin;may.dat(t,true);await may.datLop(lop,true)}hop.classList.add('xong');document.fonts?.ready.then(()=>may.goi());A.khiSan?.()}
+      if(t){may.kieuNhin=nhin;may.dat(t,true);await may.datLop(lop,true)}hop.classList.add('xong');window.dispatchEvent(new Event('modelchange'));document.fonts?.ready.then(()=>may?.goi());A.khiSan?.()}
     catch(e){console.warn('Không dựng được 3D',e);may=null;dungPhang();hop.classList.add('xong');A.khiSan?.()}finally{clearTimeout(hen)}})();
   A.gan=(cho,cham,ghi)=>{A.cham=cham;A.ghi=ghi||null;meo.hidden=true;cho.prepend(hop);if(may){may.a.xoay=may.b.xoay=0;may.goi()}A.tai()};
   A.dat=(x,nhanh)=>{t=x;cv.setAttribute('aria-label',x.moTa||'Hình người và cột sống');may?.dat(x,nhanh);vePhang()};

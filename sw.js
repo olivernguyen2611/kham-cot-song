@@ -1,15 +1,193 @@
-/* Dùng ngoại tuyến. Mỗi lần đổi ?v= trong index.html thì đổi V cho khớp.
-   Lưới 3D, phông và ảnh nặng mà ít đổi nên đánh số riêng: đổi tệp trong 3d/ thì tăng M ở đây và BAN3D trong khung.js. */
-const V='17',M='3',C='khamcs-'+V;
-const F=['./',...['style.css','than.js','tinh.js','data.js','hinh.js','mo-hinh.js','mo.js','luudo.js','khung.js','giaodien.js','benhly.js','thuoc.js','th41.js','app.js'].map(x=>x+'?v='+V),'manifest.webmanifest','icon-192.png','icon-180.png'];
-const N=[...['san-khau.min.js','da.bin','xuong.bin','co.bin','duong.json','khoanh.json','diem.json','nhom.json'].map(x=>'3d/'+x+'?m='+M),...['cm-l','cm-v','bv-l400','bv-v400','bv-l600','bv-v600'].map(x=>'font/'+x+'.woff2'),...['hoichung','soc','tuyco','re','duoi','dongtac','daulung','thoatvi','reco','hep','truot','nhiemtrung','u',...['bandau','ctco','tuycap','gay','phutuy','daulung','thankinhtoa','khapkhieng','truot','reco','tuycotk','nhiemtrung','dican','duoingua'].map(x=>'l-'+x)].map(x=>'anh/'+x+'.webp')];
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C);await c.addAll(F.map(u=>new Request(u,{cache:'reload'})));
-  await Promise.all(N.map(async u=>{const cu=await caches.match(u);return cu?c.put(u,cu):c.add(u)}));return self.skipWaiting()})()));
-/* cùng tên miền còn các app khác, chỉ dọn bộ nhớ đệm của trang này */
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('khamcs-')&&n!=C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET'||u.origin!=location.origin)return;
-  /* mở trang: lấy bản mới trên mạng, nhưng quá 3 giây hoặc mất mạng thì mở bản lưu sẵn.
-     Bản lưu của trang chỉ thay khi cả phiên bản mới tải đủ (lúc install), để trang và các tệp luôn cùng phiên bản. */
-  if(r.mode=='navigate')return e.respondWith((async()=>{const san=await (await caches.open(C)).match('./'),mang=fetch(r);if(!san)return mang;
-    mang.catch(()=>{});return Promise.race([mang.then(x=>x.ok?x:san,()=>san),new Promise(k=>setTimeout(()=>k(san),3000))])})());
-  e.respondWith(caches.open(C).then(async c=>{const h=await c.match(r);if(h)return h;const x=await fetch(r);if(x.ok)c.put(r,x.clone());return x}))});
+// Tệp này do cong-cu/dung.py tạo ra, không sửa tay.
+const version="18-b0834b";
+const files={
+ "style.css?v=18-b0834b": "x8aTYmMU3COn695SHfaxzhCyaf6XwLeIXncc+InaOKU=",
+ "offline.js?v=18-b0834b": "5NoSUcDSrhQq7cZHJcYB00ijp97A2yZRFhLawLAo8+c=",
+ "than.js?v=18-b0834b": "H217ksW7KpWv+B4Gy0RyU/Zq5AkoYn1hzsSJBl+DLiQ=",
+ "tinh.js?v=18-b0834b": "3Zx4Ny/NMHqYBo8VwvRPG4TS0FYhFpiOo5rcGcI65is=",
+ "data.js?v=18-b0834b": "VUo1VaM3QrghlgoSPyJ1eLDF1b9NYAMTC04CILgSo4A=",
+ "hinh.js?v=18-b0834b": "b0spPuWU9pVNLCdc3SzKHutYXWm9Bgo2cRVHsrw/IBg=",
+ "mo-hinh.js?v=18-b0834b": "0zJ7+sbyIenoUdgEWnWURnKWDaNTLq2eL0LKWN89C+E=",
+ "mo.js?v=18-b0834b": "mbHkPDEtWqybVryQLOHN8Ll4d1jcaB6LnDf443lPJ6s=",
+ "luudo.js?v=18-b0834b": "/Kzt60Wb1oCfJeonHY0ySUeC98NYWWUpc9gCIDEfecs=",
+ "khung.js?v=18-b0834b": "EvTsH4bhfuST3ow1zy6C8dK2qwUimZg3VStNREAYTfc=",
+ "giaodien.js?v=18-b0834b": "Sxbn+Bc0Zzh/2DHBZY2byaNNTE2LUOu4rhYsZOg2QJA=",
+ "benhly.js?v=18-b0834b": "kl5qW0tDCys02eVEy62UEPcLFaCafFNQ1/VezGeGhFk=",
+ "thuoc.js?v=18-b0834b": "hp0qEkF+YhMNRrOZUSAN4tJSzF/HkxPtgTHvtl5ytUs=",
+ "th41.js?v=18-b0834b": "Ejjn+2A5ZeGQyBugx5qJFD6mguGwvZu1cLEupsth58w=",
+ "hoc.js?v=18-b0834b": "JI3/szG6xHXewehjMiKxVBkABfjlsJ/tfsa78Y1HrDY=",
+ "app.js?v=18-b0834b": "crLkaEY66IICh/x5OAkESrVzhvfn4OEsM7b4uPbG/sU=",
+ "./": "cZIXb+gXMrcq4+69riitxA0MUusM/n9mjSFa2ijKTnQ=",
+ "3d/co.bin?m=3": "ijiLTTaxq2tyvYlGqomYlhF/lTh8MhMAMre2N0DRFy0=",
+ "3d/da.bin?m=3": "MHnlX7GO7eQG1o3KfK1GOLI18rxMGhy1wNiaaTNnT9U=",
+ "3d/diem.json?m=3": "3stH2fbj8Uj5figLGo6Se7TlnChTX4XBZ7ILBIWTH4o=",
+ "3d/duong.json?m=3": "dU861VDLuAXXKerT9NgS+RvGVHYOMuZOEwZymbwuGJ4=",
+ "3d/khoanh.json?m=3": "YI7jnmWKP9KwDd3+oqC/KpEOGbHdUsQcYowIEXu19jw=",
+ "3d/nhom.json?m=3": "GOw1seaeHu/XpQrIF5eABuBLMDi6bmAe/AYGzPGWBcc=",
+ "3d/san-khau.min.js?m=3": "M0zujGaZ5hdQ12j+vFA/mXeAHZIZ4unbWdXcnU6gZWg=",
+ "3d/xuong.bin?m=3": "OIa0PcMs9Shu8DYXAPrILc3c0lMu/ycATFR83o6igow=",
+ "anh/daulung.webp": "zv5T0FBRiOf4reoQfclM3UWtFybcuYFtPCEAiQ9wDgk=",
+ "anh/dongtac.webp": "Y6ZtyZXIE+EgI/Dcnztp3Q6FX1B/dRe7teBj1mx8AR0=",
+ "anh/duoi.webp": "EDRU+2JuhHpUVBW7ZWJZ1WSyyAk8lclN5Msro+rrmj0=",
+ "anh/hep.webp": "erVg5yhYdLccBkcoXn2p4ktfB//FIHgc4ZPSAtpx7N0=",
+ "anh/hoichung.webp": "5VXpIOAHG49jdvx4/w73C/X4j/en21CH775/peOynw0=",
+ "anh/l-bandau.webp": "DZ2kZczLNS46i0Mu9/u+YLrjBDrRWMD5hxYJLDrtGrA=",
+ "anh/l-ctco.webp": "rxYXR3StnObnZnwl7CofzbtEkcK/jDemNC9i7mXsjJ8=",
+ "anh/l-daulung.webp": "sGQhl79vLU7wKAXg9m2D8+YABB3t7qzR7IBnAQKbzcI=",
+ "anh/l-dican.webp": "sw05cn4eGMNQZEvYoRDxyMPzf75r96+eSZvjhcrn8XQ=",
+ "anh/l-duoingua.webp": "OpPcUojqwPyy+uPu3yD7sf3M+M0DTZSjjIWX4r+6Ljc=",
+ "anh/l-gay.webp": "TEKSE+ZO6s17BKGxy9Y2lgLCCRIzOqVVZO83qTHRgAM=",
+ "anh/l-khapkhieng.webp": "2VnLazbCBvFW+H262Bv9/0YWxkwrk45+cCYSpqSQK7o=",
+ "anh/l-nhiemtrung.webp": "H1cvdUb4aT6zerPVvYRq4K7qSvG38TiLS6PpwpH1ngU=",
+ "anh/l-phutuy.webp": "0NUFIpnYxeT1SxrLDCXO5jcSO1S6yiB1wc/wGSxpgcE=",
+ "anh/l-reco.webp": "FTRomxAPvThc1pDMpLrlSqFCnL6Z4wNPgLWg4pLA+KU=",
+ "anh/l-thankinhtoa.webp": "2Y7x3hFtkT4RBcKhthO8x2TdUj07RmeNEt6Ew+9toSA=",
+ "anh/l-truot.webp": "X5pQgQtiLMrvXlJh40KNbG0wph/Tv7TIFdiAHvHmsh8=",
+ "anh/l-tuycap.webp": "1Y9sDvzD5o75Xuuy+qNszS2LBckGJVEdh4lm+wxZWww=",
+ "anh/l-tuycotk.webp": "BYQfI+QDhOdQadd9XwyV2KoVcklRZBDFQrD3t2IAVW8=",
+ "anh/nhiemtrung.webp": "6vbl2tW50Zis6Aybl/42IFUy1qs1UCafKUcoQuWMdmo=",
+ "anh/re.webp": "yOdKJqNPZP5EcNgag6BTwedAW6phQK+pvncOIlh2SEc=",
+ "anh/reco.webp": "zLzklBLqv3zqpp4SQtVr+YWgPE2Dhlb+0IOoV6/6oCA=",
+ "anh/soc.webp": "WBMDyfubaeCrZjp0dX1ed9FZ//jthuN7Kx+R8WVIaJA=",
+ "anh/thoatvi.webp": "TMbGBw+tyLMugQVgc066oSNIZ1EGdYalVWYchURZUvY=",
+ "anh/truot.webp": "bIKC0A12LRgx+cvmPUX0NbTEmUAPu3f0izRGSnJgpSM=",
+ "anh/tuyco.webp": "HPjZ3HcfionHlswmzXrF9yFd6h3+oiP/oTR46T7fV4Y=",
+ "anh/u.webp": "F76p0khILi6uGCW/buYRgJHXqqna/bQe6CeocDqBGgA=",
+ "font/bv-l400.woff2": "A9G1ic/xcuGmcLNXPnMdM4C8Mm+Az4Ow01BOMYji4HQ=",
+ "font/bv-l600.woff2": "lQPewqfFMsgzHpYAvK/qKHpP0ghXO4Zo2Fq42N4YY8c=",
+ "font/bv-v400.woff2": "3AheL7o0FOXFvx5hcvkhqfgcWFmUak7T1jweRw2WqeI=",
+ "font/bv-v600.woff2": "l2WMb5o4TymjAFw9luKg0cgQGSz2iXkHHCkPWjd6n5k=",
+ "font/cm-l.woff2": "LzJFvAcbfkDDKclL8e9ZqQGGmvgqKQSTfiKjW+a9DBE=",
+ "font/cm-v.woff2": "8QOjHh9jBOVnC+j7l2WWAk63g9RNhsWHbFUbiXhGURc=",
+ "manifest.webmanifest": "+rQdlLzeKBLkrTNTqkARECTNtI6vzM7UTQxSSsn9mpE=",
+ "icon-180.png": "naJgg/rkDlwImplUa6m4ktiL33vdsVzWlQsh4/FYPwM=",
+ "icon-192.png": "SzCQhsIIMJJPaaCjx1fO1XwuNY0y86H39XCzOaZXAa4=",
+ "icon-512.png": "6GY0UOXUQT8D4h5MCGJlDZHK8USSEfmu6LvxiFV5/ic=",
+ "icon-mask.png": "bDNGi6ika6YHhNx5GQr0DcxDoSjAyp3pfV1xa7dSNkI="
+};
+const core=[
+ "style.css?v=18-b0834b",
+ "offline.js?v=18-b0834b",
+ "than.js?v=18-b0834b",
+ "tinh.js?v=18-b0834b",
+ "data.js?v=18-b0834b",
+ "hinh.js?v=18-b0834b",
+ "mo-hinh.js?v=18-b0834b",
+ "mo.js?v=18-b0834b",
+ "luudo.js?v=18-b0834b",
+ "khung.js?v=18-b0834b",
+ "giaodien.js?v=18-b0834b",
+ "benhly.js?v=18-b0834b",
+ "thuoc.js?v=18-b0834b",
+ "th41.js?v=18-b0834b",
+ "hoc.js?v=18-b0834b",
+ "app.js?v=18-b0834b",
+ "./"
+];
+const optional=[
+ "3d/co.bin?m=3",
+ "3d/da.bin?m=3",
+ "3d/diem.json?m=3",
+ "3d/duong.json?m=3",
+ "3d/khoanh.json?m=3",
+ "3d/nhom.json?m=3",
+ "3d/san-khau.min.js?m=3",
+ "3d/xuong.bin?m=3",
+ "anh/daulung.webp",
+ "anh/dongtac.webp",
+ "anh/duoi.webp",
+ "anh/hep.webp",
+ "anh/hoichung.webp",
+ "anh/l-bandau.webp",
+ "anh/l-ctco.webp",
+ "anh/l-daulung.webp",
+ "anh/l-dican.webp",
+ "anh/l-duoingua.webp",
+ "anh/l-gay.webp",
+ "anh/l-khapkhieng.webp",
+ "anh/l-nhiemtrung.webp",
+ "anh/l-phutuy.webp",
+ "anh/l-reco.webp",
+ "anh/l-thankinhtoa.webp",
+ "anh/l-truot.webp",
+ "anh/l-tuycap.webp",
+ "anh/l-tuycotk.webp",
+ "anh/nhiemtrung.webp",
+ "anh/re.webp",
+ "anh/reco.webp",
+ "anh/soc.webp",
+ "anh/thoatvi.webp",
+ "anh/truot.webp",
+ "anh/tuyco.webp",
+ "anh/u.webp",
+ "font/bv-l400.woff2",
+ "font/bv-l600.woff2",
+ "font/bv-v400.woff2",
+ "font/bv-v600.woff2",
+ "font/cm-l.woff2",
+ "font/cm-v.woff2",
+ "manifest.webmanifest",
+ "icon-180.png",
+ "icon-192.png",
+ "icon-512.png",
+ "icon-mask.png"
+];
+// Cache only allowlisted static assets for this deployment.
+const scope=self.registration.scope;
+const prefix='khamcs3@'+scope+'@';
+const cacheName=prefix+version+'-'+files['./'];
+const absolute=key=>new URL(key,scope).href;
+const map=new Map(Object.keys(files).map(k=>[absolute(k),k]));
+async function valid(key,response){
+  if(!response?.ok||response.redirected)return false;
+  const hash=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer());
+  return btoa(String.fromCharCode(...new Uint8Array(hash)))===files[key]
+}
+async function get(cache,key){
+  const res=await fetch(absolute(key),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)});
+  if(!await valid(key,res))throw Error('Unexpected resource '+key);
+  await cache.put(absolute(key),res.clone());return res
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(cacheName);
+  try{
+    const batch=await Promise.allSettled(core.map(k=>get(cache,k)));
+    if(batch.some(x=>x.status==='rejected'))throw Error('Incomplete core');
+    await Promise.allSettled(optional.map(k=>get(cache,k)))
+  }catch(err){await caches.delete(cacheName);throw err}
+  // Let open pages finish their current cases before switching versions.
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const k of await caches.keys())if((k.startsWith(prefix)||k.startsWith('khamcs-'))&&k!==cacheName)await caches.delete(k);
+  await self.clients.claim()
+})()));
+self.addEventListener('fetch',event=>{
+  const r=event.request;
+  if(r.method!=='GET')return;
+  const key=r.mode==='navigate'&&[scope,absolute('index.html')].includes(r.url.split(/[?#]/)[0])?'./':map.get(r.url);
+  if(!key)return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(cacheName);
+    const res=await cache.match(absolute(key));
+    if(res&&await valid(key,res))return res;
+    try{return await get(cache,key)}catch{
+      if(key!=='./')return Response.error();
+      return new Response('Ứng dụng thiếu tệp. Kết nối lại mạng và mở lại trang.',{status:503,headers:{'Content-Type':'text/plain;charset=utf-8'}})
+    }
+  })())
+});
+self.addEventListener('message',event=>{
+  if(event.data?.type!=='verify'||!event.ports[0])return;
+  event.waitUntil((async()=>{
+    const cache=await caches.open(cacheName);
+    const missing=[];
+    await Promise.all(Object.keys(files).map(async key=>{
+      try{
+        if(await valid(key,await cache.match(absolute(key))))return;
+        if(event.data.repair){await get(cache,key);return}
+      }catch{}
+      missing.push(key)
+    }));
+    event.ports[0].postMessage({version,core:!core.some(k=>missing.includes(k)),missing,count:map.size})
+  })())
+});
