@@ -26,7 +26,7 @@ const CachDung=(()=>{
     ['muc','Năm mục ở đáy màn hình','Cần gì thì vào đâu',()=>bg(null,[
       [lk('','Giải phẫu'),'Kéo thước để xem mỗi mức tủy, mỗi rễ chi phối vùng da, cơ, phản xạ nào'],
       [lk('tim','Định khu'),'Ghi dấu khám, app gợi ý chỗ tổn thương'],
-      [lk('diem','Thang điểm'),'Khám nhanh, ISNCSCI đầy đủ, mJOA'],
+      [lk('diem','Thang điểm'),'Khám nhanh, ISNCSCI đầy đủ, JOA'],
       [lk('benh','Hội chứng'),'Bài đọc từng bệnh, cách khám cơ và phản xạ'],
       [lk('phuluc','Hướng dẫn'),'Lưu đồ, đường mổ, thuốc, công cụ tính']]),'menu'],
     ['khu','Định khu từng bước','Màn hình dùng nhiều nhất',()=>hinhSo('tim','Màn hình Định khu có đánh số từ 1 đến 5',[
