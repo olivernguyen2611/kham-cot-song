@@ -738,3 +738,5 @@ html:has(.learnSheet[open]){overflow:hidden}
 
 /* Bốn tab Hướng dẫn: nút Tìm, Ca mới nằm bên phải (float) làm hẹp thanh tab, nên cho thanh xuống dòng riêng. */
 .mu .che{clear:both}
+.tungre>summary{min-height:44px;display:flex;align-items:center;color:var(--chinh);font-weight:600;cursor:pointer}
+.tungre>summary::before{content:'▸';margin-right:.5rem}.tungre[open]>summary::before{content:'▾'}
