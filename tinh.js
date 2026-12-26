@@ -50,18 +50,26 @@ function motLan(x){
 }
 function isncsci(x){
   const nt=[];
-  for(const b of ['R','L']){for(const k of MUC)for(const t of ['lt','pp'])if(x[b][t][k]==='NT')nt.push([x=>x[b][t],k,[0,2]]);
-    for(const k of COCHINH)if(x[b].m[k]==='NT')nt.push([x=>x[b].m,k,[0,3,5]])}
+  for(const b of ['R','L']){for(const k of MUC)for(const t of ['lt','pp'])if(x[b][t][k]==='NT')nt.push([x=>x[b][t],k,[0,1,2]]);
+    for(const k of COCHINH)if(x[b].m[k]==='NT')nt.push([x=>x[b].m,k,[0,1,3,5]])}
   for(const t of ['vac','dap'])if(x[t]==='NT')nt.push([x=>x,t,[false,true]]);
   const chep=()=>{const y={tienSu:x.tienSu,vac:x.vac,dap:x.dap};for(const b of ['R','L'])y[b]={lt:{...x[b].lt},pp:{...x[b].pp},m:{...x[b].m},phu:x[b].phu};return y};
   const chay=ch=>{const y=chep();nt.forEach(([o,k,v],j)=>o(y)[k]=v[ch(j)]);return motLan(y)};
-  const ds=[];
+  // Các lớp điểm tương đương cho phân loại: 1/2 và 3/4 vận động.
+  // Không lấy mẫu để chốt kết quả nếu vượt giới hạn tính tại giường.
+  const ds=[],n=nt.reduce((a,z)=>a*z[2].length,1),limited=n>4096;
   if(!nt.length)ds.push(motLan(x));
-  else if(nt.reduce((a,z)=>a*z[2].length,1)<=3000){const n=nt.reduce((a,z)=>a*z[2].length,1);for(let q=0;q<n;q++){let c=q;const ix=nt.map(z=>{const m=z[2].length,i=c%m;c=(c-i)/m;return i});ds.push(chay(j=>ix[j]))}}
-  else{const c=j=>nt[j][2].length-1;ds.push(chay(()=>0),chay(c));for(let q=0;q<nt.length;q++)ds.push(chay(j=>j<q?c(j):0),chay(j=>j<q?0:c(j)),chay(j=>j===q?c(j):0),chay(j=>j===q?0:c(j)))}
+  else if(!limited)for(let q=0;q<n;q++){let c=q;const ix=nt.map(z=>{const m=z[2].length,i=c%m;c=(c-i)/m;return i});ds.push(chay(j=>ix[j]))}
+  else ds.push(chay(()=>0),chay(j=>nt[j][2].length-1));
   const gop=f=>{const a=f(ds[0]);return ds.every(d=>f(d)===a)?a:'ND'};
   const r={nli:gop(d=>d.nli),ais:gop(d=>d.ais),hoanToan:gop(d=>d.hoanToan),nua:ds.length===1?ds[0].nua:null,nt:nt.length};
   for(const b of ['R','L'])r[b]={cg:gop(d=>d[b].cg),vd:gop(d=>d[b].vd),zc:gop(d=>d[b].zc),zv:gop(d=>d[b].zv)};
+  r.limited=limited;
+  if(limited){
+    // Hai biên chỉ dùng cho các mức tăng đơn điệu và tình trạng bảo tồn cùng.
+    r.ais='ND'; for(const b of ['R','L'])r[b].zc=r[b].zv='ND';
+  }
+  if(r.ais==='B'&&['R','L'].some(b=>r[b].vd==='ND'&&x[b].phu!==false))r.ais='ND';
   const tong=(o,ks)=>ks.some(k=>o[k]==='NT')?'ND':ks.reduce((a,k)=>a+o[k],0);
   r.diem={uer:tong(x.R.m,COCHINH.slice(0,5)),uel:tong(x.L.m,COCHINH.slice(0,5)),ler:tong(x.R.m,COCHINH.slice(5)),lel:tong(x.L.m,COCHINH.slice(5)),ltr:tong(x.R.lt,MUC),ltl:tong(x.L.lt,MUC),ppr:tong(x.R.pp,MUC),ppl:tong(x.L.pp,MUC)};
   return r;
@@ -100,14 +108,17 @@ function mucLienTuc(ds){const h=[...new Set(ds.map(vt))].sort((x,y)=>x-y),S1=vt(
 const vungCungBen=(d,b)=>{const v=[...d.da[b],...(d.dn?.[b]||[])];return v.some(x=>x==='S3'||x==='S4-5')&&mucLienTuc(v)===null}
 /* B1: chỉ tê một khoanh L2–S1 ở một bên, mới xuất hiện, cơ thắt đã xác nhận bình thường, không dấu nào khác: lưu ý, không báo khẩn.
    Tê từ S2 trở xuống, nặng dần, đột ngột hoặc có thêm bất kỳ dấu nào thì vẫn báo khẩn. */
-function chiTeMotRe(d){const B=['R','L'];if(d.bc!=='lung'||d.dienTien!=='moi'||d.chanThuong==='co'||d.tronAm!==true||d.tron.length||d.tuy.length||d.khoTho||d.hanhNao?.length||d.dauHaiBen)return false;
+const yeuDaGhi=d=>['4','4cn','le3'].includes(d.sucCo);
+function chiTeMotRe(d){
+  if(d.chanThuong!=='khong'||yeuDaGhi(d)||!coDoHoi(d).du||coDoHoi(d).co.length)return false;
+  const B=['R','L'];if(d.bc!=='lung'||d.dienTien!=='moi'||d.chanThuong==='co'||d.tronAm!==true||d.tron.length||d.tuy.length||d.khoTho||d.hanhNao?.length||d.dauHaiBen)return false;
   if(B.some(b=>Object.values(d.co[b]).includes('yeu')||Object.values(d.px[b]).some(v=>v==='giam'||v==='tang')||Object.values(d.sau?.[b]||{}).includes('mat')))return false;
   const v=B.map(b=>[...new Set([...d.da[b],...(d.dn?.[b]||[])])]);if(v.filter(x=>x.length).length!==1)return false;const k=v.flat();return k.length===1&&trongKhoang(k[0],'L2','S1')}
 // Cảnh báo được tính riêng, không phụ thuộc thứ tự gợi ý định khu.
 function canhBao(d){
   const co=[], B=['R','L'], moi=['moi','tang','dot'].includes(d.dienTien)
   const yeuBen=b=>Object.values(d.co[b]).includes('yeu')||Array.isArray(d.co[b])&&d.co[b].length>0
-  const yeu=B.some(yeuBen)
+  const yeu=B.some(yeuBen)||yeuDaGhi(d)
   const mat=B.some(b=>d.da[b].length||d.dn?.[b]?.length||Object.values(d.sau?.[b]||{}).includes('mat'))
   if(d.khoTho)co.push('Khó thở · Đánh giá đường thở và hô hấp ngay.')
   if(d.hanhNao?.length)co.push('Dấu hành não hoặc yếu cổ · Đánh giá hô hấp ngay, đo dung tích sống nhiều lần, chuẩn bị hỗ trợ thở. Nghĩ cả Guillain-Barré, tủy cổ cao, nhược cơ.')
@@ -127,10 +138,12 @@ function canhBao(d){
   else if(B.some(b=>{const v=[...d.da[b],...(d.dn?.[b]||[])];return v.some(x=>x==='S3'||x==='S4-5')})&&!(d.dienTien==='on'&&d.chanThuong!=='co'))
     co.push('Mức cảm giác kéo tới vùng cùng · Khám hậu môn (cảm giác S4–5, ấn sâu, co thắt chủ động) và chụp gồm cả nón tủy.')
   /* GD7: yếu rễ nặng hoặc nặng dần, chỉ khi đã chọn bệnh cảnh đau cổ, tay hoặc đau lưng, chân */
-  if((d.bc==='lung'||d.bc==='co')&&yeu&&(d.dienTien==='tang'||d.sucCo==='le3'&&d.dienTien!=='on'))
+  if((d.bc==='lung'||d.bc==='co')&&B.some(yeuBen)&&(d.dienTien==='tang'||d.sucCo==='le3'&&d.dienTien!=='on'))
     if(!coDoCo(d,'ut')&&!coDoCo(d,'nt'))co.push(d.tuy.length?'Yếu nặng hoặc nặng dần kèm dấu tủy · Cộng hưởng từ và hội chẩn ngoại khoa sớm, không chờ như bệnh rễ.':d.bc==='lung'?'Yếu rễ nặng hoặc nặng dần · Cộng hưởng từ và hội chẩn ngoại khoa sớm. Yếu từ 3/5 trở xuống: khuyên mổ trong 3 ngày (Kögl 2024, chứng cứ thấp).':'Yếu rễ nặng hoặc nặng dần · Cộng hưởng từ cổ và hội chẩn ngoại khoa sớm. Rễ cổ chưa có mốc giờ có chứng cứ.')
+  if(yeuDaGhi(d)&&!B.some(yeuBen)&&d.sucCo==='le3'&&!moi&&d.dienTien!=='on'&&d.chanThuong!=='co')
+    co.push('Yếu từ 3/5 trở xuống · Đánh giá ngay diễn tiến, bên yếu và nhóm cơ. Chưa đủ dữ kiện định khu.');
   /* B5: đau rễ hai bên, mất phản xạ gót hai bên mà chưa xác nhận cơ thắt */
-  if(d.bc==='lung'&&d.dauHaiBen&&!d.tronAm&&!d.tron.length&&B.every(b=>d.px[b].got==='giam'))
+  if(d.dauHaiBen&&!d.tronAm&&!d.tron.length&&B.every(b=>d.px[b].got==='giam'))
     co.push('Coi chừng đuôi ngựa · Đau rễ hai bên, giảm hoặc mất phản xạ gót hai bên. Hỏi và khám ngay cơ thắt (tiểu, đại tiện), cảm giác quanh hậu môn và vùng yên ngựa.')
   /* GD7: cờ đỏ toàn thân mức cần chụp sớm. Không có trường coDo thì không thêm gì */
   co.push(...canhBaoCoDo(d).gap)
@@ -140,14 +153,14 @@ function canhBao(d){
    d.coDo {ut:[],nt:[],gay:[],kdh:[]} dấu đã chọn. d.coDoAm {ut:true…} đã hỏi, không có. Ô trống không phải âm tính. */
 const CODO={
  ut:{t:'Ung thư',ds:{tsut:'Tiền sử ung thư (nhất là vú, tiền liệt tuyến, phổi, thận, tuyến giáp)',sut:'Sụt cân không giải thích (khoảng 5% trong 6 tháng)',dem:'Đau ban đêm làm mất ngủ, đau nặng dần, đau khi nằm',dai:'Đau ngực dạng đai'}},
- nt:{t:'Nhiễm trùng',ds:{sot:'Sốt',ucmd:'Ức chế miễn dịch (đái tháo đường, HIV, corticoid kéo dài, rượu)',tc:'Tiêm chích',tt:'Mới thủ thuật hoặc mổ cột sống',lao:'Tiếp xúc lao',nth:'Nhiễm trùng huyết hoặc viêm nội tâm mạc gần đây'}},
+ nt:{t:'Nhiễm trùng',ds:{sot:'Sốt',ucmd:'Ức chế miễn dịch (đái tháo đường, HIV, corticoid kéo dài, rượu)',tc:'Tiêm chích',tt:'Mới thủ thuật hoặc mổ cột sống',lao:'Tiếp xúc lao',nth:'Nhiễm trùng huyết hoặc viêm nội tâm mạc gần đây',sepsis:'Đang nghi nhiễm trùng huyết hoặc huyết động không ổn trong bối cảnh nhiễm trùng'}},
  gay:{t:'Gãy không chấn thương',ds:{lx:'Loãng xương hoặc đã gãy do loãng xương',cort:'Corticoid kéo dài',dotngot:'Đau đột ngột sau động tác nhẹ (ho, cúi)',an:'Ấn đau đường giữa, biến dạng'}},
  kdh:{t:'Đau không điển hình',ds:{nam:'Đau không đỡ khi nằm',ho:'Đau tăng khi ho, rặn',khu:'Ấn đau khu trú',khac:'Đau khác hẳn những lần trước'}}};
 const coDoCo=(d,g)=>(d.coDo?.[g]||[]).length>0;
 /* số nhóm đã hỏi: có dấu, hoặc đã tick “Đã hỏi, không có” */
 function coDoHoi(d){const ks=Object.keys(CODO),da=ks.filter(g=>coDoCo(d,g)||d.coDoAm?.[g]===true);return{da:da.length,tong:ks.length,du:da.length===ks.length,co:ks.filter(g=>coDoCo(d,g))}}
 const LAO='Tiếp xúc lao · Nghĩ lao cột sống: gửi xét nghiệm lao trên bệnh phẩm (nhuộm, nuôi cấy, sinh học phân tử, mô bệnh học), chụp phổi.';
-const coDauTK=d=>['R','L'].some(b=>Object.values(d.co?.[b]||{}).includes('yeu')||d.da?.[b]?.length||d.dn?.[b]?.length)||(d.tuy||[]).length>0||(d.tron||[]).length>0;
+const coDauTK=d=>yeuDaGhi(d)||['R','L'].some(b=>Object.values(d.sau?.[b]||{}).includes('mat'))||['R','L'].some(b=>Object.values(d.co?.[b]||{}).includes('yeu')||d.da?.[b]?.length||d.dn?.[b]?.length)||(d.tuy||[]).length>0||(d.tron||[]).length>0;
 /* gap: cần chụp sớm (vào thanh cảnh báo). luu: một cờ đơn lẻ, cần lưu ý. Từng cờ đơn lẻ ít giá trị, trừ tiền sử ung thư. */
 function canhBaoCoDo(d){const gap=[],luu=[];if(!d.coDo)return{gap,luu};
   const c=g=>d.coDo[g]||[],tk=coDauTK(d),tang=['moi','tang','dot'].includes(d.dienTien);
@@ -155,8 +168,9 @@ function canhBaoCoDo(d){const gap=[],luu=[];if(!d.coDo)return{gap,luu};
   else if(c('ut').length&&(tk||c('ut').length>1||coDoCo(d,'kdh')))gap.push('Nghi bệnh ác tính cột sống · Nhiều dấu gợi ý ung thư'+(tk?' kèm dấu thần kinh: cộng hưởng từ trong 24 giờ.':': cộng hưởng từ toàn cột sống trong 1 tuần, tìm nguyên phát.'));
   else if(c('ut').length)luu.push('Một 🚩 ung thư · Hỏi kỹ tiền sử ung thư, sụt cân. Thêm dấu khác thì chụp cộng hưởng từ sớm.');
   if(c('nt').length){const khongSot=c('nt').includes('sot')?'':' Không sốt không làm yên tâm: sốt vắng ở khoảng một nửa số ca.';
-    if(tk)gap.push('Nghi nhiễm trùng cột sống kèm dấu thần kinh · Cấy máu 2 bộ rồi dùng kháng sinh ngay, hội chẩn mổ cấp cứu, cộng hưởng từ cả cột sống có tiêm thuốc.'+khongSot);
-    else if(c('nt').includes('nth'))gap.push('Nghi nhiễm trùng cột sống, có nhiễm trùng huyết · Cấy máu 2 bộ rồi dùng kháng sinh ngay, cộng hưởng từ cột sống.');
+    if(c('nt').includes('sepsis'))gap.push('Nghi nhiễm trùng cột sống kèm nhiễm trùng huyết hoặc huyết động không ổn · Kích hoạt xử trí cấp cứu ngay theo phác đồ cơ sở. Không chờ sinh thiết. Đánh giá thần kinh và hội chẩn khẩn.');
+    else if(tk)gap.push('Nghi nhiễm trùng cột sống kèm dấu thần kinh · Cấy máu 2 bộ rồi dùng kháng sinh ngay, hội chẩn mổ cấp cứu, cộng hưởng từ cả cột sống có tiêm thuốc.'+khongSot);
+    else if(c('nt').includes('nth'))gap.push('Nghi nhiễm trùng cột sống · Xác minh tình trạng nhiễm trùng hiện tại, huyết động và thần kinh ngay. Tiền sử gần đây không xác nhận nhiễm trùng huyết đang diễn ra.');
     else if(c('nt').includes('sot')||tang||c('nt').length>1)gap.push('Nghi nhiễm trùng cột sống · Cấy máu 2 bộ, tốc độ lắng, CRP, cộng hưởng từ cột sống. Thần kinh bình thường, huyết động ổn: có thể hoãn kháng sinh tới khi có bệnh phẩm.'+khongSot);
     else luu.push('Một 🚩 nhiễm trùng · Hỏi sốt, đau tăng dần, đo CRP.'+khongSot)}
   if(c('nt').includes('lao')&&(c('nt').length>1||c('ut').includes('sut')||tang||tk))luu.push(LAO);
@@ -170,19 +184,21 @@ const DIARE={L3:'Nghĩ thoát vị L2–3 cạnh trung tâm hoặc L3–4 ngoài
 const TENNP={las:'Lasègue',lasc:'Lasègue chéo',cdui:'Căng thần kinh đùi',spur:'Spurling',dtay:'Đặt tay lên đầu'};
 function benhCanh(d,r){const B=['R','L'];if(!d.bc||d.bc==='ct')return[];
   const out=[],H=coDoHoi(d),cb=canhBaoCoDo(d),c=g=>d.coDo?.[g]||[],tk=coDauTK(d),np=d.np||{};
-  const tronOK=d.tronAm===true&&!(d.tron||[]).length,coCo=H.co.length>0,yeuNang=d.sucCo==='4cn'||d.sucCo==='le3',cam=!r.alerts.length&&!coCo&&H.du&&(d.bc!=='lung'||tronOK)&&!yeuNang;
+  const tronOK=d.tronAm===true&&!(d.tron||[]).length&&!B.some(b=>vungCungBen(d,b)),coCo=H.co.length>0,yeuNang=d.sucCo==='4cn'||d.sucCo==='le3',cam=d.chanThuong==='khong'&&!r.alerts.length&&!r.kq.some(x=>x.gap)&&!coCo&&H.du&&(d.bc!=='lung'||tronOK)&&!yeuNang;
   const npDuong=(k,b)=>np[k]?.[b]==='duong';
+  if(d.chanThuong==='co')return [{muc:'thieu',t:'Có chấn thương gần đây',v:['Đánh giá chấn thương trước khi áp dụng lưu đồ bệnh lý không chấn thương.'],kh:[],lk:[['Đánh giá chấn thương','#/luudo/bandau']]}];
+  if(d.chanThuong!=='khong')out.push({muc:'thieu',t:'Chưa rõ chấn thương gần đây',v:['Chọn Có hoặc Không sau khi khai thác.'],kh:[],lk:[]});
   /* 1. thẻ do cờ đỏ */
   const utGap=cb.gap.some(x=>/di căn|ác tính/.test(x)),ntGap=cb.gap.some(x=>/nhiễm trùng/.test(x)),lao=c('nt').includes('lao')?[LAO.split(' · ')[1]]:[]; // thẻ dùng cùng ngưỡng với cảnh báo
   if(coDoCo(d,'ut')&&!utGap)out.push({muc:'luu',t:'Một 🚩 ung thư, cần hỏi kỹ',v:['Hỏi tiền sử ung thư, sụt cân, đau đêm. Thêm một dấu khác thì chụp cộng hưởng từ sớm.'],kh:c('ut').map(k=>CODO.ut.ds[k]),lk:[['Lưu đồ nghi di căn','#/luudo/dican']]});
-  else if(coDoCo(d,'ut'))out.push({muc:'gap',t:tk?'Cần đánh giá khẩn · Nghi ép tủy do di căn':'Nghi di căn cột sống',v:[tk?'Chụp cộng hưởng từ toàn cột sống trong 24 giờ, liên hệ ngay bác sĩ ung bướu. Có dấu thần kinh: dexamethasone theo lưu đồ.':'Cộng hưởng từ toàn cột sống trong 1 tuần. Hỏi ý kiến bác sĩ ung bướu trong 24 giờ: bác sĩ ung bướu trực hoặc khoa ung bướu tại cơ sở, không có thì liên hệ tuyến có ung bướu và xạ trị.'],kh:c('ut').map(k=>CODO.ut.ds[k]),lk:[['Lưu đồ nghi di căn','#/luudo/dican']]});
+  else if(coDoCo(d,'ut'))out.push({muc:'gap',t:tk?'Cần đánh giá khẩn · Nghi ép tủy do di căn':'Nghi di căn cột sống',v:[tk?'Chụp cộng hưởng từ toàn cột sống trong 24 giờ, liên hệ ngay bác sĩ ung bướu. Có dấu thần kinh: dexamethasone theo lưu đồ, soát chống chỉ định trước.':'Cộng hưởng từ toàn cột sống trong 1 tuần. Hỏi ý kiến bác sĩ ung bướu trong 24 giờ: bác sĩ ung bướu trực hoặc khoa ung bướu tại cơ sở, không có thì liên hệ tuyến có ung bướu và xạ trị.'],kh:c('ut').map(k=>CODO.ut.ds[k]),lk:[['Lưu đồ nghi di căn','#/luudo/dican']]});
   if(coDoCo(d,'nt')&&!ntGap)out.push({muc:'luu',t:'Một 🚩 nhiễm trùng, cần hỏi kỹ',v:['Hỏi sốt, đau tăng dần, đo CRP. Không sốt không làm yên tâm: sốt vắng ở khoảng một nửa số ca.',...lao],kh:c('nt').map(k=>CODO.nt.ds[k]),lk:[['Lưu đồ nghi nhiễm trùng','#/luudo/nhiemtrung']]});
-  else if(coDoCo(d,'nt'))out.push({muc:'gap',t:'Nghi nhiễm trùng cột sống',v:[tk?'Có dấu thần kinh: cấy máu 2 bộ rồi dùng kháng sinh ngay, hội chẩn mổ cấp cứu.':'Cấy máu 2 bộ, tốc độ lắng, CRP, cộng hưởng từ cột sống. Sinh thiết dưới hướng dẫn hình ảnh nếu cấy máu chưa ra vi khuẩn.',...(c('nt').includes('sot')?[]:['Không sốt không làm yên tâm: sốt vắng ở khoảng một nửa số ca.']),...lao],kh:c('nt').map(k=>CODO.nt.ds[k]),lk:[['Lưu đồ nghi nhiễm trùng','#/luudo/nhiemtrung']]});
+  else if(coDoCo(d,'nt'))out.push({muc:'gap',t:'Nghi nhiễm trùng cột sống',v:['Đối chiếu cảnh báo ở đầu trang và chọn nhánh theo tình trạng hiện tại.',...lao],kh:c('nt').map(k=>CODO.nt.ds[k]),lk:[['Lưu đồ nghi nhiễm trùng','#/luudo/nhiemtrung']]});
   if(coDoCo(d,'gay'))out.push({muc:tk?'gap':'luu',t:'🚩 gãy không chấn thương',v:['Nghĩ gãy do loãng xương. Chụp phim thẳng, nghiêng (đứng nếu được), cộng hưởng từ ngực, thắt lưng có STIR. Phân loại OF và điểm OF. Không dùng TLICS, TL AOSIS cho gãy do loãng xương.'],kh:c('gay').map(k=>CODO.gay.ds[k]),lk:[['Công cụ tính điểm OF','#/diemgay/of'],['Lưu đồ đau lưng','#/luudo/daulung']]});
   if(coDoCo(d,'kdh')&&!coDoCo(d,'ut'))out.push({muc:'luu',t:'Đau không điển hình',v:['Đi cùng 🚩 khác thì nghĩ bệnh lý nặng. Khám lại, hỏi đủ bốn nhóm 🚩.'],kh:c('kdh').map(k=>CODO.kdh.ds[k]),lk:[]});
   /* 2. đau rễ hai bên hoặc luân phiên: giữ ưu tiên đuôi ngựa */
-  if(d.bc==='lung'&&d.dauHaiBen){if((d.tron||[]).length)out.push({muc:'gap',t:'Đau rễ hai bên kèm dấu cơ thắt · Nghi đuôi ngựa',v:['Chụp cộng hưởng từ cấp cứu, trong 4 giờ từ lúc yêu cầu. Đo nước tiểu tồn lưu.'],kh:['Đau rễ hai bên hoặc luân phiên'],lk:[['Lưu đồ nghi đuôi ngựa','#/luudo/duoingua']]});
-    else out.push({muc:'luu',t:'Đau rễ hai bên hoặc luân phiên · Coi chừng đuôi ngựa',v:[tronOK?'Chưa có dấu báo động khác: khám chuyên khoa cột sống trong 2 tuần. Dặn rõ dấu báo động, vì đuôi ngựa có thể xuất hiện sau.':'Hỏi và khám ngay cơ thắt, cảm giác quanh hậu môn, vùng yên ngựa. Không có dấu nào: khám chuyên khoa cột sống trong 2 tuần, dặn dấu báo động.'],kh:['Đau rễ hai bên hoặc luân phiên',...(tronOK?['Đã xác nhận cơ thắt']:[])],lk:[['Lưu đồ nghi đuôi ngựa','#/luudo/duoingua']]})}
+  if(d.bc==='lung'&&d.dauHaiBen){if((d.tron||[]).length||B.some(b=>vungCungBen(d,b)))out.push({muc:'gap',t:'Đau rễ hai bên kèm dấu vùng cùng · Nghi đuôi ngựa',v:['Chụp cộng hưởng từ cấp cứu, trong 4 giờ từ lúc yêu cầu. Đo nước tiểu tồn lưu.'],kh:['Đau rễ hai bên hoặc luân phiên'],lk:[['Lưu đồ nghi đuôi ngựa','#/luudo/duoingua']]});
+    else if(!r.alerts.length)out.push({muc:'luu',t:'Đau rễ hai bên hoặc luân phiên · Coi chừng đuôi ngựa',v:[tronOK?'Chưa có dấu báo động khác: khám chuyên khoa cột sống trong 2 tuần. Dặn rõ dấu báo động, vì đuôi ngựa có thể xuất hiện sau.':'Hỏi và khám ngay cơ thắt, cảm giác quanh hậu môn, vùng yên ngựa. Không có dấu nào: khám chuyên khoa cột sống trong 2 tuần, dặn dấu báo động.'],kh:['Đau rễ hai bên hoặc luân phiên',...(tronOK?['Đã xác nhận cơ thắt']:[])],lk:[['Lưu đồ nghi đuôi ngựa','#/luudo/duoingua']]})}
   /* 3. khập khiễng: không kết luận hẹp ống sống khi chưa khám mạch */
   if(d.bc==='lung'&&((d.dauTang||[]).includes('di')||d.khapCo)){const K=d.khap||{},M=d.mach||{R:{},L:{}},m=[M.R?.mu,M.R?.cs,M.L?.mu,M.L?.cs];
     const tkK=K.cui==='co'||K.xe==='co'||K.vitri==='tren'||K.dungyen==='khong',mm=K.dungyen==='co'||K.vitri==='bap',ben=K.vitri==='ben';
@@ -198,7 +214,7 @@ function benhCanh(d,r){const B=['R','L'];if(!d.bc||d.bc==='ct')return[];
     out.push(a<=.9?{muc:'goi',t:`ABI ${s}: bệnh động mạch ngoại biên`,v:['Gửi chuyên khoa mạch máu. Khập khiễng có kiểu thần kinh thì có thể có cả hẹp ống sống.'],kh:[],lk:[]}:a<1?{muc:'goi',t:`ABI ${s}: ranh giới`,v:['Có triệu chứng khi gắng sức: đo ABI sau gắng sức. Giảm sau gắng sức thì gửi mạch máu.'],kh:[],lk:[]}:a<=1.4?{muc:'goi',t:`ABI ${s}: bình thường`,v:['Vẫn nghi mạch máu thì đo ABI sau gắng sức.'],kh:[],lk:[]}:{muc:'goi',t:`ABI ${s}: động mạch không ép được`,v:['Không tin ABI. Đo chỉ số ngón chân cánh tay, từ 0,70 trở xuống là bệnh.'],kh:[],lk:[]})}
   /* 5. yếu 4/5 làm giảm chức năng (Kögl 2024) */
   const yeu=B.some(b=>Object.values(d.co?.[b]||{}).includes('yeu'));
-  if(d.bc==='lung'&&yeu&&d.sucCo==='4cn'&&!r.alerts.length)out.push({muc:'goi',t:'Yếu 4/5 làm giảm chức năng · Cân nhắc mổ sớm',v:['Cộng hưởng từ và hội chẩn ngoại khoa, cân nhắc mổ sớm, khoảng trong 8 ngày (Kögl 2024, số liệu sổ bệnh, chứng cứ thấp).'],kh:['Yếu 4/5, ảnh hưởng chức năng'],lk:[['Lưu đồ thần kinh tọa','#/luudo/thankinhtoa']]});
+  if(d.bc==='lung'&&d.chanThuong==='khong'&&yeu&&d.sucCo==='4cn'&&!coCo&&H.du&&tronOK&&!r.alerts.length)out.push({muc:'goi',t:'Yếu 4/5 làm giảm chức năng · Cân nhắc mổ sớm',v:['Cộng hưởng từ và hội chẩn ngoại khoa, cân nhắc mổ sớm, khoảng trong 8 ngày (Kögl 2024, số liệu sổ bệnh, chứng cứ thấp).'],kh:['Yếu 4/5, ảnh hưởng chức năng'],lk:[['Lưu đồ thần kinh tọa','#/luudo/thankinhtoa']]});
   /* 6. dấu tủy khi đau cổ, tay */
   /* rễ: lấy từ định khu. Định khu chưa ra rễ mà chỉ có tê đúng một khoanh chi ở một bên, không yếu, không giảm phản xạ: dùng khoanh đó để nói về bệnh cảnh, không đổi định khu */
   let re=r.kq.find(x=>x.loai==='re');
@@ -206,12 +222,12 @@ function benhCanh(d,r){const B=['R','L'];if(!d.bc||d.bc==='ct')return[];
     const sach=x=>!Object.values(d.co?.[x]||{}).includes('yeu')&&!Object.values(d.px?.[x]||{}).some(v=>v==='giam'||v==='tang');
     if(ks.length===1&&(trongKhoang(ks[0],'C5','D1')||trongKhoang(ks[0],'L2','S1'))&&sach(b)&&sach(kia)&&!(d.da?.[kia]||[]).length&&!(d.dn?.[kia]||[]).length&&!(d.tuy||[]).length){re={loai:'re',b,k:ks[0],kh:['Tê vùng '+ks[0]],gia:true};break}}}
   const reCo=re&&trongKhoang(re.k,'C5','D1'),reLung=re&&trongKhoang(re.k,'L2','S1'),tuyDau=(d.tuy||[]).length>0;
-  if(d.bc==='co'&&tuyDau)out.push({muc:'goi',t:(reCo||B.some(b=>['vai','kg','cd','kd','nd','ng','nx'].some(k=>d.co?.[b]?.[k]==='yeu')))?'Bệnh rễ kèm bệnh lý tủy cổ':'Có dấu tủy: nghĩ bệnh lý tủy cổ',v:['Chấm mJOA. Vừa và nặng: khuyên mổ. Nhẹ: mổ hoặc tập phục hồi có giám sát.'],kh:d.tuy.map(k=>({hoffmann:'Hoffmann',babinski:'Babinski',clonus:'Rung giật',dang:'Đi loạng choạng, tay vụng'})[k]),lk:[['Chấm mJOA','#/diem/mjoa'],['Lưu đồ bệnh lý tủy cổ','#/luudo/tuycotk']]});
+  if(d.bc==='co'&&tuyDau&&d.chanThuong==='khong')out.push({muc:'goi',t:(reCo||B.some(b=>['vai','kg','cd','kd','nd','ng','nx'].some(k=>d.co?.[b]?.[k]==='yeu')))?'Bệnh rễ kèm bệnh lý tủy cổ':'Có dấu tủy: nghĩ bệnh lý tủy cổ',v:['Chấm mJOA. Vừa và nặng: khuyên mổ. Nhẹ: mổ hoặc tập phục hồi có giám sát.'],kh:d.tuy.map(k=>({hoffmann:'Hoffmann',babinski:'Babinski',clonus:'Rung giật',dang:'Đi loạng choạng, tay vụng'})[k]),lk:[['Chấm mJOA','#/diem/mjoa'],['Lưu đồ bệnh lý tủy cổ','#/luudo/tuycotk']]});
   /* 7. đau rễ một bên */
   /* chỉ có tê, không nghiệm pháp căng rễ dương cùng bên: chưa đủ để gán rễ */
-  const chiTe=re&&!re.kh.some(t=>!/^Tê |^Mất đau/.test(t))&&!['las','lasc','cdui','spur'].some(k=>npDuong(k,re.b));
+  const chiTe=re&&!yeuDaGhi(d)&&!tuyDau&&!re.kh.some(t=>!/^Tê |^Mất đau/.test(t))&&!['las','lasc','cdui','spur'].some(k=>npDuong(k,re.b));
   if(re&&chiTe&&((d.bc==='lung'&&reLung)||(d.bc==='co'&&reCo))){const nh=(typeof RE!=='undefined'&&RE[re.k]?.nham)||[];
-    out.push({muc:'goi',t:'Chỉ có tê, chưa đủ để gán rễ '+re.k,v:['Sức cơ và phản xạ chưa có bất thường. Nghĩ thêm dây thần kinh ngoại biên trước khi gán rễ.',...nh.slice(0,2)],kh:re.kh,lk:[]})}
+    out.push({muc:'goi',t:'Chỉ có tê, chưa đủ để gán rễ '+re.k,v:['Kiểm tra sức cơ và phản xạ từng bên. Ô trống không xác nhận bình thường. Nghĩ thêm dây thần kinh ngoại biên trước khi gán rễ.',...nh.slice(0,2)],kh:re.kh,lk:[]})}
   else if(re&&!d.dauHaiBen&&((d.bc==='lung'&&reLung)||(d.bc==='co'&&reCo&&!tuyDau))){
     const ten=`${re.k} ${TENBEN[re.b]}`,lung=d.bc==='lung',v=[],kh=[`Định khu rễ ${ten}`];
     if(lung&&DIARE[re.k])v.push(DIARE[re.k]+'.');
@@ -227,11 +243,12 @@ function benhCanh(d,r){const B=['R','L'];if(!d.bc||d.bc==='ct')return[];
   else if(d.bc==='lung'&&!r.n&&!d.dauHaiBen&&!((d.dauTang||[]).includes('di')||d.khapCo)&&cam)
     out.push({muc:'lanh',t:d.dauTroi==='chan'?'Đau chân trội, chưa thấy dấu rễ khi khám':'Đau thắt lưng không đặc hiệu',v:[d.dauTroi==='chan'?'Khám đủ 4 rễ hai bên và Lasègue. Không chụp thường quy, chỉ chụp khi kết quả có thể đổi hướng xử trí.':'Không chụp thường quy, chỉ chụp khi kết quả có thể đổi hướng xử trí. Tập luyện, giữ hoạt động. Cân nhắc NSAID uống. Paracetamol: Bộ Y tế 2014 cho dùng, tối đa 4 g mỗi ngày. NICE không khuyên dùng đơn độc.','Dặn quay lại ngay khi yếu chân, rối loạn tiểu, tê vùng yên ngựa, sốt.'],kh:['Đã hỏi đủ bốn nhóm 🚩, không có','Đã xác nhận cơ thắt, vùng yên ngựa','Chưa ghi dấu thần kinh bất thường'],lk:[['Bài đau thắt lưng','#/benh/daulung'],['Lưu đồ đau lưng','#/luudo/daulung']]});
   /* 8b. đau lưng ngực: không có nhãn lành tính, vì đoạn này hay gặp bệnh nặng */
-  if(d.bc==='nguc'&&!r.alerts.length&&H.du&&!coCo)out.push({muc:'goi',t:'Đau lưng ngực, chưa thấy 🚩',v:['Thử mức cảm giác ở thân, sức cơ hai chân, Babinski. Nghĩ cả nguyên nhân ngoài cột sống: tim, động mạch chủ, phổi, zona.','Đau kéo dài, tăng dần hoặc về đêm: chụp cộng hưởng từ cột sống ngực, nghĩ lao, di căn, gãy lún.'],kh:['Đã hỏi đủ bốn nhóm 🚩, không có'],lk:[['Lưu đồ đau lưng','#/luudo/daulung']]});
+  if(d.bc==='nguc'&&d.chanThuong==='khong'&&!r.alerts.length&&H.du&&!coCo)out.push({muc:'goi',t:'Đau lưng ngực, chưa thấy 🚩',v:['Thử mức cảm giác ở thân, sức cơ hai chân, Babinski. Nghĩ cả nguyên nhân ngoài cột sống: tim, động mạch chủ, phổi, zona.','Đau kéo dài, tăng dần hoặc về đêm: chụp cộng hưởng từ cột sống ngực, nghĩ lao, di căn, gãy lún.'],kh:['Đã hỏi đủ bốn nhóm 🚩, không có'],lk:[['Lưu đồ đau lưng','#/luudo/daulung']]});
   /* 9. chưa hỏi cờ đỏ: đứng ở vị trí nhãn bệnh cảnh */
   if(!H.du)out.push({muc:'thieu',t:'Chưa hỏi 🚩 toàn thân',v:[`Đã hỏi ${H.da}/${H.tong} nhóm. Hỏi đủ bốn nhóm trước khi nghĩ tới bệnh lành tính.`],kh:[],lk:[]});
   else if(d.bc==='lung'&&!tronOK&&!(d.tron||[]).length&&!coCo)out.push({muc:'thieu',t:'Chưa xác nhận hỏi và khám cơ thắt (tiểu, đại tiện)',v:['Hỏi buồn tiểu, dòng tiểu, cảm giác khi lau hậu môn. Khám cảm giác quanh hậu môn và vùng yên ngựa.'],kh:[],lk:[]});
-  const thu={gap:0,thieu:1,luu:2,goi:3,lanh:4};return out.sort((a,b)=>thu[a.muc]-thu[b.muc])}
+  const thu={gap:0,thieu:1,luu:2,goi:3,lanh:4};
+  return out.filter(x=>!r.alerts.length||!['goi','lanh'].includes(x.muc)).sort((a,b)=>thu[a.muc]-thu[b.muc])}
 /* ---------- GD7: thang điểm ---------- */
 /* Meyerding theo phần trăm trượt. Đúng ngưỡng thì thuộc độ thấp hơn (quy ước của app) */
 const meyerding=p=>!(p>=0)?null:p<=25?'I':p<=50?'II':p<=75?'III':p<=100?'IV':'V';
@@ -368,8 +385,9 @@ function timMuc(d){
   }else if(!manh&&!daDay&&(tron||haiChan)){
     /* mạn ổn định, không chấn thương, ĐÃ XÁC NHẬN hỏi và khám không có dấu cơ tròn, không cảnh báo khác: không tự gán khẩn.
        Ô cơ tròn để trống không được coi là âm tính. */
-    const tronAm=d.tronAm===true&&!tron,manOn=d.dienTien==='on'&&d.chanThuong!=='co'&&tronAm&&!alerts.length;
-    const y={loai:'duoi',som:!tron,kh:[],kg:[],gap:!manOn,manOn};
+    const tronAm=d.tronAm===true&&!tron,manOn=d.dienTien==='on'&&d.chanThuong==='khong'&&tronAm&&!alerts.length;
+    const canHoiCung=!tron&&!tronAm&&d.dienTien==='on'&&d.chanThuong==='khong'&&!alerts.length;
+    const y={loai:'duoi',som:!tron,kh:[],kg:[],gap:!manOn,manOn,canHoiCung};
     y.don=n===1&&d.tron.length===1&&bt;                                   // chỉ bí tiểu, không dấu nào khác
     y.dui=bi(x=>x.loai==='co'&&['hg','kh','gd'].includes(x.k))||B.some(b=>hop[b].includes(vt('L2'))&&hop[b].length>5);
     /* mọi dấu ở chân hai bên cùng hợp một rễ thì gọi tên rễ và đĩa */

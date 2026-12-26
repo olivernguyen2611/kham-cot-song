@@ -500,3 +500,241 @@ select.an{width:1px!important;height:1px!important;min-height:0!important;paddin
 @media(max-height:540px){.h3-san{max-height:76svh}}
 @media(max-width:26rem){div.gd-bc{gap:.4rem}div.gd-bc button{font-size:.75rem}}
 .gd-camh{color:var(--son)}.gd-don{margin-top:.3rem}.gd-donkq{margin-top:.8rem;display:grid;gap:.7rem}
+
+/* P2 – thao tác nhanh khi khám */
+.san-dau .lookup{margin-left:auto}
+.mu .lookup{float:right;margin:-.25rem 0 0 .5rem}
+.lookup{min-width:44px;justify-content:center}
+.fast,.missing,.examBar,.shortcut header{display:flex;align-items:center;gap:.45rem}
+.fast{margin:.7rem 0}
+.fast button,.missing button,.examBar>button:not(.tomtat){
+  border:1px solid var(--ke);border-radius:.85rem;min-height:44px;
+  background:var(--mat);color:var(--chinh);font-weight:600;font-size:.88rem;padding:.4rem .6rem
+}
+.fast button{flex:1 0 auto;color:var(--son);border-color:color-mix(in srgb,var(--son) 38%,transparent)}
+.fast button[aria-pressed=true]{background:var(--nson);box-shadow:inset 0 0 0 1px var(--son)}
+.fast button[aria-pressed=true]::before{content:'✓ '}
+.fast+div.gd-bc{margin-top:.75rem}
+.missing{flex-wrap:wrap;margin:.6rem 0 1rem;color:var(--phu);font-size:.86rem}
+.missing:empty{display:none}
+.examBar>button:not(.tomtat){background:#ffffff12;color:var(--su);border-color:#ffffff40;flex:none;min-width:44px}
+.examBar .tomtat{flex:1;flex-direction:column;gap:0;justify-content:center;align-items:flex-start;min-width:0;overflow-wrap:anywhere}
+.examBar .tomtat b{font-size:1rem}
+.examBar .tomtat span{font-size:.79rem}
+.examBar .tomtat.gapm{border-left:3px solid #ffad96;padding-left:.6rem}
+.examBar button.up{font-size:1.25rem}
+.shortcut[open]{display:flex;flex-direction:column;gap:.7rem}
+.shortcut header{justify-content:space-between}
+.shortcut header h2{margin:0}
+.shortcut header button{width:auto;margin:0;min-height:44px}
+.shortcut input{border:1px solid var(--chinh);font:inherit;font-size:max(1rem,16px);padding:.7rem;background:var(--mat);color:var(--muc);border-radius:.75rem;width:100%}
+.hits,.jumpList{overflow:auto;overscroll-behavior:contain}
+.hits{height:48dvh}
+.hits a{display:block;text-decoration:none;padding:.6rem .35rem;border-bottom:1px solid var(--ke)}
+.hits small{display:block;color:var(--phu)}
+.hits a:is(:focus,:hover){background:var(--nhat)}
+.jumpList{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.jumpList button{margin:0;padding:.65rem;font-size:.94rem}
+.jumpList button:first-child{color:var(--son);background:var(--nson)}
+.nd :is(section[data-t],.gd-context .tc-o,.gd-codo,.gd-bc,.urgent,#kqt,.gd-alert){scroll-margin-top:3.6rem}
+@media(max-width:999px){
+  .san.thap:has(.tabt){height:clamp(19rem,49svh,30rem)}
+  .gd-compact .san.thap:has(.tabt){height:auto}
+  .tabt button{min-height:42px}
+  .cosan:has(.examBar){padding-bottom:calc(var(--nav) + 6rem + env(safe-area-inset-bottom))}
+}
+@media(max-width:365px){
+  .lookup span{display:none}
+  .fast button,.examBar>button:not(.tomtat){padding:.3rem;font-size:.8rem}
+  .examBar .tomtat b{font-size:.91rem}
+}
+.urgent p{margin:.4rem 0}
+.fast button[aria-pressed=false]::before{content:'+ ';font-weight:400}
+.fast button{padding-inline:.35rem}
+@media(max-height:640px) and (max-width:999px){
+  .san.thap:has(.tabt){height:17.5rem}
+  .gd-compact .san.thap:has(.tabt){height:auto}
+  .nd:has(.fast) .be{min-height:2.3rem}
+}
+.zoomBody{display:none}
+.nd>.gd-tang{padding:0}
+.gd-tang summary{cursor:pointer;min-height:44px;padding:.7rem 0;color:var(--chinh);font-weight:600}
+.gd-tang summary span{color:var(--phu);font-weight:400}
+@media(max-width:999px){
+  .zoomBody{display:block;flex:none;border:0;background:transparent;color:var(--chinh);font-size:.82rem;font-weight:600;min-height:44px;padding:.15rem .3rem}
+  .san.thap.largeBody:has(.tabt){height:max(21rem,calc(100svh - var(--nav) - 8.8rem - env(safe-area-inset-bottom)))}
+  .gd-compact .san.thap.largeBody:has(.tabt){height:auto}
+  .nd:has(.fast) .be{gap:.25rem}
+  .nd:has(.fast) .chugiai{column-gap:.55rem}
+}
+@media(prefers-reduced-motion:reduce){.gd-dialog.shortcut[open]{animation:none}}
+
+/* P2C – thao tác khi trực */
+.fold{display:none}
+.skipFlags,.fold{min-height:44px;border:0;background:transparent;color:var(--chinh);font-size:.88rem;font-weight:600}
+.skipFlags{width:100%;text-align:left;border-bottom:1px solid var(--ke)}
+.revert:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;position:absolute;bottom:100%;left:8px;right:8px;background:var(--mat);color:var(--muc);border:1px solid var(--ke);box-shadow:0 2px 14px #0002;border-radius:14px;padding:5px 10px;font-size:min(.95rem,18px)}
+.revert span{overflow-wrap:anywhere;max-height:4.8em;overflow:auto}
+.revert button{border:0;border-radius:10px;min-height:44px;padding:6px 12px;flex:none;font-weight:600;background:var(--chinh);color:var(--trenchinh)}
+.fast{flex-wrap:wrap;gap:7px}
+.fast button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.examBar .tomtat span{white-space:normal}
+@media(max-width:999px) and (orientation:portrait),(max-width:639px),(max-width:999px) and (min-height:541px){
+  body:has(.examBar){--nav:clamp(56px,3.55rem,70px);padding-bottom:calc(var(--nav) + var(--exam-height,85px) + 18px + env(safe-area-inset-bottom))}
+  .san.thap.folded:has(.tabt){height:auto}
+  .folded .san-hinh,.folded+.nd .be .chugiai,.folded+.nd .zoomBody{display:none}
+  .folded+.nd .be{justify-content:center}
+  .fold{display:block;flex:none;padding:0 5px}
+  .nd:has(.fast) .be{flex-wrap:wrap;padding:0 10px;min-height:44px}
+  .nd:has(.fast) .chugiai{flex:1 1 145px}
+  .examBar{gap:6px;padding:6px 8px}
+  .examBar>button.jump{font-size:min(.9rem,18px);max-width:30%;padding:4px 7px}
+  .examBar>button.up{min-width:44px;width:44px;padding:0}
+  .examBar .tomtat{min-height:54px;padding:3px;max-height:26svh;overflow:auto}
+  .examBar .tomtat b{font-size:min(1rem,20px)}
+  .examBar .tomtat span{font-size:min(.85rem,17px)}
+  .san:has(.tabt) .san-dau{padding:3px 8px;gap:4px;flex-wrap:wrap;min-height:50px}
+  .san:has(.tabt) .san-ten{font-size:min(1.32rem,6vw)}
+  .san:has(.tabt) .san-nut{font-size:min(.9rem,4vw);padding:4px;min-height:44px}
+  .tabt{display:grid;grid-template-columns:auto auto auto auto;max-width:100%}
+  .tabt button{min-width:0;min-height:44px;white-space:normal;font-size:min(.9rem,4vw);padding:4px}
+  body:has(.examBar) nav{padding-inline:2px}
+  body:has(.examBar) nav a{font-size:min(.75rem,3.25vw);min-width:0}
+  .nd:has(.fast){padding-inline:clamp(10px,4vw,19px);min-width:0}
+  .nd:has(.fast) :is(.be,.mucluc){margin-inline:calc(-1 * clamp(10px,4vw,19px))}
+  div.gd-bc{gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(3.1rem,100%),1fr))}
+  div.gd-bc button{min-width:0;overflow-wrap:anywhere}
+  .fast button{font-size:min(.9rem,20px);padding:6px}
+  .nd:has(.fast) :is(.gd-context,.tc-o,.chon,.gd-bck,.gd-codo,.missing,.dong2,.tich){min-width:0;overflow-wrap:anywhere}
+  .nd:has(.fast) button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .nd:has(.fast) .mucluc button{white-space:nowrap}
+  .nd :is(section[data-t],.gd-context .tc-o,.gd-codo,.gd-bc,.urgent,#kqt,.gd-alert){scroll-margin-top:clamp(0px,calc(65px - 4rem),30px)}
+  html:has(.examBar){scroll-padding-top:min(4rem,80px)}
+}
+@media(max-width:639px){
+  .nd:has(.fast) .dong2{grid-template-columns:minmax(0,1fr) repeat(2,min(4.4rem,23vw));gap:6px}
+  .nd:has(.fast) .dong2 button{min-height:44px}
+  .nd:has(.fast) .tc-ngang{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+  .nd:has(.fast) .tc-ngang .tc{flex-wrap:wrap;max-width:100%}
+  .nd:has(.fast) .tc-ngang .tc button{min-width:min(4.1rem,35vw)}
+  .tabt i{font-size:min(.72rem,15px);min-width:20px;line-height:20px}
+  .examBar button.up{font-size:20px}
+  .examBar button.jump{font-size:min(.9rem,16px)}
+  .fold,.zoomBody{font-size:min(.9rem,18px)}
+}
+
+/* P3 */
+.system{text-align:center;padding:10px}
+.system button,#offlineInfo button{background:var(--mat);color:var(--chinh);border:1px solid var(--ke);border-radius:12px;min-height:44px;padding:6px 12px;font-size:.9rem}
+#offlineInfo{margin:auto;max-height:85dvh;overflow:auto;background:var(--nen);color:var(--muc);width:min(94vw,440px);border:0;border-radius:18px;padding:20px}
+#offlineInfo h2{margin:0}
+#offlineInfo p{margin:12px 0}
+#offlineInfo form{display:flex;gap:10px;flex-wrap:wrap}
+#offlineInfo::backdrop{background:#001919a6}
+.keys{margin:.6rem 0;color:var(--phu)}
+.keys summary{cursor:pointer;min-height:44px;padding:.6rem 0;color:var(--chinh)}
+.phieu button:focus-visible,.phieuo:focus-visible{outline:3px solid var(--chinh)!important;outline-offset:0!important;z-index:1}
+@media(max-width:999px){
+ .nd:has(.phieu.o){padding-inline:clamp(6px,2vw,16px);min-width:0}
+ .nd:has(.phieu.o) .bed{margin-inline:0;flex-wrap:wrap}
+ .phieu{grid-template-columns:repeat(3,minmax(0,1fr)) clamp(38px,12vw,58px) repeat(3,minmax(0,1fr));gap:2px}
+ .phieu button{min-width:0;min-height:44px;font-size:min(1rem,5vw)}
+ .phieu .m{font-size:min(.95rem,4vw)}
+ .phieu .d{font-size:min(.75rem,3.45vw)}
+ .but .hang{gap:4px}
+ .but .hang>span{font-size:min(.86rem,3.6vw);width:16vw}
+ .but .butc{min-width:0;gap:3px}
+ .but .butc button{min-width:0;font-size:min(1rem,4vw);min-height:40px}
+ .san:has(.tabd) .san-dau{flex-wrap:wrap;gap:0;padding:3px 8px}
+ .san:has(.tabd) .san-ten{font-size:min(1.32rem,6vw)}
+ .san:has(.tabd) .san-nut,.tabd button{font-size:min(.92rem,4vw);min-height:44px}
+ .nd:has(.phieu.o) :is(.tich,.tc-o,.chon button){overflow-wrap:anywhere;white-space:normal}
+ .cogim:has(.phieu.o) .gim .tomtat{flex-wrap:wrap;gap:4px;min-height:44px}
+ .cogim:has(.phieu.o) .tomtat b{font-size:min(1rem,18px)}
+}
+@media(max-width:999px){
+ .hmd{grid-template-columns:minmax(0,1fr);gap:6px}
+ .hmd .doan{grid-auto-columns:minmax(0,1fr)}
+ .hmd .doan button{white-space:normal;min-width:0;overflow-wrap:anywhere;min-height:44px;padding-inline:3px}
+ .nd:has(.phieu.o) .phieu .tr{min-height:44px}
+ .nd:has(.phieu.o) .phieu button{min-height:44px}
+ .nd:has(.phieu.o) .but{padding:4px 0}
+ .nd:has(.phieu.o) .but .hang{margin:2px 0}
+ .nd:has(.phieu.o) .but .hang>span{width:min(16vw,84px);font-size:min(.86rem,15px,3.6vw)}
+ .nd:has(.phieu.o) .but .butc button{font-size:min(1rem,18px,4vw);min-height:40px}
+ .nd:has(.phieu.o) .phieu .d{font-size:min(.75rem,14px,3.45vw)}
+ .nd:has(.phieu.o) .phieu .m{font-size:min(.95rem,16px,4vw)}
+}
+@media(max-width:639px),(orientation:portrait) and (max-width:999px){
+ body:has(.phieu.o){--nav:clamp(56px,3.55rem,70px)}
+ body:has(.phieu.o) nav{padding-inline:2px}
+ body:has(.phieu.o) nav a{font-size:min(.75rem,3.25vw);min-width:0}
+}
+
+/* P4 · Tra cứu tại chỗ */
+.learnBox{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0;font-size:.9rem}
+.learnBox span{color:var(--phu);margin-right:4px}
+.mu+.learnBox,.gd-ca+.learnBox{max-width:42rem;margin:12px auto;padding:0 12px}
+.learnBox button,.learnSheet button{font:inherit;font-weight:600;border:1px solid var(--ke);background:var(--mat);color:var(--chinh);padding:6px 12px;min-width:44px;min-height:44px;border-radius:14px;overflow-wrap:anywhere}
+.learnBox button:hover,.learnBox button:focus-visible{background:var(--nhat)}
+.learnBox button[data-learn]:is([data-learn=re],[data-learn=non],[data-learn=mo]){text-align:left}
+.hits button[data-learn]{margin:0;background:none;border:0;border-bottom:1px solid var(--ke);border-radius:0;color:var(--chinh);padding:.6rem .35rem;font-weight:700}
+.hits button[data-learn] small{font-weight:400}
+.learnSheet{width:min(96vw,640px);max-width:none;max-height:90vh;max-height:90dvh;margin:auto;padding:0;border:0;border-radius:20px;background:var(--nen);color:var(--muc);overflow:hidden;box-shadow:0 20px 60px #001f2340}
+.learnSheet[open]{display:flex;flex-direction:column}
+.learnSheet::backdrop{background:rgba(3,27,28,.62)}
+.learnSheet header{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ngoc2);color:var(--su);padding:9px 16px;flex:none}
+.learnSheet header strong{font-size:min(.95rem,22px)}
+.learnSheet header button{font-size:min(.9rem,22px);white-space:nowrap;flex:none}
+.learnContent{overflow:auto;overscroll-behavior:contain;padding:18px 20px calc(20px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.learnSheet h2{margin:0 0 8px;font-size:1.35rem;line-height:1.3}
+.learnTag{display:inline-block;padding:3px 10px;background:var(--nhat);color:var(--chinh);border-radius:10px;margin-bottom:10px}
+.learnSheet table{table-layout:fixed;width:100%;margin:16px 0 0;border-collapse:separate;border-spacing:0;font-size:.95rem;line-height:1.5}
+.learnSheet :is(th,td){white-space:normal;min-width:0;padding:10px;vertical-align:top;text-align:left;overflow-wrap:anywhere;border:0}
+.learnSheet thead th{background:var(--ngoc);color:var(--su);width:50%;position:sticky;top:-18px;z-index:1}
+.learnSheet tbody th{background:var(--nhat);color:var(--chinh);font-size:.88rem;padding-block:6px}
+.learnSheet td{background:var(--mat)}
+.learnSheet tr>*+*{border-left:1px solid var(--ke)}
+.learnExample{margin:16px 0 8px;border-left:4px solid var(--chinh);background:var(--mat);border-radius:0 12px 12px 0;padding:12px}
+.learnExample strong{color:var(--chinh)}
+.learnAlert{padding:8px 12px;margin-bottom:12px;border-radius:12px;background:var(--nson);color:var(--son);font-weight:600}
+.learnSheet summary,.learnSheet a{padding:10px 0;min-height:44px;cursor:pointer}
+.learnSheet summary{font-size:.9rem;color:var(--phu)}
+.learnSheet a{display:block}
+html:has(.learnSheet[open]){overflow:hidden}
+@media(max-width:600px){
+ .learnSheet{width:100%;margin:auto 0 0;border-radius:18px 18px 0 0}
+ .learnContent{padding:14px 12px calc(14px + env(safe-area-inset-bottom))}
+ .learnSheet :is(th,td){padding:8px}
+ .learnSheet thead th{top:-14px}
+ .learnBox{font-size:.85rem}
+ .learnBox button{padding:6px 10px}
+}
+
+/* Các trang chứa thẻ học cần giữ nút và cảnh báo trong khung nhìn khi tăng chữ. */
+@media(max-width:600px){
+ body:has(.learnBox) .gd-warn{min-width:0;flex-wrap:wrap;gap:6px;padding:10px 12px}
+ body:has(.learnBox) .gd-wt{flex:1 1 128px;overflow-wrap:anywhere}
+ body:has(.learnBox) .gd-wx{margin-left:auto;font-size:min(1rem,19px)}
+ body:has(.learnBox) .gd-wi{flex:0 0 1.5rem}
+ body:has(.learnBox) nav{padding-inline:2px}
+ body:has(.learnBox) nav a{font-size:min(.75rem,3.25vw);min-width:0}
+ body:has(.learnBox) .san-dau:has(.lopv){flex-wrap:wrap;gap:5px;padding:6px 8px}
+ .san-dau:has(.lopv) .che,.san-dau .lopv{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+ .san-dau:has(.lopv) :is(.che,.vien) button{padding:5px 7px;min-height:44px;font-size:min(1rem,4vw);white-space:nowrap}
+ .san-dau:has(.lopv) .san-nut{font-size:min(.88rem,16px);padding:2px}
+ .san-dau:has(.lopv) .lookup span{display:none}
+ .san-dau:has(.lopv) .lookup{margin-left:0}
+ .san-dau:has(.lopv) .moi{min-width:40px}
+ .nd:has(.learnBox) .muc.coanh a{grid-template-columns:min(4rem,17vw) minmax(0,1fr) auto;gap:8px;overflow-wrap:anywhere}
+ .nd:has(.learnBox) .muc.coanh .anh{height:min(4rem,17vw)}
+ .nd:has(.learnBox) .muc.coanh a div,.nd:has(.learnBox) .ok-t{min-width:0;overflow-wrap:anywhere}
+ .nd:has(.learnBox) .vtd button{min-width:0;white-space:normal;padding:6px;overflow-wrap:anywhere}
+ .nd:has(.learnBox) .o6{grid-template-columns:repeat(auto-fit,minmax(min(7rem,100%),1fr))}
+ .nd:has(.learnBox) .o6 a{min-width:0;overflow-wrap:anywhere}
+ .learnBox+.nd .cham2{grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr))}
+ .learnBox+.nd .cham button{min-width:0;gap:6px;white-space:normal;overflow-wrap:anywhere;padding:8px}
+}
+
+/* Bốn tab Hướng dẫn: nút Tìm, Ca mới nằm bên phải (float) làm hẹp thanh tab, nên cho thanh xuống dòng riêng. */
+.mu .che{clear:both}

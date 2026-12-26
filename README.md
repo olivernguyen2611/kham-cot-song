@@ -16,7 +16,9 @@ Kết quả chỉ để tra cứu và gợi ý, không thay cho khám và quyế
 Trang tĩnh, không cần cài gì để chạy: `python3 -m http.server` rồi mở trình duyệt.
 
 - `data.js` nội dung từng mức và bệnh cảnh, `tinh.js` thuật toán, `luudo.js` lưu đồ, `mo.js` đường mổ, `app.js` và `khung.js` giao diện, `giaodien.js` ô chọn một chạm, hình 3D có thanh kéo, thang điểm, mục lục trong trang.
-- Sửa tệp nào cũng tăng `?v=` trong `index.html` và `V` trong `sw.js` cho khớp.
-- Đổi tệp trong `3d/` thì tăng `M` trong `sw.js` và `BAN3D` trong `khung.js`. Cách dựng: `3d/nguon/DOC.md`.
+- `hoc.js` thuật ngữ và thẻ so sánh, `offline.js` kiểm tra tệp và trạng thái ngoại tuyến.
+- `sw.js`, số phiên bản và mã kiểm tra (`integrity`) trong `index.html` do `cong-cu/dung.py` tạo ra, không sửa tay. Sửa thẳng trên GitHub thì Actions "Dựng lại mã kiểm tra" tự chạy sau khoảng một phút. Sửa trên máy thì chạy `python3 cong-cu/dung.py` trước khi đẩy lên.
+- Muốn lên số phiên bản lớn (18 thành 19): đổi `VERSION` trong `cong-cu/dung.py`.
+- Đổi tệp trong `3d/` thì tăng `BAN3D` trong `khung.js`. Cách dựng: `3d/nguon/DOC.md`.
 
 Giấy phép của hình, phông và thư viện: `GIAYPHEP.txt`.

@@ -274,8 +274,9 @@ LD.push(
  e1:{k:'xong',t:'Không gợi ý mổ dự phòng',nd:'Giải thích nguy cơ tiến triển, dạy dấu bệnh lý tủy, theo dõi lâm sàng (ý kiến chuyên gia).'+DAN('tay vụng, đi loạng choạng, tê hai tay, rối loạn tiểu'),ng:['dcm17']},
  e2:{k:'xong',t:'Nguy cơ thành bệnh lý tủy cao hơn',nd:'Mổ hoặc điều trị không mổ có theo dõi sát đều được gợi ý.'+DAN('tay vụng, đi loạng choạng, yếu tăng'),ng:['dcm17']}}},
 {id:'nhiemtrung',nhom:'kct',t:'Nghi nhiễm trùng cột sống',ng:'Cấy máu, hình ảnh, sinh thiết, kháng sinh, lao cột sống',dau:'a',n:{
- a:{k:'hoi',t:'Dấu thần kinh nặng hoặc nặng dần, nhiễm trùng huyết, huyết động không ổn?',ra:[['Có','b'],['Chưa rõ','b'],['Không','c']],ng:['idsa15']},
- b:{k:'gap',t:'Cấy máu 2 bộ rồi dùng kháng sinh kinh nghiệm ngay',nd:'Không chờ sinh thiết. Có tổn thương thần kinh: mổ ngay kèm kháng sinh. Chụp cả cột sống có tiêm thuốc tương phản.',lk:[['Áp xe ngoài màng cứng (lưu đồ phù tủy)','#/luudo/phutuy']],ng:['idsa15','mich18']},
+ a:{k:'hoi',t:'Dấu thần kinh nặng hoặc nặng dần, nhiễm trùng huyết, huyết động không ổn?',ra:[['Có','b'],['Chưa rõ','kiemtra'],['Không','c']],ng:['idsa15']},
+ kiemtra:{k:'gap',t:'Đánh giá cấp cứu ngay',nd:'Xác minh huyết động, nhiễm trùng huyết và mức thiếu hụt thần kinh. Hội chẩn ngay nếu không thể đánh giá. Nếu nghi mất ổn định hoặc tổn thương thần kinh tiến triển, xử trí khẩn theo phác đồ cơ sở. Không chờ sinh thiết. Cập nhật câu trả lời phía trên.',ng:['idsa15']},
+ b:{k:'gap',t:'Xử trí cấp cứu và dùng kháng sinh kinh nghiệm ngay',nd:'Cấy máu 2 bộ nếu không làm chậm xử trí. Không chờ sinh thiết. Nếu tổn thương thần kinh, hội chẩn ngoại khoa cấp cứu để đánh giá can thiệp ngay. Chụp cả cột sống có tiêm thuốc tương phản.',lk:[['Áp xe ngoài màng cứng (lưu đồ phù tủy)','#/luudo/phutuy']],ng:['idsa15','mich18']},
  c:{k:'lam',t:'Khám thần kinh, cấy máu 2 bộ, tốc độ lắng, CRP, cộng hưởng từ cột sống',nd:'Không chụp được cộng hưởng từ thì xạ hình, CT hoặc PET.',tiep:'d',ng:['idsa15']},
  d:{k:'hoi',t:'Hình ảnh cho thấy gì?',ra:[['Áp xe ngoài màng cứng','d2'],['Viêm đĩa đốt, không áp xe','d7'],['Không thấy','d1']],ng:['idsa15']},
  d2:{k:'gap',...NDC.apxe},
@@ -310,11 +311,11 @@ function loiDiem(k,c){
   return k==='slic'&&c[2]===0&&c[3]===1?'Hai mục chưa khớp. Không cộng điểm ép tủy kèm dấu khi thần kinh bình thường. Sửa một trong hai mục.':''
 }
 const DG={
-tlics:{t:'TLICS',v:'Ngực – thắt lưng',ng:['tlics','acs22'],g:[['Hình thái gãy',[['Lún',1],['Nổ',2],['Xoay, trượt',3],['Căng giãn',4]]],['Dây chằng sau',[['Còn nguyên',0],['Nghi ngờ',2],['Đứt',3]]],['Thần kinh',[['Bình thường',0],['Rễ',2],['Tủy, hoàn toàn',2],['Tủy, không hoàn toàn',3],['Đuôi ngựa',3]]]],kq:d=>d<=3?['Bảo tồn','c']:d===4?['Mổ hoặc bảo tồn, tùy ca','x']:['Nên mổ','m'],den:()=>({a:'Ngực, thắt lưng'})},
-aosis:{t:'TL AOSIS',v:'Ngực – thắt lưng, theo phân loại AO',ng:['tla'],g:[['Thân đốt và cung sau',[['A0: mỏm ngang, mỏm gai',0],['A1: lún một mặt',1],['A2: tách đôi',2],['A3: nổ, một mặt tấm tận',3],['A4: nổ, cả hai mặt',5],['B1: Chance qua xương',5],['B2: đứt dây chằng sau',6],['B3: đứt phía trước, do ưỡn',7],['C: trượt, trật',8]]],['Thần kinh',[['N0: bình thường',0],['N1: thoáng qua, đã hết',1],['N2: rễ',2],['N3: tủy không hoàn toàn, đuôi ngựa',4],['N4: tủy hoàn toàn',4],['NX: không khám được',3]]],['Yếu tố thêm',[['Không có',0],['M1: nghi đứt dây chằng sau',1],['M2: cột sống dính khớp, DISH',0],['M2: bệnh khác làm đổi hướng xử trí (đa chấn thương, bỏng da vùng mổ…)',0]]]],kq:d=>d<=3?['Bảo tồn','c']:d<=5?['Mổ hoặc bảo tồn, tùy ca','x']:['Nên mổ','m'],
+tlics:{vungId:"d",tkIndex:2,t:'TLICS',v:'Ngực – thắt lưng',ng:['tlics','acs22'],g:[['Hình thái gãy',[['Lún',1],['Nổ',2],['Xoay, trượt',3],['Căng giãn',4]]],['Dây chằng sau',[['Còn nguyên',0],['Nghi ngờ',2],['Đứt',3]]],['Thần kinh',[['Bình thường',0],['Rễ',2],['Tủy, hoàn toàn',2],['Tủy, không hoàn toàn',3],['Đuôi ngựa',3]]]],kq:d=>d<=3?['Bảo tồn','c']:d===4?['Mổ hoặc bảo tồn, tùy ca','x']:['Nên mổ','m'],den:()=>({a:'d'})},
+aosis:{vungId:"d",tkIndex:1,t:'TL AOSIS',v:'Ngực – thắt lưng, theo phân loại AO',ng:['tla'],g:[['Thân đốt và cung sau',[['A0: mỏm ngang, mỏm gai',0],['A1: lún một mặt',1],['A2: tách đôi',2],['A3: nổ, một mặt tấm tận',3],['A4: nổ, cả hai mặt',5],['B1: Chance qua xương',5],['B2: đứt dây chằng sau',6],['B3: đứt phía trước, do ưỡn',7],['C: trượt, trật',8]]],['Thần kinh',[['N0: bình thường',0],['N1: thoáng qua, đã hết',1],['N2: rễ',2],['N3: tủy không hoàn toàn, đuôi ngựa',4],['N4: tủy hoàn toàn',4],['NX: không khám được',3]]],['Yếu tố thêm',[['Không có',0],['M1: nghi đứt dây chằng sau',1],['M2: cột sống dính khớp, DISH',0],['M2: bệnh khác làm đổi hướng xử trí (đa chấn thương, bỏng da vùng mổ…)',0]]]],kq:d=>d<=3?['Bảo tồn','c']:d<=5?['Mổ hoặc bảo tồn, tùy ca','x']:['Nên mổ','m'],
  khac:c=>c[2]===2?['Đừng kết luận theo điểm. Gãy trên cột sống dính khớp thường mất vững, đa số cần mổ','m']:c[2]===3?['M2 được 0 điểm nhưng có thể đổi hướng xử trí. Quyết theo từng người','x']:null,
- den:(d,c)=>c[2]===2?{a0:'Có'}:{a:'Ngực, thắt lưng'}},
-slic:{t:'SLIC',v:'Cổ C3–C7',ng:['slic','acs22'],g:[['Hình thái gãy',[['Không có',0],['Lún',1],['Nổ',2],['Căng giãn',3],['Xoay, trượt',4]]],['Đĩa và dây chằng',[['Còn nguyên',0],['Nghi ngờ',1],['Đứt',2]]],['Thần kinh',[['Bình thường',0],['Rễ',1],['Tủy, hoàn toàn',2],['Tủy, không hoàn toàn',3]]],['Còn ép tủy, đang có dấu thần kinh',[['Không',0],['Có',1]]]],kq:d=>d<=3?['Bảo tồn','c']:d===4?['Mổ hoặc bảo tồn, tùy phẫu thuật viên','x']:['Nên mổ','m'],den:()=>({a:'C3–C7'})}};
+ den:(d,c)=>c[2]===2?{a0:'a1'}:{a:'d'}},
+slic:{vungId:"c",tkIndex:2,t:'SLIC',v:'Cổ C3–C7',ng:['slic','acs22'],g:[['Hình thái gãy',[['Không có',0],['Lún',1],['Nổ',2],['Căng giãn',3],['Xoay, trượt',4]]],['Đĩa và dây chằng',[['Còn nguyên',0],['Nghi ngờ',1],['Đứt',2]]],['Thần kinh',[['Bình thường',0],['Rễ',1],['Tủy, hoàn toàn',2],['Tủy, không hoàn toàn',3]]],['Còn ép tủy, đang có dấu thần kinh',[['Không',0],['Có',1]]]],kq:d=>d<=3?['Bảo tồn','c']:d===4?['Mổ hoặc bảo tồn, tùy phẫu thuật viên','x']:['Nên mổ','m'],den:()=>({a:'c'})}};
 
 /* GD7: thang điểm không chấn thương. Tách khỏi DG để máy tính điểm gãy cũ (396 tổ hợp) không đổi */
 const DGX={
@@ -330,3 +331,14 @@ DGX.viem={t:'Đau lưng kiểu viêm',v:'Có cần gửi khám cơ xương khớ
  g:[['Đau lưng bắt đầu trước 45 tuổi và kéo dài trên 3 tháng',[['Có',0],['Không',0]]],['Đau bắt đầu trước 35 tuổi',[['Có',1],['Không',0]]],['Thức giấc nửa đêm về sáng vì đau',[['Có',1],['Không',0]]],['Đau mông',[['Có',1],['Không',0]]],['Đỡ khi vận động',[['Có',1],['Không',0]]],['Đỡ trong 48 giờ sau khi dùng NSAID',[['Có',1],['Không',0]]],['Bố mẹ, anh chị em ruột, con có viêm khớp cột sống',[['Có',1],['Không',0]]],['Đang hoặc từng viêm khớp',[['Có',1],['Không',0]]],['Đang hoặc từng viêm điểm bám gân',[['Có',1],['Không',0]]],['Đang hoặc từng vảy nến',[['Có',1],['Không',0]]]],
  kq:d=>d>=4?['Gửi khám chuyên khoa cơ xương khớp','x']:d===3?['Thử HLA-B27, dương tính thì gửi khám','x']:['Chưa đủ tiêu chí gửi khám','c'],khac:c=>c[0]===1?['Không áp dụng: tiêu chí dành cho đau lưng bắt đầu trước 45 tuổi, trên 3 tháng','x',true]:null,lk:['Mở bài đau thắt lưng','#/benh/daulung']};
 if(typeof module!=='undefined')module.exports={LD,NG,DG,DGX,NDC,KHONGDG};
+
+// Map stable node IDs to the current order of answers. Never guess a missing edge.
+function luaChonTheoDich(flow,targets){
+  const choices={};
+  for(const [node,to] of Object.entries(targets)){
+    const edges=flow?.n[node]?.ra||[];
+    if(!flow?.n[to]||edges.filter(edge=>edge[1]===to).length!==1)return null;
+    choices[node]=edges.findIndex(edge=>edge[1]===to)
+  }
+  return choices
+}
