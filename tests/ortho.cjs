@@ -5,7 +5,7 @@ const test=(id,fn)=>{try{fn();console.log(id,'PASS');passed++}catch(e){console.e
 let passed=0,failed=0;
 const F=id=>LD.find(f=>f.id===id);
 // Simulates renderer's selectable edges by destination, rejecting choices not in the graph.
-function trace(id,choices){const f=F(id);let i=f.dau,used=new Set(),path=[];while(i){assert(!used.has(i),'cycle');used.add(i);const n=f.n[i];assert(n,'missing '+i);path.push(i);if(n.k==='hoi'){if(!Object.hasOwn(choices,i))break;const dest=choices[i];assert(n.ra.some(r=>r[1]===dest),i+' invalid destination '+dest);i=dest}else i=n.tiep;}return {path,node:f.n[path.at(-1)],id:path.at(-1)};}
+function trace(id,choices){const f=F(id);if(f.dau==='capcuu'&&!Object.hasOwn(choices,'capcuu'))choices={capcuu:f.n.capcuu.ra[2][1],...choices};let i=f.dau,used=new Set(),path=[];while(i){assert(!used.has(i),'cycle');used.add(i);const n=f.n[i];assert(n,'missing '+i);path.push(i);if(n.k==='hoi'){if(!Object.hasOwn(choices,i))break;const dest=choices[i];assert(n.ra.some(r=>r[1]===dest),i+' invalid destination '+dest);i=dest}else i=n.tiep;}return {path,node:f.n[path.at(-1)],id:path.at(-1)};}
 const end=(id,c,at,check)=>{let out=trace(id,c);assert.equal(out.id,at);if(check)check(out.node,out.path);};
 const lumbar={ngoai:'a',a:'ar',ar:'b'},sten={...lumbar,b:'d',d:'e',f:'h'};
 for(const flow of LD)test('GRAPH_'+flow.id,()=>{
@@ -58,4 +58,12 @@ test('N-RF-07 bilateral pain in lumbar flow not automatically MRI',()=>end('daul
 test('N-RF-02 MSCC radicular symptoms',()=>end('dican',{a:'b'},'b',n=>assert.match(n.nd,/24 giờ/)));
 test('N-RF-02 MSCC symptoms unknown -> urgent not blanket steroids',()=>end('dican',{a:'msccu'},'msccu',n=>assert.match(n.nd,/không tự đồng nghĩa chỉ định corticoid/)));
 test('N-RF-05 NVO diagnostics stable',()=>end('nhiemtrung',{a:'c'},'d',(n,p)=>{assert(p.includes('c'));let m=F('nhiemtrung').n.c.t;for(const k of ['cấy máu 2 bộ','tốc độ lắng','CRP','cộng hưởng từ'])assert(m.includes(k));}));
+for(const id of ['reco','tuycotk','phutuy','duoingua','daulung','thankinhtoa','khapkhieng','truot','dican','nhiemtrung']){
+ test('R2-NEURO-01 '+id+' positive emergency gate',()=>end(id,{capcuu:'capcuu1'},'capcuu1',n=>assert.equal(n.k,'gap')));
+ test('R2-NEURO-02 '+id+' unknown emergency gate',()=>end(id,{capcuu:'capcuu2'},'capcuu2',n=>assert.equal(n.k,'gap')));
+}
+test('R2 neuro/cardiovascular sentinel fields appear',()=>{const s=F('reco').n.capcuu.nd;for(const k of ['méo/tê mặt','rơi tay','khó nói','nhìn đôi','thất điều','rung giật nhãn cầu','Đau đầu/cổ','cánh tay','động mạch chủ','MRC'])assert(s.includes(k));});
+test('R2 NVO unstable/sepsis/severe or progressive deficit immediate antibiotics',()=>end('nhiemtrung',{a:'b'},'b',n=>{assert.equal(n.k,'gap');assert.match(n.t,/kháng sinh kinh nghiệm ngay/);assert.match(n.nd,/Không chờ sinh thiết/);}));
+test('R2 NVO stable culture before empiric antibiotics',()=>{const n=F('nhiemtrung').n.c;assert.match(n.nd,/vi sinh trước kháng sinh kinh nghiệm/);assert.match(n.nd,/không đợi sinh thiết/);});
+test('R2 NVO unknown assess first',()=>end('nhiemtrung',{a:'kiemtra'},'kiemtra',n=>assert.equal(n.k,'gap')));
 console.log(JSON.stringify({passed,failed}));if(failed)process.exitCode=1;

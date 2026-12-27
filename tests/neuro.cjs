@@ -54,4 +54,44 @@ for(const field of ['unknownCancer','unknownVascular','cancer'])t('Bilateral pai
  const r=run(d);assert(!r.cards.some(v=>v.v.join().includes('trong 2 tuần')));
  if(field==='cancer')assert(alert(r,/ép tủy.*24 giờ/));
 });
+// Round 2: explicit self-contained emergency fields independent of MRC/localization.
+for(const k of ['dauDauCo','dotMat','dotTay','dotNoi','songThi','thatDieu','rungNhan'])t('R2-NEURO-02 stroke isolated '+k+' no MRC',()=>{
+  const d=fresh();d.ngoai[k]='co';const r=run(d);
+  assert(alert(r,/đột quỵ.*cấp/));assert.equal(r.n,0);assert(!green(r));
+});
+t('R2 E017 severe acute head-neck pain + posterior signs',()=>{
+  const d=fresh();Object.assign(d.ngoai,{dauDauCo:'co',songThi:'co',thatDieu:'co',rungNhan:'co'});
+  assert(alert(run(d),/đột quỵ.*tuần hoàn sau/));
+});
+t('R2 O001 face-arm-speech acute symptoms',()=>{
+ const d=fresh();Object.assign(d.ngoai,{dotMat:'co',dotTay:'co',dotNoi:'co'});
+ assert(alert(run(d),/đột quỵ/));
+});
+for(const k of ['yeuChanDot','sauMoDMC'])t('R2 M015 acute bilateral weakness '+k+' no MRC',()=>{
+ const d=fresh();d.ngoai[k]='co';const r=run(d);
+ assert(alert(r,/Cấp cứu thần kinh\/tủy/));assert.equal(r.n,0);assert(!green(r));
+});
+t('R2 M015 postoperative aortic surgery acute weakness',()=>{
+ const d=fresh();d.ngoai.sauMoDMC=d.ngoai.yeuChanDot='co';
+ assert(alert(run(d),/can thiệp động mạch chủ/));
+});
+t('R2 acute coronary neck-arm symptom gate',()=>{
+ const d=complete(base());d.bc='co';d.ngoai.tim='co';
+ assert(alert(run(d),/vành cấp/));assert(!green(run(d)));
+});
+t('R2 unknown new emergency fields block benign, but do not manufacture an emergency',()=>{
+ const d=complete(base());d.ngoai.dotNoi='?';const r=run(d);
+ assert(!green(r));assert(!r.alerts.length);
+});
+t('R2 explicitly negative acute emergency fields remain non-emergency',()=>{
+ const d=complete(base());const r=run(d);assert(!r.alerts.length);assert(green(r));
+});
+t('R2 MRC 4/5 unknown function must not reassure',()=>{
+ const d=complete(base());d.co.R.cai='yeu';d.da.R=['L5'];d.sucCo='4kt';const r=run(d);
+ assert(!green(r));assert(r.cards.some(c=>c.t.includes('Chưa đủ dữ kiện thần kinh')));assert(!r.cards.some(c=>c.v.some(v=>v.includes('Yếu 4/5 không ảnh hưởng chức năng: điều trị không mổ'))));
+});
+t('R2 all new fields reset individually to unknown; controls readable in copy',()=>{
+ const d=fresh();for(const k of ['dauDauCo','dotMat','dotTay','dotNoi','songThi','thatDieu','rungNhan','yeuChanDot','sauMoDMC','tim'])assert.equal(d.ngoai[k],'?');
+ assert(a.includes("hoiAnToan('ngoai',HOINGOAI)"));assert(a.includes("['ngoai',HOINGOAI]"));assert(a.includes('value="4kt"'));
+});
 console.log('Passed',passed);

@@ -179,7 +179,7 @@ function khoiDuoi(n,khi){n.innerHTML=`<div class="a"></div><label class="keot">K
 
 /* ================= Trang 2: tìm mức từ dấu hiệu ================= */
 const demNT=d=>['co','px','sau'].reduce((a,l)=>a+['R','L'].reduce((z,b)=>z+Object.values(d[l][b]).filter(v=>v==='nt').length,0),0);
-const TRONG=()=>({chanThuong:'?',dienTien:'?',thoiGian:'?',tronAm:false,ces:{tieu:'?',daitien:'?',tinhduc:'?',sinhduc:'?'},ngoai:{dau:'?',soc:'?',chi:'?'},mscc:{re:'?',di:'?'},khamTK:'?',hanhNao:[],khoTho:false,da:{R:[],L:[]},dn:{R:[],L:[]},sau:{R:{},L:{}},co:{R:{},L:{}},px:{R:{},L:{}},tuy:[],tron:[],
+const TRONG=()=>({chanThuong:'?',dienTien:'?',thoiGian:'?',tronAm:false,ces:{tieu:'?',daitien:'?',tinhduc:'?',sinhduc:'?'},ngoai:{dau:'?',soc:'?',chi:'?',dauDauCo:'?',dotMat:'?',dotTay:'?',dotNoi:'?',songThi:'?',thatDieu:'?',rungNhan:'?',yeuChanDot:'?',sauMoDMC:'?',tim:'?'},mscc:{re:'?',di:'?'},khamTK:'?',hanhNao:[],khoTho:false,da:{R:[],L:[]},dn:{R:[],L:[]},sau:{R:{},L:{}},co:{R:{},L:{}},px:{R:{},L:{}},tuy:[],tron:[],
   /* GD7: bệnh cảnh và cờ đỏ. Ô trống không phải âm tính */
   bc:null,dauTroi:'?',dauTang:[],sucCo:'?',coDo:{ut:[],nt:[],gay:[],kdh:[]},coDoAm:{ut:false,nt:false,gay:false,kdh:false},dauHaiBen:false,np:{},lasGoc:{},khapCo:false,khap:{},mach:{R:{},L:{}},abi:null});
 let D=TRONG(),cachCham='mot',loaiCG='da',khoanhKeo=vt('D4'),tabTim='te',anHinh=null;
@@ -204,7 +204,7 @@ function loiCanhBao(d,r){
 }
 const BCCHIP=[['ct','Chấn thương'],['co','Đau cổ, tay'],['lung','Đau lưng, chân'],['nguc','Đau lưng ngực'],['yeu','Yếu, tê chưa rõ']];
 const DAUTANG={di:'Đi, đứng lâu',ngoi:'Ngồi, cúi',ho:'Ho, rặn',nam:'Nằm, ban đêm'};
-const TENSUC={le3:'từ 3/5 trở xuống','4cn':'4/5, làm giảm chức năng','4':'4/5, không ảnh hưởng chức năng',khong:'không yếu'};
+const TENSUC={le3:'từ 3/5 trở xuống','4cn':'4/5, làm giảm chức năng','4kt':'4/5, chưa rõ ảnh hưởng chức năng','4':'4/5, đã xác nhận không ảnh hưởng chức năng',khong:'không yếu'};
 const KHAP=[['dau','Đau mông, chân khi đi'],['cui','Đỡ khi cúi hoặc ngồi'],['xe','Đỡ khi đẩy xe hoặc đạp xe'],['dungyen','Đứng yên là đỡ']],VITRI={tren:'Trên gối',bap:'Bắp chân',ca:'Cả hai',ben:'Bẹn, háng'};
 const TENMACH={mu:'Mu chân',cs:'Chày sau'},CHUMACH={ro:'Rõ',yeu:'Yếu, mất'};
 /* cách làm nghiệm pháp: chỉ mở hộp, không rời trang, nên quay lại đúng ô và vị trí cuộn */
@@ -259,7 +259,7 @@ function chuTim(d,r){const o=[`KHÁM THẦN KINH CỘT SỐNG (${gioKham()})`];
   dong('Mất cảm giác sâu',ds('sau',TENSAU,'mat'));dong('Yếu',ds('co',DONGTAC,'yeu'));dong('Giảm phản xạ',ds('px',PHANXA,'giam'));dong('Tăng phản xạ',ds('px',PHANXA,'tang'));
   const BC={chanThuong:{co:'có chấn thương gần đây',khong:'không chấn thương'},dienTien:{moi:'mới xuất hiện',dot:'đột ngột',tang:'nặng dần',on:'mạn ổn định'},thoiGian:{gio:'dưới 1 ngày',ngay:'1–7 ngày',tuan:'1–4 tuần',thang:'trên 4 tuần'}},bc=Object.keys(BC).map(k=>BC[k][d[k]]).filter(Boolean);if(bc.length)o.push('Bối cảnh: '+bc.join(', '));o.push(...chuBC(d));
   if(d.hanhNao?.length)o.push('Hành não, cổ: '+d.hanhNao.map(k=>thuong(TENHN[k])).join(', '));if(d.tronAm&&!coCES(d))o.push('Đã hỏi và khám chức năng tiểu, cảm giác quanh hậu môn/vùng yên ngựa: không ghi nhận dấu bất thường.');
-  if(d.bc||coHoi(d,'ces')||coHoi(d,'ngoai')||coHoi(d,'mscc')){for(const [g,ds] of [['ngoai',HOINGOAI],['ces',HOICES],['mscc',HOIMSCC]])for(const [k,t] of Object.entries(ds))o.push(t+': '+({co:'có',khong:'không'}[d[g]?.[k]]||'chưa rõ'));o.push('Khám cảm giác, dấu tủy/dáng đi: '+({du:'đã xác nhận khám',thieu:'chưa đầy đủ'}[d.khamTK]||'chưa rõ'));}
+  if(d.bc||['ces','ngoai','mscc'].some(g=>Object.values(d[g]||{}).some(v=>v==='co'||v==='khong'))||d.khamTK!=='?'){for(const [g,ds] of [['ngoai',HOINGOAI],['ces',HOICES],['mscc',HOIMSCC]])for(const [k,t] of Object.entries(ds))o.push(t+': '+({co:'có',khong:'không'}[d[g]?.[k]]||'chưa rõ'));o.push('Khám cảm giác, dấu tủy/dáng đi: '+({du:'đã xác nhận khám',thieu:'chưa đầy đủ'}[d.khamTK]||'chưa rõ'));}
   if(d.tuy.length)o.push('Dấu tháp, dáng đi: '+d.tuy.map(k=>thuong(TENTUY[k])).join(', '));if(d.tron.length)o.push('Cơ thắt, đáy chậu: '+d.tron.map(k=>thuong(TENTRON[k])).join(', '));
   dong('Đã thử, bình thường',b=>[ds('co',DONGTAC,'bt')(b),ds('px',PHANXA,'bt')(b)&&'phản xạ '+ds('px',PHANXA,'bt')(b),ds('sau',TENSAU,'bt')(b)&&'cảm giác sâu '+ds('sau',TENSAU,'bt')(b)].filter(Boolean).join(', '));
   if(r.alerts?.length)o.splice(1,0,'Cần đánh giá khẩn',...r.alerts)
@@ -300,7 +300,7 @@ function trangTim(){
     <label>Diễn tiến<select name="dienTien"><option value="?">Chưa rõ</option><option value="moi">Mới xuất hiện</option><option value="dot">Đột ngột</option><option value="tang">Nặng dần</option><option value="on">Mạn ổn định</option></select></label>
     <label>Thời gian từ lúc bắt đầu<select name="thoiGian"><option value="?">Chưa rõ</option><option value="gio">Dưới 1 ngày</option><option value="ngay">1–7 ngày</option><option value="tuan">1–4 tuần</option><option value="thang">Trên 4 tuần</option></select></label>
     ${kct&&!nguc?`<label>Đau trội ở<select name="dauTroi"><option value="?">Chưa rõ</option>${coT?'<option value="co">Cổ</option><option value="tay">Tay</option>':'<option value="lung">Lưng</option><option value="chan">Chân</option>'}<option value="ngang">Ngang nhau</option></select></label>`:''}
-    ${lung||coT?`<label>Yếu nặng nhất<select name="sucCo"><option value="?">Chưa rõ</option><option value="khong">Không yếu</option><option value="4">4/5, không ảnh hưởng chức năng</option><option value="4cn">4/5, làm giảm chức năng</option><option value="le3">Từ 3/5 trở xuống</option></select></label>`:''}
+    ${lung||coT?`<label>Yếu nặng nhất<select name="sucCo"><option value="?">Chưa rõ</option><option value="khong">Không yếu</option><option value="4kt">4/5, chưa rõ ảnh hưởng chức năng</option><option value="4">4/5, đã xác nhận không ảnh hưởng chức năng</option><option value="4cn">4/5, làm giảm chức năng</option><option value="le3">Từ 3/5 trở xuống</option></select></label>`:''}
   </div>
   <details class="gd-safety" open><summary> Sàng lọc an toàn trước điều trị </summary>
     <p class="phu">Hỏi riêng từng mục. Không nhập hoặc chưa khám không có nghĩa là bình thường. Nếu ngại trả lời câu hỏi nhạy cảm, chọn chưa rõ và hỏi lại trong điều kiện riêng tư.</p>
