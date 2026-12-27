@@ -121,11 +121,23 @@ function mucLienTuc(ds){const h=[...new Set(ds.map(vt))].sort((x,y)=>x-y),S1=vt(
 const vungCungBen=(d,b)=>{const v=[...d.da[b],...(d.dn?.[b]||[])];return v.some(x=>x==='S3'||x==='S4-5')&&mucLienTuc(v)===null}
 /* B1: chỉ tê một khoanh L2–S1 ở một bên, mới xuất hiện, cơ thắt đã xác nhận bình thường, không dấu nào khác: lưu ý, không báo khẩn.
    Tê từ S2 trở xuống, nặng dần, đột ngột hoặc có thêm bất kỳ dấu nào thì vẫn báo khẩn. */
-const yeuDaGhi=d=>['4','4cn','le3'].includes(d.sucCo);
+const yeuDaGhi=d=>['4','4cn','4kt','le3'].includes(d.sucCo);
 /* Safety gate: explicit tri-state values; missing values never mean no.
    NICE NG127 1.7.3, NG234 Box 1, NG156 1.1.7 and GIRFT suspected CES. */
 const HOICES={tieu:'Thay đổi mới chức năng tiểu (bí, tiểu khó, mất cảm giác dòng tiểu hoặc són)',daitien:'Rối loạn đại tiện mới (mất cảm giác đầy trực tràng, són phân)',tinhduc:'Rối loạn chức năng tình dục mới',sinhduc:'Giảm/mất cảm giác sinh dục hoặc vùng yên ngựa mới'};
-const HOINGOAI={dau:'Đau ngực, bụng hoặc lưng khởi phát đột ngột, dữ dội khác thường',soc:'Ngất, sốc hoặc huyết động không ổn',chi:'Chi lạnh, nhợt, đau cấp hoặc mất mạch mới'};
+/* NG127/NG128: signs suggesting acute stroke, including posterior circulation;
+   CG95: acute coronary syndrome; ACC/AHA 2022 §6.5.4.3: spinal cord dysfunction after TAAA repair. */
+const HOINGOAI={dau:'Đau ngực, bụng hoặc lưng khởi phát đột ngột, dữ dội khác thường',soc:'Ngất, sốc hoặc huyết động không ổn',chi:'Chi lạnh, nhợt, đau cấp hoặc mất mạch mới',
+ dauDauCo:'Đau đầu/cổ mới khởi phát đột ngột, dữ dội khác thường',
+ dotMat:'Tê hoặc yếu/liệt mặt khởi phát đột ngột',
+ dotTay:'Yếu hoặc tê tay/chân một bên đột ngột, hoặc nghiệm pháp giơ tay thấy tay rơi',
+ dotNoi:'Nói khó, nói đớ, khó hiểu hoặc mất ngôn ngữ khởi phát đột ngột',
+ songThi:'Song thị mới khởi phát đột ngột',
+ thatDieu:'Mất thăng bằng/thất điều mới đột ngột, đi loạng choạng rõ',
+ rungNhan:'Rung giật nhãn cầu mới kèm chóng mặt cấp dai dẳng hoặc thất điều',
+ yeuChanDot:'Yếu hai chân đột ngột (không cần có điểm MRC)',
+ sauMoDMC:'Yếu hai chân mới sau mổ hoặc can thiệp động mạch chủ',
+ tim:'Đau/đè nặng ngực, cổ, hàm, vai hoặc tay kiểu nghi thiếu máu cơ tim cấp, nhất là kèm vã mồ hôi, buồn nôn, khó thở hoặc khi gắng sức'};
 const HOIMSCC={re:'Đau lan theo rễ (tay/chân hoặc quanh thân)',di:'Đi khó mới hoặc nặng dần'};
 const coHoi=(d,g)=>Object.values(d[g]||{}).includes('co');
 const duAm=(d,g,keys)=>Object.keys(keys).every(k=>d[g]?.[k]==='khong');
@@ -155,7 +167,11 @@ function canhBao(d){
   const yeu=B.some(yeuBen)||yeuDaGhi(d)
   const mat=B.some(b=>d.da[b].length||d.dn?.[b]?.length||Object.values(d.sau?.[b]||{}).includes('mat'))
   if(d.khoTho)co.push('Khó thở · Đánh giá đường thở và hô hấp ngay.')
-  if(coHoi(d,'ngoai'))co.push('Cấp cứu ngoài cột sống có thể xảy ra · Đánh giá ABC và huyết động ngay; loại trừ nguyên nhân mạch máu cấp (động mạch chủ, thiếu máu chi) hoặc tạng. Không đưa vào đường bảo tồn cột sống trước khi đánh giá. Chuyển cấp cứu nếu cơ sở không đủ khả năng.');
+  const ngoaiCo=ks=>ks.some(k=>d.ngoai?.[k]==='co');
+  if(ngoaiCo(['dau','soc','chi']))co.push('Cấp cứu ngoài cột sống có thể xảy ra · Đánh giá ABC và huyết động ngay; loại trừ nguyên nhân mạch máu cấp (động mạch chủ, thiếu máu chi) hoặc tạng. Không đưa vào đường bảo tồn cột sống trước khi đánh giá. Chuyển cấp cứu nếu cơ sở không đủ khả năng.');
+  if(ngoaiCo(['dotMat','dotTay','dotNoi','songThi','thatDieu','rungNhan','dauDauCo']))co.push('Nghi đột quỵ hoặc bệnh mạch máu thần kinh cấp · Kích hoạt đánh giá cấp cứu theo quy trình đột quỵ, kể cả tuần hoàn sau/bóc tách động mạch cổ khi phù hợp; ghi thời điểm khởi phát hoặc lần cuối còn bình thường, kiểm tra đường huyết và chẩn đoán hình ảnh theo chuyên khoa. Không trì hoãn vì định khu hay đo cơ lực; không nắn vận động cổ khi chưa đánh giá.');
+  if(ngoaiCo(['yeuChanDot','sauMoDMC']))co.push('Yếu hai chân cấp · Cấp cứu thần kinh/tủy: nghĩ nguyên nhân thiếu máu tủy, mạch máu hoặc chèn ép. Nếu sau can thiệp động mạch chủ, báo ngay ê-kíp mạch máu/phẫu thuật, hồi sức; không chờ đủ điểm MRC hoặc ISNCSCI.');
+  if(ngoaiCo(['tim']))co.push('Nghi hội chứng vành cấp · Đánh giá cấp cứu tim mạch ngay, điện tim 12 chuyển đạo sớm theo quy trình cơ sở; không trì hoãn vì khám cột sống. Chuyển cấp cứu nếu không đủ khả năng.');
   if(d.mscc?.di==='co')co.push('Đi khó mới hoặc nặng dần · Đánh giá nguyên nhân thần kinh/tủy và các nguyên nhân cấp khác kịp thời; nếu không đi được hoặc có thiếu hụt tiến triển, xử trí cấp cứu.');
   if(d.hanhNao?.length)co.push('Dấu hành não hoặc yếu cổ · Đánh giá hô hấp ngay, đo dung tích sống nhiều lần, chuẩn bị hỗ trợ thở. Nghĩ cả Guillain-Barré, tủy cổ cao, nhược cơ.')
   if((moi||d.chanThuong==='co')&&(yeu||mat||d.tuy.length)&&!dangTeMotRe(d))
@@ -205,12 +221,21 @@ function canhBaoCoDo(d){const gap=[],luu=[];if(!d.coDo)return{gap,luu};
   if(c('ut').includes('tsut'))gap.push(mscc?'Nghi ép tủy do di căn · Cấp cứu ung bướu: liên hệ ngay, cộng hưởng từ toàn cột sống càng sớm càng tốt, trong 24 giờ. Nếu không có cộng hưởng từ kịp thời, phối hợp chuyển tuyến.':'Nghi di căn cột sống · Tiền sử ung thư kèm đau cột sống, kể cả tiền sử xa. Hỏi và khám ngay đau rễ, đi khó, cơ thắt, các dấu thần kinh. Nếu không có triệu chứng hoặc dấu ép tủy: hỏi ý kiến bác sĩ ung bướu trong 24 giờ, cộng hưởng từ toàn cột sống trong 1 tuần.');
   else if(c('ut').length&&(mscc||c('ut').length>1||coDoCo(d,'kdh')))gap.push('Nghi bệnh ác tính cột sống · Nhiều dấu gợi ý ung thư'+(mscc?' kèm triệu chứng/dấu thần kinh: cộng hưởng từ trong 24 giờ.':': cộng hưởng từ toàn cột sống trong 1 tuần, tìm nguyên phát.'));
   else if(c('ut').length)luu.push('Một 🚩 ung thư · Hỏi kỹ tiền sử ung thư, sụt cân. Thêm dấu khác thì chụp cộng hưởng từ sớm.');
-  if(c('nt').length){const khongSot=c('nt').includes('sot')?'':' Không sốt không làm yên tâm: sốt vắng ở khoảng một nửa số ca.';
-    if(c('nt').includes('sepsis'))gap.push('Nghi nhiễm trùng cột sống kèm nhiễm trùng huyết hoặc huyết động không ổn · Kích hoạt xử trí cấp cứu ngay theo phác đồ cơ sở. Không chờ sinh thiết. Đánh giá thần kinh và hội chẩn khẩn.');
-    else if(tk)gap.push('Nghi nhiễm trùng cột sống kèm dấu thần kinh · Cấy máu 2 bộ rồi dùng kháng sinh ngay, hội chẩn mổ cấp cứu, cộng hưởng từ cả cột sống có tiêm thuốc.'+khongSot);
-    else if(c('nt').includes('nth'))gap.push('Nghi nhiễm trùng cột sống · Xác minh tình trạng nhiễm trùng hiện tại, huyết động và thần kinh ngay. Tiền sử gần đây không xác nhận nhiễm trùng huyết đang diễn ra. Nếu nghi viêm đốt sống/đĩa đệm: cấy máu 2 bộ, tốc độ lắng, CRP, cộng hưởng từ cột sống sớm; chuyển tuyến nếu thiếu phương tiện.'+khongSot);
-    else if(c('nt').includes('sot')||tang||c('nt').length>1)gap.push('Nghi nhiễm trùng cột sống · Cấy máu 2 bộ, tốc độ lắng, CRP, cộng hưởng từ cột sống. Thần kinh bình thường, huyết động ổn: có thể hoãn kháng sinh tới khi có bệnh phẩm.'+khongSot);
-    else luu.push('Một 🚩 nhiễm trùng · Hỏi sốt, đau tăng dần, đo CRP.'+khongSot)}
+  // IDSA NVO 24–25. A risk factor alone neither establishes infection nor dictates antibiotic timing.
+  if(c('nt').length){
+    const nt=c('nt'), workup=' Nếu nghi viêm đốt sống/đĩa đệm: cấy máu 2 bộ, tốc độ lắng, CRP và cộng hưởng từ cột sống sớm. Chuyển tuyến nếu thiếu phương tiện.';
+    const urgent=' Nếu nghi nhiễm trùng cột sống, dùng kháng sinh kinh nghiệm ngay theo phác đồ cơ sở và lấy bệnh phẩm vi sinh song song, không để lấy mẫu làm chậm điều trị. Không chờ sinh thiết. Hội chẩn cột sống và nhiễm khẩn.';
+    if(nt.includes('sepsis'))gap.push('Nghi nhiễm trùng huyết hoặc huyết động không ổn trong bối cảnh nhiễm trùng · Kích hoạt xử trí cấp cứu ngay theo phác đồ cơ sở.'+urgent);
+    else if(d.sucCo==='le3'||(tk&&d.dienTien==='tang'))gap.push('Dấu thần kinh nặng hoặc tiến triển kèm nguy cơ nhiễm trùng · Đánh giá cấp cứu, loại trừ chèn ép ngay.'+urgent+workup);
+    else if(d.ngoai?.soc==='co')gap.push('Ngất hoặc nghi bất ổn huyết động · Đánh giá cấp cứu và hồi sức ngay. Nếu nghi nhiễm trùng kèm huyết động không ổn, kích hoạt phác đồ cấp cứu nhiễm trùng, không trì hoãn điều trị để lấy mẫu.'+workup);
+    else if(tk||nt.includes('nth')||nt.includes('sot')||tang||nt.length>1){
+      const history=nt.includes('nth')?' Tiền sử nhiễm khuẩn huyết gần đây không xác nhận sepsis hiện tại.':'';
+      const timing=d.ngoai?.soc!=='khong'||d.dienTien==='?'||d.khamTK!=='du'
+        ?'Xác minh ngay huyết động, tình trạng nhiễm trùng và mức độ thiếu hụt thần kinh. Nếu bất ổn, nghi sepsis hoặc có triệu chứng thần kinh nặng hay tiến triển, xử trí cấp cứu không trì hoãn.'
+        :tk?'Đánh giá dấu thần kinh, diễn tiến và khả năng chèn ép. Hội chẩn để xác định thời điểm dùng kháng sinh nếu nghi nhiễm trùng.':'Nếu khám thần kinh bình thường, ổn định và huyết động ổn, cân nhắc chờ xác định căn nguyên vi sinh trước khi dùng kháng sinh kinh nghiệm.';
+      gap.push('Nguy cơ nhiễm trùng cột sống · Đánh giá khẩn. '+timing+history+workup);
+    }else luu.push('Một 🚩 nhiễm trùng · Xác minh ngay huyết động và thần kinh, hỏi sốt, đau tăng dần, đo CRP. Không loại trừ nhiễm trùng chỉ vì không sốt.');
+  }
   if(c('nt').includes('lao')&&(c('nt').length>1||c('ut').includes('sut')||tang||tk))luu.push(LAO);
   if(c('gay').length)(tk?gap:luu).push('🚩 gãy không chấn thương · Chụp phim thẳng, nghiêng (đứng nếu được), cộng hưởng từ có STIR. Dùng phân loại và điểm OF, không dùng TLICS, TL AOSIS.'+(tk?' Có dấu thần kinh: đánh giá khẩn.':''));
   if(chiTeMotRe(d))luu.push('Tê một rễ mới xuất hiện, chưa thấy dấu khác · Chưa cần chụp cấp cứu. Khám lại sớm. Quay lại ngay khi yếu chân, tê lan rộng, tê vùng yên ngựa, rối loạn tiểu.');
@@ -288,7 +313,7 @@ function benhCanh(d,r){const B=['R','L'];if(!d.bc||d.bc==='ct')return[];
   /* 9. chưa hỏi cờ đỏ: đứng ở vị trí nhãn bệnh cảnh */
   if(!H.du)out.push({muc:'thieu',t:'Chưa hỏi 🚩 toàn thân',v:[`Đã hỏi ${H.da}/${H.tong} nhóm. Hỏi đủ bốn nhóm trước khi nghĩ tới bệnh lành tính.`],kh:[],lk:[]});
   if(d.bc==='lung'&&!tronOK&&!coCES(d)&&!coCo)out.push({muc:'thieu',t:'Chưa xác nhận hỏi và khám đủ dấu vùng cùng',v:['Hỏi chức năng tiểu, đại tiện, tình dục, cảm giác sinh dục và quanh hậu môn, vùng yên ngựa. Chưa rõ không có nghĩa là âm tính.'],kh:[],lk:[]});
-  if(!ngoaiOK&&!coHoi(d,'ngoai'))out.push({muc:'thieu',t:'Chưa hoàn tất sàng lọc cấp cứu ngoài cột sống',v:['Đánh giá đau cấp đột ngột bất thường, huyết động và dấu thiếu máu chi; loại trừ nguyên nhân ngoài cột sống trước khi định hướng bảo tồn.'],kh:[],lk:[]});
+  if(!ngoaiOK&&!coHoi(d,'ngoai'))out.push({muc:'thieu',t:'Chưa hoàn tất sàng lọc cấp cứu ngoài cột sống',v:['Đánh giá đau cấp đột ngột bất thường, huyết động, thiếu máu chi, đột quỵ, dấu tim mạch và yếu cấp; loại trừ nguyên nhân ngoài cột sống trước khi định hướng bảo tồn.'],kh:[],lk:[]});
   if(['lung','co'].includes(d.bc)&&!khamDu)out.push({muc:'thieu',t:'Chưa đủ dữ kiện thần kinh để chọn hướng điều trị',v:['Xác nhận đã khám cảm giác, dấu tủy/dáng đi; ghi cơ lực nặng nhất, chức năng, thời gian, diễn tiến, cơ và phản xạ phù hợp hai bên. Nếu có yếu mới hoặc tiến triển: đánh giá sớm/khẩn theo mức độ, không mặc định bảo tồn.'],kh:[],lk:[]});
   const thu={gap:0,thieu:1,luu:2,goi:3,lanh:4};
   return out.filter(x=>!r.alerts.length||!['goi','lanh'].includes(x.muc)).sort((a,b)=>thu[a.muc]-thu[b.muc])}
