@@ -23,9 +23,10 @@ XUONG = "MUC.slice(vt('D10'))"
 CANH = {
  'tim': ('#/tim', "", None, [('.tabt', .98, .02), ('.san', .17, .55), ('.fast', 1.02, .1), ('.gd-bc', 1.02, .1), ('.examBar', .74, .5)]),
  'kq': ('#/tim', NHANH, ['.urgent', '.missing', '.kqs', '.chepkq'], [('.urgent .gap', .97, .1), ('.missing', .97, .3), ('.kqs .kqm', .97, .08), ('.chepkq', .93, .5)]),
- 'day': ('#/diem/day', "document.querySelectorAll('.phieu.o button').forEach((b,i)=>i<14&&b.click())", None, [('.but .butc', .98, .5), ('.phieu.o', .01, .06), ('label.tich', .98, .5), ('.gim', .6, .5)]),
+ 'day': ('#/diem/day', "document.querySelectorAll('.phieu.o button').forEach((b,i)=>i<14&&b.click())", None, [('.nonsci', .97, .1), ('.but .butc', .98, .5), ('.phieu.o', .01, .06), ('label.tich', .98, .5), ('.gim', .6, .5)]),
  'thuoc': ('#/thuoc/nb', "(()=>{const t=document.querySelector('.gd-tuoi');t.value=72;t.dispatchEvent(new Event('input',{bubbles:true}));document.querySelectorAll('.gd-nbg').forEach(g=>{if(g.dataset.g==='than')g.querySelectorAll('button')[1].click()});document.querySelector('[data-am=thai]').click();document.querySelector('.gd-tuoi').closest('.gd-context').scrollIntoView();scrollBy(0,-20)})()",
         None, [('.gd-tuoi', .9, .5), ('.gd-nbg[data-g=than]', .97, .5), ('.nh-d .tich', -.13, .5), ('.gim', .78, .5)]),
+ 'at': ('#/tim', "D=TRONG();D.bc='lung';di();document.querySelectorAll('.atam')[0].click()", ['.gd-safety>summary', '.gd-safety .nhomh:nth-of-type(-n+2)'], []),
  'b1': ('#/tim', NHANH, ['.fast'], []),
  'b2': ('#/tim', "document.querySelector('[data-bc=lung]').click()", ['.gd-bc'], []),
  'b3': ('#/tim', CO("['cg','cai']", "['cg','cai','hd']"), BANG, []),
@@ -58,7 +59,7 @@ if __name__ == '__main__':
             g.goto(U + h); g.wait_for_timeout(cho); return g
         for ma, (h, js, cat, so) in CANH.items():
             hinh = ma in ('tim', 'tay')
-            g = mo(h, 760, 6000 if hinh else 900)
+            g = mo(h, 1000 if ma == 'day' else 760, 6000 if hinh else 900)
             if js: g.evaluate(js); g.wait_for_timeout(3500 if hinh else 700)
             kw = {}
             if cat:

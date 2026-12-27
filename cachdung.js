@@ -53,6 +53,7 @@ const CachDung=(()=>{
     ['hoi','Câu hay hỏi','Khi app không như mình nghĩ',()=>[
       ['Chọn 7 dấu mà rễ C7 chỉ khớp 4?','App đã nhận đủ 7. Bốn là số dấu mà riêng rễ C7 giải thích được. Khi một rễ không giải thích đủ, app hiện <b>Nhiều rễ</b> ở trên cùng.'],
       ['Sao vẫn hiện “Chưa rõ chấn thương gần đây”?','App không tự đoán. Chọn Có hoặc Không sau khi hỏi người bệnh.'],
+      ['Sao app báo “Chưa đủ dữ kiện để chọn hướng điều trị”?','App chỉ gợi ý điều trị khi đã hỏi đủ dấu cấp cứu, 🚩, cơ thắt và khám rễ hai bên. Bấm các mục ở dòng <b>Chưa ghi</b> để điền nốt. Phần định khu vẫn hiện dù chưa điền đủ.'],
       ['Không thấy hình người?','Bấm <b>Hiện hình</b>. Máy không hỗ trợ 3D thì app dùng hình phẳng, vẫn chạm và nhập như thường.'],
       ['Gợi ý khác với nhận định của mình?','Theo khám lâm sàng. Xem lại các dấu ✕ và các ô còn trống, rồi khám lại dấu nào chưa chắc.']
       ].map(([q,a])=>`<h3>${q}</h3><p>${a}</p>`).join(''),'lỗi hỏi đáp faq']];
@@ -61,9 +62,9 @@ const CachDung=(()=>{
     ['te','Ghi vùng tê cho nhanh','Từng khoanh hoặc cả vùng dưới',()=>`<figure class="cd-ba">${anh('te','Ba hình người: tê một khoanh, tê từ một mức trở xuống bên phải, tê từ một mức trở xuống hai bên')}<figcaption><span><b>Từng khoanh</b>Hợp với bệnh rễ</span><span><b>Từ đó xuống, một bên</b>Nghĩ nửa tủy</span><span><b>Từ đó xuống, hai bên</b>Hợp với tổn thương tủy</span></figcaption></figure>`+ul([
       '<b>Tê, giảm chạm</b> là loại thường dùng. <b>Chỉ mất đau, nhiệt</b> dùng khi chạm còn mà kim mất, giúp nhận ra nửa tủy và tủy trước.',
       'Khó chạm đúng trên hình thì kéo thước khoanh bên dưới rồi ghi từng bên.']),'khoanh da cảm giác'],
-    ['benhcanh','Bệnh cảnh và 🚩','Hỏi đủ thì gợi ý mới sát',()=>ul([
-      '🚩 là dấu gợi ý bệnh nguy hiểm như ung thư, nhiễm trùng, gãy xương.',
-      'Nhóm nào hỏi rồi mà không có thì tick <b>Không có</b>. Để trống nghĩa là chưa hỏi.',
+    ['benhcanh','Bệnh cảnh, dấu cấp cứu và 🚩','Hỏi đủ thì gợi ý mới sát',()=>anh('at','Hai nhóm hỏi: Tim mạch, mạch máu đã tick Không có; Đột quỵ, liệt cấp chưa hỏi')+ul([
+      '<b>Tim mạch, đột quỵ, liệt cấp:</b> ba nhóm hỏi trước để không bỏ sót cấp cứu ngoài cột sống.','🚩 là dấu gợi ý bệnh nguy hiểm như ung thư, nhiễm trùng, gãy xương.',
+      'Nhóm nào hỏi rồi mà không có thì tick <b>Không có</b>. Đủ các nhóm thì phần đó tự gập lại. Để trống nghĩa là chưa hỏi.','Khám rễ mà bình thường hết: bấm <b>Ghi các ô còn trống trong bảng này là bình thường</b>, rồi tick <b>Đã khám cảm giác, dấu tủy và dáng đi</b>.','App chỉ gợi ý điều trị khi đã hỏi và khám đủ. Còn thiếu gì thì xem dòng <b>Chưa ghi</b>, bấm vào để tới đúng chỗ.',
       'Dấu khám và 🚩 dùng chung khi đổi bệnh cảnh. Nghiệm pháp được giữ riêng theo từng vùng.',
       'Chọn <b>Đau cổ, tay</b> thì có thêm Spurling, dấu tủy. Chọn <b>Đau lưng, chân</b> thì có thêm Lasègue, khập khiễng, mạch chân, cơ thắt.']),'cờ đỏ red flag'],
     ['suyluan','App suy luận thế nào','Để biết khi nào nên tin, khi nào nên ngờ',()=>`<p>App xét theo thứ tự, chỗ nguy hiểm trước:</p>${ol([
@@ -81,7 +82,8 @@ const CachDung=(()=>{
       ca('2. Tê yên ngựa, bí tiểu',[['Bấm hai nút đỏ','Chỉ hai dấu là đủ để báo khẩn. Không chờ điền thêm.','b1','Đã chọn Tê yên ngựa và Bí tiểu','duoi','Nghi hội chứng đuôi ngựa, chụp cộng hưởng từ cấp cứu']])+
       ca('3. Yếu cả một tay',[['Yếu cả 7 động tác tay phải','Không rễ nào giải thích đủ, nên app hiện <b>Nhiều rễ</b> và nhắc tìm đám rối cánh tay.','tay','Hình người có tay phải tô đỏ','taykq','Nhiều rễ C5 đến D1 bên phải']]),'ví dụ mẫu luyện tập'],
     ['isncsci','ISNCSCI và Khám nhanh','Chấm mức thần kinh, AIS, ZPP',()=>`<p>${lk('diem/nhanh','Khám nhanh')} dùng tại giường, chỉ cần ranh giới cảm giác, 10 cơ mỗi bên và thăm hậu môn. ${lk('diem/day','ISNCSCI')} dùng khi cần ghi phiếu đủ 134 ô.</p>`+
-      hinhSo('day','Phiếu ISNCSCI có đánh số từ 1 đến 4',[
+      hinhSo('day','Phiếu ISNCSCI có đánh số từ 1 đến 5',[
+      '<b>Trả lời câu này trước.</b> Bó bột, bệnh thần kinh ngoại biên hoặc đau có thể làm sai kết quả. Chưa trả lời thì app chưa xếp AIS. Chọn Có thì phải ghi phiếu chuẩn bằng tay.',
       '<b>Chọn giá trị</b> trước, cho cảm giác và cho vận động.',
       '<b>Chạm ô</b> để ghi giá trị đang chọn. Mỗi lần chạm ghi một ô.',
       '<b>Điền theo nhóm:</b> tick ô này để điền nhiều ô một lần. App hỏi lại trước khi điền, ô điền nhóm có viền chấm.',
@@ -115,7 +117,7 @@ const CachDung=(()=>{
       'App không ghi tên, không lưu và không gửi dữ kiện ca. Phần chữ đã sao chép thì do bạn bảo quản.']),'an toàn trách nhiệm dữ liệu']];
 
   const TAB=[['phut','1 phút'],['coban','Cơ bản'],['nangcao','Nâng cao']],PHAN={coban,nangcao};
-  const HINH={tim:[780,1520],kq:[780,1248],day:[780,1520],thuoc:[780,1520],b1:[780,136],b2:[780,242],b3:[780,368],b4:[780,480],b5:[780,151],l5:[780,368],l5kq:[780,565],duoi:[780,428],tay:[780,744],taykq:[780,938],te:[780,544]};
+  const HINH={tim:[780,1520],kq:[780,1340],day:[780,2000],thuoc:[780,1520],at:[780,1266],b1:[780,136],b2:[780,242],b3:[780,368],b4:[780,480],b5:[780,151],l5:[780,368],l5kq:[780,565],duoi:[780,428],tay:[780,744],taykq:[780,938],te:[780,544]};
   function trang(tab,muc){
     tab=PHAN[tab]?tab:'phut';
     trangTron(mu('Cách dùng',{lui:luiPL,them:`<div class="che" role="group" aria-label="Mức chi tiết">${nutc(TAB,tab)}</div>`})+'<div class="nd cachdung"></div>');

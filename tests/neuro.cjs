@@ -92,6 +92,6 @@ t('R2 MRC 4/5 unknown function must not reassure',()=>{
 });
 t('R2 all new fields reset individually to unknown; controls readable in copy',()=>{
  const d=fresh();for(const k of ['dauDauCo','dotMat','dotTay','dotNoi','songThi','thatDieu','rungNhan','yeuChanDot','sauMoDMC','tim'])assert.equal(d.ngoai[k],'?');
- assert(a.includes("hoiAnToan('ngoai',HOINGOAI)"));assert(a.includes("['ngoai',HOINGOAI]"));assert(a.includes('value="4kt"'));
+ const nhom=a.slice(a.indexOf('const NHOMAT='),a.indexOf('const nutAT='));for(const k of Object.keys(d.ngoai))assert(new RegExp('\\b'+k+':').test(nhom),'nhóm sàng lọc thiếu '+k);for(const k of Object.keys(d.mscc))assert(new RegExp('\\b'+k+':').test(nhom));assert(a.includes("['ngoai',HOINGOAI]"));assert(a.includes('value="4kt"'));
 });
 console.log('Passed',passed);
