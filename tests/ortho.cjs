@@ -28,8 +28,10 @@ test('ORTHO-04 severe neuro deficit overrides uncertain',()=>{const x=DGX.of.kha
 test('ORTHO-05 no MRI compatibility',()=>end('tuycotk',{a:'b',b:'bc',bc:'dc'},'dc'));
 test('ORTHO-05 acute weakness unconfirmed -> assessment not operation',()=>end('tuycotk',{a:'a1'},'a1',n=>assert.match(n.nd,/Khi đã xác nhận/)));
 test('ORTHO-05 unknown myelopathy',()=>end('tuycotk',{a:'b',b:'dc'},'dc'));
-test('ORTHO-06 valid confirmed DCM and moderate mJOA',()=>end('tuycotk',{a:'b',b:'bc',bc:'c',d:'d1'},'d1',(n,p)=>assert(p.includes('bc'))));
-test('ORTHO-06 JOA not mJOA and unknown branch',()=>{assert.match(F('tuycotk').n.d.t,/không phải JOA/);assert.match(F('tuycotk').n.d.nd,/15–17, vừa 12–14, nặng 0–11/);end('tuycotk',{a:'b',b:'bc',bc:'c',d:'dc'},'dc');});
+test('ORTHO-06 confirmed DCM, JOA 0–13 or progression',()=>end('tuycotk',{a:'b',b:'bc',bc:'c',d:'d1'},'d1',(n,p)=>assert(p.includes('bc'))));
+test('ORTHO-06 JOA maximum or incomplete',()=>{const n=F('tuycotk').n;assert.equal(n.c.lk[0][1],'#/diem/joa');assert.doesNotMatch(JSON.stringify(n),/mJOA/i);assert.match(n.d.nd,/0–8 nặng, 9–13 vừa, 14–17 nhẹ/);end('tuycotk',{a:'b',b:'bc',bc:'c',d:'dc'},'dc');});
+test('ORTHO-06 mild stable JOA',()=>end('tuycotk',{a:'b',b:'bc',bc:'c',d:'d2'},'d2',n=>assert.match(n.t,/bảo tồn/)));
+test('JOA original scale and boundaries',()=>{const src=fs.readFileSync(require.resolve('../data.js'),'utf8');const {JOA,mucJOA}=Function(src.slice(src.indexOf('const CGJOA='),src.indexOf(';',src.indexOf('const mucJOA='))+1)+';return {JOA,mucJOA}')();assert.deepEqual(JOA.map(a=>a[1].length-1),[4,4,2,2,2,3]);assert.deepEqual([0,8,9,13,14,16,17].map(mucJOA),['Nặng','Nặng','Vừa','Vừa','Nhẹ','Nhẹ','Tối đa']);});
 const slide={ngoai:'a',a:'b',b:'c',d:'e',e:'g',g:'hm'};
 test('ORTHO-07 instability unknown prevents choice',()=>end('truot',{...slide,hm:'h',h:'j',j:'lc'},'lc',n=>assert.match(n.t,/Chưa rõ mất vững/)));
 test('ORTHO-07 no imaging prevents',()=>end('truot',{...slide,hm:'hm0'},'hm0'));
