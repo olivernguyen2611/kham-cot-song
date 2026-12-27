@@ -17,3 +17,9 @@ probe('progressive deficit',d=>d.dienTien='tang',/kháng sinh kinh nghiệm ngay
 probe('sepsis',d=>d.coDo.nt=['sepsis'],/Không chờ sinh thiết/);
 probe('recent bacteremia only',d=>d.coDo.nt=['nth'],/cấy máu 2 bộ.*CRP.*cộng hưởng từ/,noOrder);
 probe('stable normal examination',d=>{d.da.R=[];d.coDo.nt=['sot']},/vi sinh/,/kháng sinh ngay/);
+// IDSA khuyến cáo 17: tổn thương thần kinh mới, dù chưa nhiễm trùng huyết
+const ngay=/dùng kháng sinh kinh nghiệm ngay, hội chẩn mổ cấp cứu/;
+for(const dt of ['moi','dot','tang','?'])probe('new weakness '+dt,d=>{d.dienTien=dt;d.co.R.gd='yeu';d.sucCo='4cn';d.khamTK='?'},ngay);
+probe('fever + retention + saddle',d=>{d.dienTien='moi';d.tron=['bi','yen'];d.tronAm=false;d.coDo.nt=['sot']},ngay);
+probe('new cord sign',d=>{d.dienTien='moi';d.tuy=['babinski']},ngay);
+probe('stable chronic weakness is assessed first',d=>{d.dienTien='on';d.co.R.gd='yeu';d.sucCo='4'},/đánh giá|Đánh giá/,noOrder);

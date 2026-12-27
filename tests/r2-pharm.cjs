@@ -20,7 +20,8 @@ test('R2-PHARM-09 direct FDA source',()=>NG.fdagaba[1].startsWith('https://www.f
 test('R2-ORTHO-08 no ESI central stenosis',()=>/không dùng tiêm ngoài màng cứng.*hẹp ống sống trung tâm/.test(NHOMTC.E.khong)&&NHOMTC.E.ng.includes('ng59'));
 test('R2-ORTHO-08 acute severe sciatica',()=>/đau thần kinh tọa cấp và nặng/.test(NHOMTC.C.khong)&&/Không dùng cho khập khiễng thần kinh do hẹp ống sống trung tâm/.test(NHOMTC.C.khong));
 for(const group of ['A','B','C'])test('REHAB-01 '+group,()=>/đai lưng/.test(NHOMTC[group].khong)&&/kéo giãn/.test(NHOMTC[group].khong)&&NHOMTC[group].khong.includes("PENS/TENS")&&/điện giao thoa/.test(NHOMTC[group].khong));
-test('PHARM-06 no generic ceiling',()=>['para','cod','tram'].every(ma=>!/4 g/.test(THUOC[ma].lieu))&&Object.values(NHOMTC).flatMap(g=>g.ds).filter(x=>['para','cod','tram'].includes(x[0])).every(x=>!/4 g/.test(x[2])));
+// Chủ app chọn theo Bộ Y tế khi nguồn khác nhau: có trần chung thì phải kèm điều kiện giảm liều
+test('PHARM-06 MOH ceiling always comes with dose-reduction caution',()=>/tối đa 4 g mỗi/.test(THUOC.para.lieu)&&['para','cod'].every(ma=>/Giảm liều khi bệnh gan.*dưới 50 kg/.test(THUOC[ma].lieu))&&Object.values(NHOMTC).flatMap(g=>g.ds).filter(x=>/tối đa 4 g mỗi/.test(x[2])).every(x=>/giảm khi/.test(x[2])));
 test('PHARM-06 card maintains cirrhosis cap',()=>{NB=nb();NB.g.gan=['gc'];const s=khoiThuoc(NHOMTC.A.ds.find(x=>x[0]==='para'));return /2 g/.test(s)&&!/4 g/.test(s)});
 console.log('R2 tests:',ok,'/',ok+fail);if(fail)throw Error('failed tests');
 `,c);
