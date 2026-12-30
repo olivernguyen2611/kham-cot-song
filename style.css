@@ -781,3 +781,38 @@ main:has(.cachdung)~.system a{display:none}
 .gd-xem button:disabled{opacity:.5;cursor:not-allowed}
 .gd-xem .tich{display:flex;align-items:center;gap:.6rem;min-height:44px;margin:.75rem 0}
 .gd-xem .tich input{width:1.25rem;height:1.25rem;flex:none}
+
+/* Phiên khám */
+.p1-hide{display:none!important}
+.p1-tools,.p1-pager{display:flex;gap:.35rem;flex-wrap:wrap;margin:.55rem 0}
+.p1-tools button,.p1-pager button,.p1-progress button,.p1-report button{
+  border:1px solid var(--ke);border-radius:.7rem;background:var(--mat);color:var(--chinh);
+  font-size:.88rem;font-weight:600;min-height:44px;padding:.45rem .65rem;overflow-wrap:anywhere}
+.p1-tools button,.p1-pager button{flex:1 1 auto}
+.p1-tools button:first-child:not(:disabled),.p1-pager [aria-current],.p1-report>button:first-of-type{
+  color:var(--trenchinh);background:var(--chinh)}
+.p1-tools :disabled{opacity:.55}
+.p1-head,.p1-progress,.p1-sources,.p1-roots,.p1-report{
+  margin:.7rem 0;padding:.85rem;border-radius:.9rem;background:var(--nhat);overflow-wrap:anywhere}
+.p1-head b{font-size:1.1rem}
+.p1-head p,.p1-compare p,.p1-progress p{margin:.35rem 0;font-size:.9rem}
+.p1-head,.p1-roots,.p1-progress,.p1-report,.p1-sources{scroll-margin-block:5rem 10rem}
+.p1-pager button{padding:.25rem;min-width:2.3rem}
+.p1-progress button,.p1-report button{margin:.2rem .25rem .2rem 0}
+.p1-compare article{padding:.8rem;margin:.4rem 0;border-radius:.6rem;background:var(--mat)}
+.p1-report h3{margin:.5rem 0}
+.p1-dialog label{display:flex;align-items:center;gap:.6rem;min-height:48px;border-bottom:1px solid var(--ke)}
+.p1-dialog input{flex:none;width:1.25rem;height:1.25rem}
+.p1-dialog button:disabled{opacity:.5}
+.p1-from{position:relative}
+.p1-from::after{content:"↗";font-size:.65rem;position:absolute;top:1px;right:2px}
+.p1-sources p{white-space:pre-line}
+.p1-guide .urgent{display:none}
+.p1-guide .gd-alert{scroll-margin-block:4rem 10rem}
+.p1-guide:has(.p1-report:not(.p1-hide)) .gd-actions{margin-bottom:2rem}
+@media(max-width:640px){
+ .p1-tools button{padding-inline:.4rem;font-size:.82rem}
+ .p1-pager button{min-width:0}
+ .p1-head,.p1-report,.p1-progress{padding:.65rem}
+ body:has(.p1-tools){padding-bottom:calc(var(--nav) + var(--exam-height,90px) + 2rem + env(safe-area-inset-bottom))}
+}

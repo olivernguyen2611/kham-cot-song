@@ -23,6 +23,13 @@ const CachDung=(()=>{
 
   /* [mã, tiêu đề, một dòng tóm tắt, nội dung, từ khóa tìm] */
   const coban=[
+    ['phien','Phiên khám tại giường','Sáu bước và ba mẫu báo cáo',()=>ul([
+      'Ở Định khu, chọn '+lk('tim/buoc/1','Khám từng bước')+' hoặc nhập tự do. Dùng số bước để quay lại. Có cảnh báo khẩn thì xem ngay, không chờ điền đủ.',
+      'Ở Thang điểm, chọn bảng đích, kiểm tra từng cơ và bên. Chỉ xác nhận nếu cùng lần khám và kỹ thuật. Chỉ chuyển vào ô trống. Ô có mũi tên là bản sao tại giờ chuyển. Sửa hay xóa nguồn không tự sửa bản sao.',
+      'Không chuyển điểm cảm giác, NT hoặc AIS. Định khu không suy ra bậc cơ. C8 và D1 không quy đổi sang động tác nhóm ngón.',
+      'Chọn Tổng hợp để xem báo cáo nhanh, bệnh án hoặc bàn giao. Đọc lại tình trạng khẩn và dấu chưa khám trước khi chép. Các mẫu chỉ tổng hợp Định khu và vận động đã ghi.',
+      'Hoàn tác tối đa 50 thay đổi gần nhất ở Định khu và Thang điểm, kể cả khi đổi bảng. Ca mới xóa luôn lịch sử. Đóng hoặc tải lại trang sẽ mất phiên.'
+    ]),'hoàn tác chuyển điểm nguồn tổng hợp bàn giao'],
     ['muc','Năm mục ở đáy màn hình','Cần gì thì vào đâu',()=>bg(null,[
       [lk('','Giải phẫu'),'Kéo thước để xem mỗi mức tủy, mỗi rễ chi phối vùng da, cơ, phản xạ nào'],
       [lk('tim','Định khu'),'Ghi dấu khám, app gợi ý chỗ tổn thương'],
@@ -117,7 +124,7 @@ const CachDung=(()=>{
       'App không ghi tên, không lưu và không gửi dữ kiện ca. Phần chữ đã sao chép thì do bạn bảo quản.']),'an toàn trách nhiệm dữ liệu']];
 
   const TAB=[['phut','1 phút'],['coban','Cơ bản'],['nangcao','Nâng cao']],PHAN={coban,nangcao};
-  const HINH={tim:[780,1520],kq:[780,1428],day:[780,2000],thuoc:[780,1520],at:[780,1266],b1:[780,136],b2:[780,242],b3:[780,368],b4:[780,480],b5:[780,151],l5:[780,368],l5kq:[780,565],duoi:[780,428],tay:[780,744],taykq:[780,938],te:[780,544]};
+  const HINH={tim:[780,1520],kq:[780,1670],day:[780,2000],thuoc:[780,1520],at:[780,1266],b1:[780,136],b2:[780,242],b3:[780,368],b4:[780,480],b5:[780,151],l5:[780,368],l5kq:[780,565],duoi:[780,428],tay:[780,744],taykq:[780,938],te:[780,544]};
   function trang(tab,muc){
     tab=PHAN[tab]?tab:'phut';
     trangTron(mu('Cách dùng',{lui:luiPL,them:`<div class="che" role="group" aria-label="Mức chi tiết">${nutc(TAB,tab)}</div>`})+'<div class="nd cachdung"></div>');
