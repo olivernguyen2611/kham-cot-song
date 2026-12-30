@@ -13,7 +13,7 @@ threading.Thread(target=sv.serve_forever, daemon=True).start()
 U = f'http://127.0.0.1:{sv.server_port}/'
 
 CO = lambda yeu, ds, bc="null": f"""(()=>{{D=TRONG();D.bc={bc};const y={yeu},q={ds};for(const k in DONGTAC){{D.co.R[k]=y.includes(k)?'yeu':'bt';D.co.L[k]='bt'}}tabTim='co';di();
- document.querySelectorAll('section[data-t=co] .dong2').forEach(r=>{{const b=r.querySelector('button');if(b&&!q.includes(b.dataset.k))r.hidden=true,r.style.display='none'}})}})()"""
+ document.querySelectorAll('section[data-t=co] .dong2').forEach(r=>{{const b=r.querySelector('button[data-l]');if(b&&!q.includes(b.dataset.k))r.hidden=true,r.style.display='none'}})}})()"""
 TAY = "['vai','kg','cd','kd','nd','ng','nx']"
 NHANH = "D=TRONG();di();document.querySelector('[data-fast=yen]').click();document.querySelector('[data-fast=bi]').click()"
 TE = lambda r, l: f"D=TRONG();D.da.R={r};D.da.L={l};tabTim='te';khoanhKeo=vt({r}[0]);di()"

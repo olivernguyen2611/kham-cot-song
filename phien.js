@@ -131,7 +131,7 @@ const Phien=(()=>{
     $('.p1-tools',nd).after(box)
   }
   function capNhat(nd,n){
-    ghi();xemNguon(nd,n)
+    ghi();xemNguon(nd,n);KhamLai.capNhat()
   }
   function mucKham(){
     const lung=D.bc==='lung',co=D.bc==='co';
@@ -165,7 +165,8 @@ const Phien=(()=>{
       const thieu=ds.filter(y=>y.b===x.b&&!y.v&&y.r[x.k]>=1.6);
       const p=el('<p></p>');p.textContent='Chưa khám · '+(thieu.map(y=>y.t).join(', ')||'Không còn mục tương ứng trong nhóm');item.append(p);
       if(thieu.length)item.append(nut('Khám '+thuong(thieu[0].t),()=>mo(thieu[0])));
-      box.append(item)
+      const why=nut('Giải thích vị trí và dấu khám',()=>KhamLai.giaiThich(x,ds,why));
+      item.append(why);box.append(item)
     }
     return box
   }

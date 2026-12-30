@@ -35,13 +35,20 @@ Giấy phép của hình, phông và thư viện: `GIAYPHEP.txt`.
 
 ## Kiểm thử phiên khám
 
-Dùng dữ liệu giả lập. Sau khi dựng mã kiểm tra, chạy các bộ kiểm thử Node và hai bài giao diện trên máy đã có Python Playwright cùng Chromium. Có thể đặt biến môi trường `CHROMIUM_PATH` nếu dùng Chromium cài riêng.
+Dùng dữ liệu giả lập. Sau khi dựng mã kiểm tra, chạy các bộ kiểm thử Node và ba bài giao diện trên máy đã có Python Playwright cùng Chromium. Có thể đặt biến môi trường `CHROMIUM_PATH` nếu dùng Chromium cài riêng.
 
 ```sh
 python3 cong-cu/dung.py --kiem
 for f in tests/*.cjs; do node "$f" || exit 1; done
 python3 tests/p0-ui.py
 python3 tests/p1-ui.py
+python3 tests/p2-ui.py
 ```
 
 Các bài giao diện dùng clipboard giả lập và tắt WebGL. Bài ngoại tuyến sử dụng service worker thật trong ngữ cảnh Chromium mới. Cần thử riêng trên Safari iOS, Chrome Android, bàn phím ảo và nâng cấp từ bản ngoại tuyến cũ.
+
+### Kiểm tra P2 trước khi phát hành
+
+- Nhập sức cơ 4/5, chọn **Khám lại** trên cùng ca và nhập 3/5 cho cùng cơ, cùng bên. Kiểm tra cảnh báo trong **So sánh**. Thử lại với NT hoặc đổi bên để kiểm tra ứng dụng không suy diễn mức giảm.
+- Chọn **Ca mới** và kiểm tra cả hai lần khám đã được xóa. Dữ liệu so sánh chỉ nằm trong bộ nhớ của tab và sẽ mất khi tải lại trang.
+- Đề nghị bác sĩ rà soát kỹ thuật, điều kiện an toàn và giải thích định khu trên các thẻ theo nguồn liên kết trong `p2.js`. Kiểm thử phần mềm chưa xác nhận độ chính xác lâm sàng.
