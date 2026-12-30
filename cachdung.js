@@ -23,6 +23,17 @@ const CachDung=(()=>{
 
   /* [mã, tiêu đề, một dòng tóm tắt, nội dung, từ khóa tìm] */
   const coban=[
+    ['thekham','Cách khám tại ô nhập','Cơ, phản xạ và nghiệm pháp',()=>ul([
+      'Chạm tên động tác hoặc phản xạ được gạch chân. Trong phiếu ISNCSCI, chạm ô vận động khi chưa chọn bậc nhanh, rồi chọn Cách khám và ghi kết quả. Đóng thẻ để trở về.',
+      'Ở Báo động, dùng hàng Cách khám để xem Hoffmann, Babinski và rung giật. Các nút ghi dấu nằm ở hàng riêng. Mở Tra thêm nghiệm pháp và dáng đi để xem các nghiệm pháp bổ sung.',
+      'Trong Tổng hợp, mở So sánh các rễ được gợi ý rồi chọn Giải thích vị trí và dấu khám. D1 trong ứng dụng tương ứng T1. Mức thần kinh theo ISNCSCI không phải tên rễ.'
+    ]),'hoffmann babinski clonus'],
+    ['khamlai','Khám lại cùng người bệnh','Chốt lần trước và so sánh',()=>ul([
+      'Ở Định khu hoặc Thang điểm, chọn Khám lại. Chỉ giữ hai lần gần nhất trong RAM. Cần chép dữ kiện cần thiết trước khi đổi mốc. Thao tác này xóa lịch sử hoàn tác và đặt lại lựa chọn xử trí.',
+      'Phiếu mới trống. Giữ bệnh cảnh, tình trạng chấn thương và hồ sơ soát thuốc. Hỏi lại dấu nguy hiểm. Thời gian hiển thị là giờ chốt, không phải giờ khởi phát.',
+      'Chọn So sánh để xem cùng bên và cùng phiếu. NT là không đánh giá được. Ô trống hoặc NT không thể tính chênh lệch. Xem lại dấu giảm và liên hệ người phụ trách ngay khi nghi nặng lên.',
+      'Đối với bệnh nhân khác, luôn chọn Ca mới. Tải lại hoặc đóng trang sẽ mất cả hai lần.'
+    ]),'dien tien so sanh kham lai'],
     ['phien','Phiên khám tại giường','Sáu bước và ba mẫu báo cáo',()=>ul([
       'Ở Định khu, chọn '+lk('tim/buoc/1','Khám từng bước')+' hoặc nhập tự do. Dùng số bước để quay lại. Có cảnh báo khẩn thì xem ngay, không chờ điền đủ.',
       'Ở Thang điểm, chọn bảng đích, kiểm tra từng cơ và bên. Chỉ xác nhận nếu cùng lần khám và kỹ thuật. Chỉ chuyển vào ô trống. Ô có mũi tên là bản sao tại giờ chuyển. Sửa hay xóa nguồn không tự sửa bản sao.',
