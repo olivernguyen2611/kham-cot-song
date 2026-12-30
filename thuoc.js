@@ -364,7 +364,7 @@ function tabThuoc(){nhomTruoc='';return `<h2 style="margin-top:1.2rem">Thuốc t
 const NHOMTINH=[['Gãy do chấn thương',['tlics','aosis','slic']],['Không chấn thương',['viem','of','sins','meyerding']]];
 const tabTinh=d=>NHOMTINH.map(([t,ds])=>`<h2>${t}</h2><ul class="muc coanh">${ds.map(k=>{const g=DG[k]||DGX[k];return g?d('#/diemgay/'+k,g.t,g.v,oIcon(k)):d('#/diemgay/meyerding','Meyerding','Độ trượt đốt sống theo phần trăm',oIcon(k))}).join('')}</ul>`).join('')+'<div class="cuoi"><p class="phu">Điểm chỉ hỗ trợ, dùng cùng khám lâm sàng và phim.</p></div>';
 function trangThuoc(k){if(k==='nb')return trangNB();if(!NHOMTC[k]){history.replaceState(null,'','#/phuluc/thuoc');return trangPhuluc('thuoc')}
-  nhomTruoc=k;const cb=typeof canhBao==='function'?canhBao(D):[],ds=NHOMTC[k].ds.map(x=>x[0]);
+  nhomTruoc=k;const cb=[...canhBaoPhien(),...KhamLai.canhLai()],ds=NHOMTC[k].ds.map(x=>x[0]);
   trangTron(mu('Thuốc theo triệu chứng',{lui:luiTMT,them:`<div class="che" role="group" aria-label="Nhóm triệu chứng">${nutc(THUTUTC.map(x=>[x,TENNGAN[x]]),k)}</div>`})+'<div class="nd gd-thuocs"></div>');
   $('.gd-thuocs').innerHTML=`${LOITHUOC()}
     ${cb.length?`<div class="gap"><b>Phần khám đang có cảnh báo</b><p>${cb.join('</p><p>')}</p><p>Xử trí cảnh báo trước. Danh mục thuốc gập lại bên dưới.</p></div>`:''}
@@ -373,7 +373,7 @@ function trangThuoc(k){if(k==='nb')return trangNB();if(!NHOMTC[k]){history.repla
   batChon($('.che'),x=>{location.hash='#/thuoc/'+x})}
 
 /* lối vào từ thẻ bệnh cảnh: chỉ khi thẻ không phải cần khẩn hay thiếu dữ kiện, và phần khám không có cảnh báo */
-function lkThuoc(x,r){const k=nhomTuThe(x,NB.bao);if(!k||(r&&r.alerts&&r.alerts.length)||canhBao(D).length)return '';
+function lkThuoc(x,r){const k=nhomTuThe(x,NB.bao);if(!k||(r&&r.alerts&&r.alerts.length)||canhBaoPhien().length||KhamLai.canhLai().length)return '';
   return `<p class="gd-lkthuoc"><a href="#/thuoc/${k}">Hướng điều trị, thuốc theo triệu chứng: nhóm ${TENNHOM(k)}</a></p>`}
 
 /* ---------- GD10: bổ sung theo bản đánh giá 26/12/2026. Chỉ thêm ô đã đọc được nguồn; ô khác vẫn hiện “Chưa có quy tắc” ---------- */

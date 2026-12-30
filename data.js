@@ -53,12 +53,13 @@ for(let i=2;i<=12;i++)RE['D'+i]={dau:`Đau vòng quanh ${i<7?'ngực':i<11?'bụ
 /* năm kiểu tổn thương tủy. kht: không hoàn toàn, chưa rõ kiểu, chỉ mở từ kết quả chấm điểm */
 const TYPE={
 kht:{ten:'Tổn thương tủy không hoàn toàn',vd:'Còn một phần',s:'Còn một phần',d:'Còn một phần'},
-ht:{ten:'Tổn thương tủy hoàn toàn',vd:'Liệt hết',s:'Mất',d:'Mất',
+ht:{ten:'Tổn thương tủy hoàn toàn',vd:'Không bảo tồn vận động cùng',s:'Có thể còn từng vùng dưới mức',d:'Không bảo tồn châm kim S4–5',
  cc:'Gãy trật: đốt trên trượt ra trước. Tủy bị nghiến giữa cung sau của đốt trên và thân đốt dưới.',
- vi:'Cả ba bó đứt ở hai bên nên dưới mức không còn gì, kể cả vùng S4–5.',tl:'Trong lúc sốc tủy chưa kết luận được hoàn toàn hay không. Khám lại khi phản xạ hành hang trở lại.',keo:'Kéo để đốt trên trượt'},
-tt:{ten:'Hội chứng tủy trung tâm',vd:'Yếu hai bên, tay nặng hơn chân',s:'Mất ít, không đều',d:'Mất ở vai và tay, kiểu áo choàng',
- cc:'Ống sống cổ hẹp sẵn vì gai xương. Ngã đập mặt, cổ ưỡn mạnh, dây chằng vàng gấp vào. Tủy bị kẹp từ hai phía, vùng giữa dập và phù nặng nhất. Có thể không gãy xương.',
- vi:'Sợi đau nhiệt bắt chéo ngay giữa tủy nên đứt trước. Tay nặng hơn chân vì, theo giải thích kinh điển, sợi cho tay nằm gần giữa hơn. Gần đây nhiều tác giả cho rằng bó vỏ gai bên vốn chủ yếu lo cho bàn tay.',tl:'Hay gặp nhất. Chân hồi phục trước, rồi bàng quang, cánh tay, bàn tay sau cùng.',keo:'Kéo để cổ ưỡn ra sau'},
+ vi:'Hình minh họa một trường hợp. AIS A là không bảo tồn cảm giác và vận động cùng (S4–5, DAP và VAC) theo ISNCSCI. Có thể còn vùng bảo tồn một phần dưới mức tổn thương. Không suy ra đứt tủy giải phẫu.',tl:'Ghi điều kiện và thời điểm khám, khám lại nối tiếp. Phản xạ hành hang không quyết định phân độ AIS.',keo:'Kéo để đốt trên trượt'},
+tt:{ten:'Hội chứng tủy trung tâm',vd:'Yếu tay nổi bật hơn chân, đặc biệt chức năng bàn tay',s:'Thay đổi, có thể còn',d:'Thay đổi. Không bắt buộc mất cảm giác kiểu áo choàng.',
+ cc:'Có thể gặp sau chấn thương ưỡn cổ trên nền hẹp ống sống, kể cả khi không gãy. Hình minh họa một kiểu tổn thương, không phải tiêu chuẩn chẩn đoán.',
+ vi:'Tổn thương đường vận động cổ có thể ảnh hưởng rõ chức năng bàn tay. Giả thuyết cổ điển về các lớp sợi tay và chân tách biệt trong bó vỏ gai chưa được chứng minh. Khám vận động, cảm giác hai bên, chức năng bàng quang và bảo tồn cùng.',
+ tl:'Diễn tiến hồi phục thay đổi. Theo dõi riêng độ khéo bàn tay, đi lại và chức năng tiểu tiện.',keo:'Kéo để cổ ưỡn ra sau'},
 bs:{ten:'Hội chứng Brown-Séquard',vd:'Liệt cùng bên tổn thương',s:'Mất cùng bên tổn thương',d:'Mất đối bên, thấp hơn 1–2 đoạn',
  cc:'Dao, đạn hoặc mảnh xương cắt một nửa tủy.',
  vi:'Bó vận động và bó cảm giác sâu bắt chéo ở hành não, nên trong tủy chúng chạy cùng bên. Bó đau nhiệt bắt chéo ngay khi vào tủy, nên mất đau nhiệt ở bên kia, bắt đầu thấp hơn 1–2 đoạn.',tl:'Tiên lượng vận động tốt nhất trong các hội chứng tủy.',keo:'Kéo để dao đi vào'},

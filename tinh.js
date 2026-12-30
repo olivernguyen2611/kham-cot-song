@@ -155,7 +155,7 @@ function duKhamTK(d) {
   return ['R','L'].every(b=>cs.every(k=>['yeu','bt'].includes(d.co?.[b]?.[k]))&&ps.every(k=>['giam','tang','bt'].includes(d.px?.[b]?.[k])));
 }
 function dangTeMotRe(d){
-  if(d.chanThuong!=='khong'||yeuDaGhi(d)||coDoHoi(d).co.length)return false;
+  if(d.dauPhieu||d.chanThuong!=='khong'||yeuDaGhi(d)||coDoHoi(d).co.length)return false;
   const B=['R','L'];if(d.bc!=='lung'||d.dienTien!=='moi'||coCES(d)||coHoi(d,'ngoai')||d.tuy.length||d.khoTho||d.hanhNao?.length||d.dauHaiBen||d.mscc?.di==='co')return false;
   if(B.some(b=>Object.values(d.co[b]).includes('yeu')||Object.values(d.px[b]).some(v=>v==='giam'||v==='tang')||Object.values(d.sau?.[b]||{}).includes('mat')))return false;
   const v=B.map(b=>[...new Set([...d.da[b],...(d.dn?.[b]||[])])]);if(v.filter(x=>x.length).length!==1)return false;const k=v.flat();return k.length===1&&trongKhoang(k[0],'L2','S1')}
@@ -190,7 +190,7 @@ function canhBao(d){
     co.push('Mức cảm giác kéo tới vùng cùng · Khám hậu môn (cảm giác S4–5, ấn sâu, co thắt chủ động) và chụp gồm cả nón tủy.')
   /* GD7: yếu rễ nặng hoặc nặng dần, chỉ khi đã chọn bệnh cảnh đau cổ, tay hoặc đau lưng, chân */
   if((d.bc==='lung'||d.bc==='co')&&B.some(yeuBen)&&(d.dienTien==='tang'||d.sucCo==='le3'&&d.dienTien!=='on'))
-    if(!coDoCo(d,'ut')&&!coDoCo(d,'nt'))co.push(d.tuy.length?'Yếu nặng hoặc nặng dần kèm dấu tủy · Cộng hưởng từ và hội chẩn ngoại khoa sớm, không chờ như bệnh rễ.':d.bc==='lung'?'Yếu rễ nặng hoặc nặng dần · Cộng hưởng từ và hội chẩn ngoại khoa sớm. Yếu từ 3/5 trở xuống: khuyên mổ trong 3 ngày (Kögl 2024, chứng cứ thấp).':'Yếu rễ nặng hoặc nặng dần · Cộng hưởng từ cổ và hội chẩn ngoại khoa sớm. Rễ cổ chưa có mốc giờ có chứng cứ.')
+    if(!coDoCo(d,'ut')&&!coDoCo(d,'nt'))co.push(d.tuy.length?'Yếu nặng hoặc nặng dần kèm dấu tủy · Cộng hưởng từ và hội chẩn ngoại khoa sớm, không chờ như bệnh rễ.':d.bc==='lung'?'Yếu rễ nặng hoặc nặng dần · Cộng hưởng từ và hội chẩn ngoại khoa sớm. Xác minh nguyên nhân và độ nặng trước khi quyết định can thiệp.':'Yếu rễ nặng hoặc nặng dần · Cộng hưởng từ cổ và hội chẩn ngoại khoa sớm. Rễ cổ chưa có mốc giờ có chứng cứ.')
   if(yeuDaGhi(d)&&!B.some(yeuBen)&&d.sucCo==='le3'&&!moi&&d.dienTien!=='on'&&d.chanThuong!=='co')
     co.push('Yếu từ 3/5 trở xuống · Đánh giá ngay diễn tiến, bên yếu và nhóm cơ. Chưa đủ dữ kiện định khu.');
   /* B5: đau rễ hai bên, mất phản xạ gót hai bên mà chưa xác nhận cơ thắt */
@@ -199,7 +199,7 @@ function canhBao(d){
   if(coPXtang(d)&&(moi||coPXlech(d))&&!d.tuy.length)
     co.push('Phản xạ tăng mới, tiến triển hoặc bất đối xứng · Khám thần kinh bổ sung sớm, so bên, đánh giá dấu tháp, cảm giác và dáng đi. Không chẩn đoán chèn ép tủy chỉ từ phản xạ tăng.');
   /* GD7: cờ đỏ toàn thân mức cần chụp sớm. Không có trường coDo thì không thêm gì */
-  co.push(...canhBaoCoDo(d).gap)
+  co.push(...canhBaoCoDo(d).gap,...(d.canhTuPhieu||[]))
   return co
 }
 /* ---------- GD7: cờ đỏ toàn thân (Finucane 2020, NICE NG234, IDSA 2015) ----------
@@ -213,7 +213,8 @@ const coDoCo=(d,g)=>(d.coDo?.[g]||[]).length>0;
 /* số nhóm đã hỏi: có dấu, hoặc đã tick “Đã hỏi, không có” */
 function coDoHoi(d){const ks=Object.keys(CODO),da=ks.filter(g=>coDoCo(d,g)||d.coDoAm?.[g]===true);return{da:da.length,tong:ks.length,du:da.length===ks.length,co:ks.filter(g=>coDoCo(d,g))}}
 const LAO='Tiếp xúc lao · Nghĩ lao cột sống: gửi xét nghiệm lao trên bệnh phẩm (nhuộm, nuôi cấy, sinh học phân tử, mô bệnh học), chụp phổi.';
-const coDauTK=d=>yeuDaGhi(d)||['R','L'].some(b=>Object.values(d.sau?.[b]||{}).includes('mat'))||['R','L'].some(b=>Object.values(d.co?.[b]||{}).includes('yeu')||d.da?.[b]?.length||d.dn?.[b]?.length)||(d.tuy||[]).length>0||coCES(d);
+const coDauKham=d=>yeuDaGhi(d)||['R','L'].some(b=>Object.values(d.sau?.[b]||{}).includes('mat'))||['R','L'].some(b=>Object.values(d.co?.[b]||{}).includes('yeu')||d.da?.[b]?.length||d.dn?.[b]?.length)||(d.tuy||[]).length>0||coCES(d);
+const coDauTK=d=>d.dauPhieu||coDauKham(d);
 const coDauMSCC=d=>coDauTK(d)||coDauRe(d)||d.mscc?.di==='co'||(coPXtang(d)&&(['moi','tang','dot'].includes(d.dienTien)||coPXlech(d)));
 /* gap: cần chụp sớm (vào thanh cảnh báo). luu: một cờ đơn lẻ, cần lưu ý. Từng cờ đơn lẻ ít giá trị, trừ tiền sử ung thư. */
 function canhBaoCoDo(d){const gap=[],luu=[];if(!d.coDo)return{gap,luu};
@@ -227,8 +228,9 @@ function canhBaoCoDo(d){const gap=[],luu=[];if(!d.coDo)return{gap,luu};
     const urgent=' Nếu nghi nhiễm trùng cột sống, dùng kháng sinh kinh nghiệm ngay theo phác đồ cơ sở và lấy bệnh phẩm vi sinh song song, không để lấy mẫu làm chậm điều trị. Không chờ sinh thiết. Hội chẩn cột sống và nhiễm khẩn.';
     /* IDSA 2015, khuyến cáo 17: tổn thương thần kinh thì mổ ngay kèm kháng sinh kinh nghiệm, dù chưa nhiễm trùng huyết.
        Tê nhẹ khu trú hoặc dấu mạn ổn định thì đánh giá trước (khuyến cáo 24–25). */
-    const tonThuong=d.sucCo==='le3'||(d.dienTien!=='on'&&(coYeu(d)||(d.tuy||[]).length>0||coCES(d)||d.mscc?.di==='co'||d.ngoai?.yeuChanDot==='co'))||(tk&&['tang','dot'].includes(d.dienTien));
+    const tonThuong=d.sucCo==='le3'||(d.dienTien!=='on'&&(coYeu(d)||(d.tuy||[]).length>0||coCES(d)||d.mscc?.di==='co'||d.ngoai?.yeuChanDot==='co'))||(coDauKham(d)&&['tang','dot'].includes(d.dienTien));
     if(nt.includes('sepsis'))gap.push('Nghi nhiễm trùng huyết hoặc huyết động không ổn trong bối cảnh nhiễm trùng · Kích hoạt xử trí cấp cứu ngay theo phác đồ cơ sở.'+urgent);
+    else if(d.dauPhieu&&!tonThuong&&d.ngoai?.soc!=='co')gap.push('Nguy cơ nhiễm trùng cột sống kèm bất thường trên phiếu · Xác minh ngay dấu thần kinh, diễn tiến và huyết động. Nếu có tổn thương thần kinh nặng, tiến triển hoặc bất ổn, xử trí cấp cứu theo lưu đồ nhiễm trùng, không chờ sinh thiết.'+workup);
     else if(tonThuong)gap.push('Nghi nhiễm trùng cột sống kèm dấu thần kinh · Cấy máu 2 bộ rồi dùng kháng sinh kinh nghiệm ngay, hội chẩn mổ cấp cứu, cộng hưởng từ cả cột sống có tiêm thuốc. Không chờ sinh thiết, không để lấy bệnh phẩm làm chậm điều trị. Chuyển tuyến ngay nếu thiếu phương tiện. Không sốt không làm yên tâm: sốt vắng ở khoảng một nửa số ca.');
     else if(d.ngoai?.soc==='co')gap.push('Ngất hoặc nghi bất ổn huyết động · Đánh giá cấp cứu và hồi sức ngay. Nếu nghi nhiễm trùng kèm huyết động không ổn, kích hoạt phác đồ cấp cứu nhiễm trùng, không trì hoãn điều trị để lấy mẫu.'+workup);
     else if(tk||nt.includes('nth')||nt.includes('sot')||tang||nt.length>1){
@@ -332,6 +334,47 @@ function nhieuRe(ds){const ks=[...new Set(ds.flatMap(x=>Object.keys(x.r).filter(
   if(!tot)return[];
   // rễ xen giữa mà cũng có dấu chi phối chính thì gộp vào, để đọc liền một dải
   const [a,z]=[vt(tot.g[0]),vt(tot.g.at(-1))];return ks.filter(k=>vt(k)>=a&&vt(k)<=z)}
+// Chỉ đọc dữ kiện đã nhập. Không chuyển điểm hay suy ra định khu, AIS hoặc nguyên nhân.
+function duLieuAnToan(d,nhanh,day){
+  const ds=[],yeu=[],cam=[],cung=[];
+  let nang=false;
+  for(const [ten,o] of [['Khám nhanh',nhanh],['ISNCSCI',day]]){
+    const dau=[];
+    for(const b of ['R','L']){
+      const ben=b==='R'?'phải':'trái';
+      for(const k of COCHINH){
+        const v=o===nhanh?o.m[b][k]:o[b].m[k];
+        if(!Number.isInteger(v)||v<0||v>=5)continue;
+        nang||=v<=3;
+        dau.push({v,chu:k+' '+ben+' '+v+'/5'});
+      }
+      if(o===nhanh){
+        const i=o.cg[b];
+        if(Number.isInteger(i)&&i>=0&&i<MUC.length)cam.push(ten+' · mức cảm giác '+ben+' chưa toàn vẹn');
+      }else for(const l of ['lt','pp']){
+        const ks=MUC.filter(k=>[0,1].includes(o[b][l][k]));
+        if(ks.includes('S4-5'))cung.push(ten+' · '+l.toUpperCase()+' S4–5 '+ben);
+        if(ks.length)cam.push(ten+' · '+l.toUpperCase()+' '+ben+' '+ks.slice(0,2).join(', ')+(ks.length>2?'…':''))
+      }
+    }
+    if(dau.length)yeu.push(ten+' · '+dau.sort((a,b)=>a.v-b.v).map(x=>x.chu).join(', '));
+    for(const k of ['s45','dap','vac'])if(o[k]===false)cung.push(ten+' · '+k.toUpperCase()+' không ghi nhận chức năng')
+  }
+  const ct=d.chanThuong==='co'||d.bc==='ct',moi=['moi','tang','dot'].includes(d.dienTien);
+  const dau=[...yeu,...cam,...cung];
+  if(!dau.length)return d;
+  const ly=ct?'Dấu thần kinh sau chấn thương':moi?'Dấu thần kinh mới hoặc tiến triển':
+    cung.length&&d.dienTien!=='on'?'Bất thường vùng cùng':
+    nang&&d.dienTien!=='on'?'Sức cơ ≤3/5 chưa rõ diễn tiến':'';
+  if(ly){
+    const nhiEu=nhanh.nonSCI||day.nonSCI?' Có yếu tố gây nhiễu đã ghi.':'';
+    ds.push(ly+' · '+dau.join('; ')+'. Đánh giá khẩn, đối chiếu thời điểm, bên, kỹ thuật và yếu tố gây nhiễu.'+nhiEu+
+      (ct?' Đánh giá cấp cứu cột sống.':'')+
+      (d.dienTien==='dot'?' Loại trừ đột quỵ và nguyên nhân thần kinh cấp.':'')+
+      (cung.length?' Kiểm tra dấu nón tủy và đuôi ngựa ngay.':''))
+  }
+  return {...d,dauPhieu:true,canhTuPhieu:ds}
+}
 function timMuc(d){
   const alerts=canhBao(d);
   const B=['R','L'],kia={R:'L',L:'R'},kq=[];
@@ -521,7 +564,7 @@ function timMuc(d){
 const KHONGCHINH={C5:'cử động vai, ngửa cẳng tay',C6:'sấp cẳng tay, gấp cổ tay',C7:'gấp và duỗi các ngón ở khớp gần, gấp và duỗi ngón cái',C8:'gấp ngón ở khớp bàn đốt, đối và khép ngón cái',D1:'dạng ngón trỏ',L2:'khép háng',L3:'xoay ngoài háng',L4:'duỗi, dạng, xoay trong háng; gấp gối; lật trong, lật ngoài bàn chân; duỗi các ngón chân',L5:'gấp ngón cái và các ngón chân, dạng ngón cái',S1:'khép ngón chân cái'};
 /* các cử động nằm thấp hơn mức vận động quá 3 mức */
 const canThu=vdong=>{const i=vdong==='INT'||vdong==='ND'?null:vdong==='C1'?-1:vt(vdong);return i===null?[]:Object.keys(KHONGCHINH).filter(k=>vt(k)>i+3)};
-if(typeof module!=='undefined')module.exports={MUC,COCHINH,vt,isncsci,motLan,timMuc,canhBao,mucLienTuc,DONGTAC,PHANXA,DAYTK,KHONGCHINH,canThu,CODO,coDoHoi,canhBaoCoDo,benhCanh,meyerding,DIARE};
+if(typeof module!=='undefined')module.exports={duLieuAnToan,MUC,COCHINH,vt,isncsci,motLan,timMuc,canhBao,mucLienTuc,DONGTAC,PHANXA,DAYTK,KHONGCHINH,canThu,CODO,coDoHoi,canhBaoCoDo,benhCanh,meyerding,DIARE};
 /* ---------- GD8 · TH41: rễ bị ép theo vị trí thoát vị. Một quy tắc cho hình H3 và bảng trong bài thoát vị ----------
    Tầng Ln–n+1: cạnh trung tâm ép rễ đi qua n+1, trong lỗ liên hợp và ngoài lỗ ép rễ thoát ra n, trung tâm có thể ép nhiều rễ đuôi ngựa */
 const RETANG={'L3-4':['L3','L4'],'L4-5':['L4','L5'],'L5-S1':['L5','S1']};

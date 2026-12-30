@@ -35,7 +35,7 @@ Giấy phép của hình, phông và thư viện: `GIAYPHEP.txt`.
 
 ## Kiểm thử phiên khám
 
-Dùng dữ liệu giả lập. Sau khi dựng mã kiểm tra, chạy các bộ kiểm thử Node và bốn bài giao diện trên máy đã có Python Playwright cùng Chromium. Có thể đặt biến môi trường `CHROMIUM_PATH` nếu dùng Chromium cài riêng.
+Dùng dữ liệu giả lập. Sau khi dựng mã kiểm tra, chạy các bộ kiểm thử Node và năm bài giao diện trên máy đã có Python Playwright cùng Chromium. Có thể đặt biến môi trường `CHROMIUM_PATH` nếu dùng Chromium cài riêng.
 
 ```sh
 python3 cong-cu/dung.py --kiem
@@ -44,6 +44,7 @@ python3 tests/p0-ui.py
 python3 tests/p1-ui.py
 python3 tests/p2-ui.py
 python3 tests/p3-ui.py
+python3 tests/p4a-ui.py
 ```
 
 Các bài giao diện dùng clipboard giả lập và tắt WebGL. Bài ngoại tuyến sử dụng service worker thật trong ngữ cảnh Chromium mới. Cần thử riêng trên Safari iOS, Chrome Android, bàn phím ảo và nâng cấp từ bản ngoại tuyến cũ.
@@ -70,3 +71,15 @@ Cần bác sĩ duyệt ca, đáp án, tiêu chí an toàn, video và mức/bên 
 | Thiết bị và trình duyệt | Hoàn thành trong 5 phút | Nhầm ca thật với mô phỏng | Mục bỏ sót | Hiểu phản hồi và ôn lại | Vướng mắc và đề xuất |
 |---|---|---|---|---|---|
 | Chưa thử | — | — | — | — | — |
+
+### P4A · Kiểm tra an toàn trước khi phát hành
+
+Bản này cần bác sĩ cột sống, hồi sức và dược sĩ rà soát với phác đồ tại cơ sở. Nguồn tham khảo nằm trong từng bài và lưu đồ. Các bài thử phần mềm không xác nhận độ nhạy lâm sàng.
+
+- **P4A-01, 02**. Vào Nghi chấn thương cột sống. Thử CT chưa đủ, còn dấu thần kinh, bệnh nhân chưa khám tin cậy. Đọc điều kiện của EAST trước khi cân nhắc tháo nẹp và kiểm tra sàng lọc BCVI trong chấn thương kín người lớn.
+- **P4A-03, 04, 08**. Kiểm tra nhánh chèn ép chưa rõ trong Tủy cấp. Thử SLIC 3, 4 và 5. Công cụ tính chỉ gợi ý, người dùng xác nhận dữ kiện và hướng xử trí trong lưu đồ. Không suy ra đường mổ từ số điểm hoặc tín hiệu T2.
+- **P4A-05, 06**. Trong Hội chứng, kiểm tra ví dụ tủy trung tâm, bảo tồn cùng và giới hạn của phản xạ hành hang. Màu trên hình là một mẫu minh họa. Thuật toán AIS không đổi.
+- **P4A-07**. Kiểm tra nội dung corticoid tại bài U, di căn và lưu đồ MSCC, gồm theo dõi, bảo vệ dạ dày, giảm liều và xử trí khi đã loại trừ chẩn đoán.
+- **P4A-09**. Với ca chấn thương giả lập, ghi L5 phải 3/5 ở Khám nhanh, rồi thử lại riêng ở ISNCSCI. Kiểm tra cảnh báo trên phiếu, Định khu, Bàn giao trực và Thuốc. Hoàn tác và đổi ca phải cập nhật cảnh báo. Không cần chuyển điểm để cảnh báo hoạt động.
+
+Cảnh báo đọc điểm cơ, mức cảm giác nhanh, LT, PP và dữ kiện cùng đã nhập. Cần đối chiếu bên, diễn tiến, bệnh nền và yếu tố gây nhiễu. Không tự chuyển điểm sang Định khu. NT và ô trống không tính là mất chức năng. Điểm JOA giảm được ghi theo chiều và số điểm, không tự xác lập tình trạng cấp cứu. Khi khám lại, cảnh báo lần trước được đưa lên đầu bản bàn giao và vẫn cần bác sĩ đối chiếu. Ứng dụng chỉ giữ hai lần gần nhất trong tab.

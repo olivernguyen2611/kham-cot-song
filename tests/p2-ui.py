@@ -117,9 +117,11 @@ def check(browser, width):
     tap('.p2-card header button')
     enter('C6','4')
     enter('C8','4')
-    assert not l('.p2-alarm').is_visible()
+    # Decline resolved, but prior L5 3/5 has not been reassessed.
+    assert "L5 phải 3/5" in p.evaluate("KhamLai.banChep()")
+    assert 'Cảnh báo lần trước' in l('.p2-alarm').inner_text()
     tap('.p1-undo')
-    assert l('.p2-alarm').is_visible()
+    assert 'Giảm' in l('.p2-alarm').inner_text()
     goto('tim/buoc/6','.p1-report')
     tap('.p1-report>button')
     preview=l('dialog[open] p').inner_text()

@@ -63,6 +63,11 @@ def check(browser, width):
     assert l('.gd-alert .gap').is_visible()
     tap('.p1-undo')
     assert not p.evaluate('D.tron.length')
+    # The original L5 3/5 remains after undoing the separate saddle finding.
+    assert 'L5 phải 3/5' in l('.gd-alert').inner_text()
+    p.evaluate('''()=>{const s=document.querySelector('select[name=dienTien]');
+        s.value='on';s.dispatchEvent(new Event('change',{bubbles:true}))}''')
+    assert p.evaluate("D.dienTien==='on'")
     step(3)
     tap('section[data-t=co] [data-k=cai][data-b=R]')
     tap('dialog[open] [data-gt=yeu]')
