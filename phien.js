@@ -131,7 +131,8 @@ const Phien=(()=>{
     $('.p1-tools',nd).after(box)
   }
   function capNhat(nd,n){
-    ghi();xemNguon(nd,n);KhamLai.capNhat()
+    ghi();xemNguon(nd,n);KhamLai.capNhat();
+    if(n!=='tim')thanhCa('diem')
   }
   function mucKham(){
     const lung=D.bc==='lung',co=D.bc==='co';
@@ -155,11 +156,11 @@ const Phien=(()=>{
     }).sort((a,b)=>b.hang-a.hang)
   }
   function baoCao(loai,ds){
-    const r=timMuc(D),nguy=[...r.alerts,...canhBaoCoDo(D).luu];
+    const r=timMuc(duLieuPhien()),nguy=[...r.alerts,...canhBaoCoDo(duLieuPhien()).luu];
     const thieu=ds.filter(x=>!x.v).map(x=>x.t);
     const nt=ds.filter(x=>x.v==='nt').map(x=>x.t);
     const ghi=ds.filter(x=>x.v).map(x=>x.t+' '+CHUO[x.v]);
-    const canh=nguy.length?[r.alerts.length?'Cần đánh giá khẩn':'Cần lưu ý',...nguy]:['Chưa có cảnh báo tự động. Chưa loại trừ cấp cứu.'];
+    const canh=nguy.length?[r.alerts.length?'Cần đánh giá khẩn':'Cần lưu ý',...nguy]:[KhamLai.canhLai().length?'Cần đối chiếu cảnh báo khi khám lại.':'Chưa có cảnh báo tự động. Chưa loại trừ cấp cứu.'];
     const phieuCo=[];
     for(const n of ['nhanh','day'])for(const b of ben){
       const cot=doc(n,b);
@@ -167,7 +168,7 @@ const Phien=(()=>{
       if(ls.length)phieuCo.push(nguon[n]+' '+TENBEN[b]+' · '+ls.join(', '))
     }
     const boiCanh=Object.fromEntries(BCCHIP)[D.bc]||'Chưa chọn bệnh cảnh';
-    const dong=chuTim(D,r).split('\n');
+    const dong=chuTim(duLieuPhien(),r).split('\n');
     const coBan=dong.filter(t=>/^(Bối cảnh|Cơ thắt|Khó thở|Dấu tháp|Hành não|Tê,|Mất đau|Yếu:|Giảm phản xạ|Tăng phản xạ|Không đánh giá được)/.test(t));
     const mucThieu='Chưa khám trong nhóm cơ và phản xạ · '+(thieu.join(', ')||'Không còn ô trống');
     const tomTat=[boiCanh,...canh,...coBan,...phieuCo];

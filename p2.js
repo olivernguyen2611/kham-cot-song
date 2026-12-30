@@ -158,7 +158,7 @@ const KhamLai=(()=>{
       const {ten,loai}=nay.get(k)||truoc.o.get(k);
       const du=a!=null&&b!=null&&![a,b].some(v=>v==='NT'||v==='nt');
       const giam=du&&(loai==='so'&&b<a||loai==='coKhong'&&a&&!b||loai==='dau'&&a==='bt'&&['yeu','mat'].includes(b));
-      const tinh=!du?'Chưa thể so sánh':a===b?'Không đổi':giam?'Giảm':loai==='so'?'Tăng':'Thay đổi';
+      const tinh=!du?'Chưa thể so sánh':a===b?'Không đổi':giam?'Giảm':loai==='joa'?(b<a?'Giảm':'Tăng')+' '+Math.abs(b-a)+' điểm · kiểm tra từng mục':loai==='so'?'Tăng':'Thay đổi';
       ds.push({giam,du,tinh,ten,a:chu(a),b:chu(b)})
     }
     return ds.sort((a,b)=>Number(b.giam)-Number(a.giam)||Number(b.du)-Number(a.du))
@@ -179,11 +179,11 @@ const KhamLai=(()=>{
   }
   function batDau(){
     const o=doc();
-    if(!o.size&&!canhBao(D).length)return thongBao('Cần ghi kết quả khám trước khi mở lần tiếp theo.');
+    if(!o.size&&!canhBaoPhien().length)return thongBao('Cần ghi kết quả khám trước khi mở lần tiếp theo.');
     const note=truoc?' Chỉ giữ hai lần gần nhất. Lần '+(lan-1)+' sẽ bị xóa.':'';
     const canhCu=truoc&&bao(doi()).length?'Còn cảnh báo cần đối chiếu. Ghi nhận diễn tiến trước khi thay mốc so sánh. ':'';
     if(!confirm(canhCu+'Chốt lần '+lan+' của cùng người bệnh và mở phiếu trống?'+note+' Giữ bệnh cảnh, thông tin chấn thương và hồ sơ soát thuốc. Cần hỏi và khám lại các mục khác. Xóa lịch sử hoàn tác và lựa chọn lưu đồ, điểm gãy, thuốc đã chọn.'))return;
-    truoc={o,luc:gioKham(),canh:[...canhBao(D),...canhBaoCoDo(D).luu]};lan++;
+    truoc={o,luc:gioKham(),canh:[...canhBaoPhien(),...canhBaoCoDo(duLieuPhien()).luu]};lan++;
     const {bc,chanThuong}=D;
     D={...TRONG(),bc,chanThuong};nhanh=NHANHM();phieu=PHIEUM();mj=JOA.map(()=>null);
     for(const k in chonLD)delete chonLD[k];
@@ -246,5 +246,5 @@ const KhamLai=(()=>{
     add('Triệu chứng','Đau tăng khi ho · khai thác đau lan','tim/buoc/2','hắt hơi rặn');
     add('Triệu chứng','Đi một đoạn phải ngồi nghỉ · khập khiễng','luudo/khapkhieng','đi một đoạn phải ngồi nghỉ đau chân khi đi bộ');
   }
-  return {gan,xoa,capNhat,nghiemPhap,theCo,giaiThich,traCuu,banChep,coLanTruoc:()=>!!truoc}
+  return {canhLai:()=>truoc?bao(doi()):[],gan,xoa,capNhat,nghiemPhap,theCo,giaiThich,traCuu,banChep,coLanTruoc:()=>!!truoc}
 })();
