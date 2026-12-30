@@ -52,7 +52,19 @@ def check(browser, width):
           if(!root.textContent.includes('C5–C6')||!root.textContent.includes('Trái chiều'))throw Error('C6');
           root.close()
         }""")
+    for route in ['benh','phuluc','phuluc/mo','mo/nhandia','muc/re/L5']:
+        goto(route,'.nd')
+        assert 'So sánh để học' not in l('main').inner_text()
+        assert not l('[data-learn=re],[data-learn=non],[data-learn=mo]').count()
+    tap('[data-learn=t1]')
+    assert 'Mức ngực thứ nhất' in l('.learnSheet').inner_text()
+    tap('.learnSheet header button')
+    goto('tim','.p2-round')
     tap('.lookup')
+    for query in ['OLIF','đuôi ngựa','dây thần kinh']:
+        l('input[type=search]').fill(query)
+        assert 'So sánh để học' not in l('.hits').inner_text()
+
     for term in ['bí tiểu','bi tieu','tê yên ngựa','rớt bàn chân','đi không vững',
                  'đuôi ngựa','đau thần kinh tọa','bàn chân rũ','te vung kin','tê quanh hậu môn',
                  'tiểu không tự chủ','đi như say rượu','hay làm rơi đồ','không cài được nút áo',
@@ -76,8 +88,7 @@ def check(browser, width):
     assert 'bên phải' in l('.p2-card').inner_text()
     tap('.p2-card header button')
     tap('.gd-chon [data-gt=yeu]')
-    tap('.p1-compare summary')
-    tap('.p1-compare button:has-text("Giải thích")')
+    tap('.p1-explain')
     assert 'L4–L5' in l('.p2-card').inner_text()
     tap('.p2-card header button')
     assert p.evaluate("D.co.R.cai==='yeu'")

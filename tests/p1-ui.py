@@ -76,7 +76,7 @@ def check(browser, width):
     step(5)
     assert l('.p1-np').is_visible()
     step(6)
-    assert l('.p1-compare').count()
+    assert l('.p1-explain').count() and not l('.p1-compare').count()
     for t in ['Báo cáo nhanh','Bệnh án','Bàn giao trực']:
         text(t)
         content=l('dialog[open] p').inner_text()
