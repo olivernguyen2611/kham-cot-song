@@ -49,7 +49,7 @@ const CachDung=(()=>{
       '<b>Xem trước và sao chép:</b> đọc lại toàn bộ chữ rồi mới bấm Sao chép. Bản chép không có tên người bệnh.',
       '<b>Xóa phần này:</b> chỉ xóa mục đang mở.',
       '<b>Ca mới:</b> xóa hết dấu khám, điểm, lưu đồ và thông tin thuốc. Luôn bấm trước khi khám người tiếp theo.']),'copy hồ sơ xóa'],
-    ['tim','Tìm nhanh','Gõ không dấu cũng được',()=>'<p>Bấm <b>Tìm</b> ở góc trên rồi gõ tên bệnh, thang điểm, thuốc, đường mổ hoặc chữ viết tắt. Ví dụ: <b>duoi ngua, tlics, spurling, acdf, zpp</b>.</p>','tra cứu search'],
+    ['tim','Tìm nhanh','Gõ không dấu cũng được',()=>'<p>Bấm <b>Tìm</b> ở góc trên rồi gõ tên bệnh, thang điểm, thuốc, đường mổ hoặc chữ viết tắt. Ví dụ: <b>bí tiểu, tê yên ngựa, duoi ngua, tlics, spurling, acdf, zpp</b>.</p>','tra cứu search'],
     ['hoi','Câu hay hỏi','Khi app không như mình nghĩ',()=>[
       ['Chọn 7 dấu mà rễ C7 chỉ khớp 4?','App đã nhận đủ 7. Bốn là số dấu mà riêng rễ C7 giải thích được. Khi một rễ không giải thích đủ, app hiện <b>Nhiều rễ</b> ở trên cùng.'],
       ['Sao vẫn hiện “Chưa rõ chấn thương gần đây”?','App không tự đoán. Chọn Có hoặc Không sau khi hỏi người bệnh.'],
@@ -84,8 +84,8 @@ const CachDung=(()=>{
     ['isncsci','ISNCSCI và Khám nhanh','Chấm mức thần kinh, AIS, ZPP',()=>`<p>${lk('diem/nhanh','Khám nhanh')} dùng tại giường, chỉ cần ranh giới cảm giác, 10 cơ mỗi bên và thăm hậu môn. ${lk('diem/day','ISNCSCI')} dùng khi cần ghi phiếu đủ 134 ô.</p>`+
       hinhSo('day','Phiếu ISNCSCI có đánh số từ 1 đến 5',[
       '<b>Trả lời câu này trước.</b> Bó bột, bệnh thần kinh ngoại biên hoặc đau có thể làm sai kết quả. Chưa trả lời thì app chưa xếp AIS. Chọn Có thì phải ghi phiếu chuẩn bằng tay.',
-      '<b>Chọn giá trị</b> trước, cho cảm giác và cho vận động.',
-      '<b>Chạm ô</b> để ghi giá trị đang chọn. Mỗi lần chạm ghi một ô.',
+      '<b>Nhập nhanh:</b> chọn điểm cho các ô trống. Chạm lại điểm để tắt. Đổi bảng sẽ bỏ điểm đang chọn.',
+      '<b>Chạm ô</b> để chọn, sửa hoặc xóa điểm. Khám nhanh, ISNCSCI và Định khu ghi riêng. Nếu khác nhau, đối chiếu từng bảng trước khi sao chép.',
       '<b>Điền theo nhóm:</b> tick ô này để điền nhiều ô một lần. App hỏi lại trước khi điền, ô điền nhóm có viền chấm.',
       '<b>Còn thiếu:</b> số ô chưa nhập.'])+ul([
       '<b>NT</b> là không thử được. App thử mọi giá trị có thể của ô NT. Nếu kết quả vẫn đổi thì ghi <b>ND</b>, tức là chưa xác định được. Quá nhiều ô NT thì AIS và ZPP cũng để ND.',
@@ -117,7 +117,7 @@ const CachDung=(()=>{
       'App không ghi tên, không lưu và không gửi dữ kiện ca. Phần chữ đã sao chép thì do bạn bảo quản.']),'an toàn trách nhiệm dữ liệu']];
 
   const TAB=[['phut','1 phút'],['coban','Cơ bản'],['nangcao','Nâng cao']],PHAN={coban,nangcao};
-  const HINH={tim:[780,1520],kq:[780,1340],day:[780,2000],thuoc:[780,1520],at:[780,1266],b1:[780,136],b2:[780,242],b3:[780,368],b4:[780,480],b5:[780,151],l5:[780,368],l5kq:[780,565],duoi:[780,428],tay:[780,744],taykq:[780,938],te:[780,544]};
+  const HINH={tim:[780,1520],kq:[780,1428],day:[780,2000],thuoc:[780,1520],at:[780,1266],b1:[780,136],b2:[780,242],b3:[780,368],b4:[780,480],b5:[780,151],l5:[780,368],l5kq:[780,565],duoi:[780,428],tay:[780,744],taykq:[780,938],te:[780,544]};
   function trang(tab,muc){
     tab=PHAN[tab]?tab:'phut';
     trangTron(mu('Cách dùng',{lui:luiPL,them:`<div class="che" role="group" aria-label="Mức chi tiết">${nutc(TAB,tab)}</div>`})+'<div class="nd cachdung"></div>');
