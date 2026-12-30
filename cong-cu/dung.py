@@ -6,7 +6,7 @@ import base64, hashlib, json, re, sys
 
 VERSION = '18'
 GOC = Path(__file__).resolve().parent.parent
-DUOI = {'3d': {'.bin', '.json', '.js'}, 'anh': {'.webp'}, 'font': {'.woff2'}}
+DUOI = {'hoc': {'.mp4', '.vtt'}, '3d': {'.bin', '.json', '.js'}, 'anh': {'.webp'}, 'font': {'.woff2'}}
 LE = ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-mask.png']
 
 def ma(b): return base64.b64encode(hashlib.sha256(b).digest()).decode()
@@ -33,11 +33,12 @@ tep = {f'{t}?v={ban}': ma(doc(t)) for t in nhe}
 moi = khung.replace('@BAN@', ban)
 for u, h in tep.items(): moi = moi.replace(f'"{u}"', f'"{u}" integrity="sha256-{h}"')
 tep['./'] = ma(moi.encode('utf-8'))
-core = list(tep)
+# Bài học tải riêng. Lỗi học liệu không được chặn cài đặt luồng khám.
+core = [k for k in tep if not k.startswith('p3.js?')]
 tep.update(nang)
 sw = '// Tệp này do cong-cu/dung.py tạo ra, không sửa tay.\n' + ''.join(
     f'const {k}={json.dumps(v, indent=1, ensure_ascii=False)};\n'
-    for k, v in dict(version=ban, files=tep, core=core, optional=list(nang)).items()) + mau
+    for k, v in dict(version=ban, files=tep, core=core, optional=[k for k in tep if k not in core]).items()) + mau
 
 khop = trang == moi and doc('sw.js').decode('utf-8') == sw
 if '--kiem' in sys.argv:

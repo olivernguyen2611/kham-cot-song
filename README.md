@@ -35,7 +35,7 @@ Giấy phép của hình, phông và thư viện: `GIAYPHEP.txt`.
 
 ## Kiểm thử phiên khám
 
-Dùng dữ liệu giả lập. Sau khi dựng mã kiểm tra, chạy các bộ kiểm thử Node và ba bài giao diện trên máy đã có Python Playwright cùng Chromium. Có thể đặt biến môi trường `CHROMIUM_PATH` nếu dùng Chromium cài riêng.
+Dùng dữ liệu giả lập. Sau khi dựng mã kiểm tra, chạy các bộ kiểm thử Node và bốn bài giao diện trên máy đã có Python Playwright cùng Chromium. Có thể đặt biến môi trường `CHROMIUM_PATH` nếu dùng Chromium cài riêng.
 
 ```sh
 python3 cong-cu/dung.py --kiem
@@ -43,6 +43,7 @@ for f in tests/*.cjs; do node "$f" || exit 1; done
 python3 tests/p0-ui.py
 python3 tests/p1-ui.py
 python3 tests/p2-ui.py
+python3 tests/p3-ui.py
 ```
 
 Các bài giao diện dùng clipboard giả lập và tắt WebGL. Bài ngoại tuyến sử dụng service worker thật trong ngữ cảnh Chromium mới. Cần thử riêng trên Safari iOS, Chrome Android, bàn phím ảo và nâng cấp từ bản ngoại tuyến cũ.
@@ -52,3 +53,20 @@ Các bài giao diện dùng clipboard giả lập và tắt WebGL. Bài ngoại 
 - Nhập sức cơ 4/5, chọn **Khám lại** trên cùng ca và nhập 3/5 cho cùng cơ, cùng bên. Kiểm tra cảnh báo trong **So sánh**. Thử lại với NT hoặc đổi bên để kiểm tra ứng dụng không suy diễn mức giảm.
 - Chọn **Ca mới** và kiểm tra cả hai lần khám đã được xóa. Dữ liệu so sánh chỉ nằm trong bộ nhớ của tab và sẽ mất khi tải lại trang.
 - Đề nghị bác sĩ rà soát kỹ thuật, điều kiện an toàn và giải thích định khu trên các thẻ theo nguồn liên kết trong `p2.js`. Kiểm thử phần mềm chưa xác nhận độ chính xác lâm sàng.
+
+### P3 · Luyện tập
+
+Mở **Hướng dẫn → Luyện tập · OSCE** hoặc `#/hoc`. Rời bài sẽ hủy lượt tập. Trạm dùng dữ kiện giả lập cố định, không đọc phiếu khám. Không ghi điểm vào hồ sơ hoặc bộ nhớ trình duyệt. Mã bài tập chỉ chạy khi mở khu học. Service worker tải trước học liệu dưới dạng tùy chọn. Nếu chưa lưu được bài tập, phần khám vẫn hoạt động độc lập.
+
+- **Trạm 01** có chế độ tự luyện và OSCE 5 phút. Đáp án dự kiến là rễ L5 phải. Checklist trong `p3.js` gồm bốn câu sàng lọc, năm mục khám, định khu và lý do. Báo riêng các mục an toàn thiếu. Điểm dùng cho tự học, chưa chuẩn hóa để thi.
+- **Tự kiểm tra** gồm một cụm 10 câu, giải thích và liên kết nguồn. Sau câu cuối có thể chỉ ôn các câu sai.
+- **Học liệu** gồm video 12 giây, phụ đề tiếng Việt và hình tĩnh từ sơ đồ nội bộ `CANH.cai` trong `hinh.js`. Không dùng phim người thật, âm thanh hoặc bản ghi bên ngoài. Mô hình dùng lại BodyParts3D theo CC BY 4.0 và rễ do dự án dựng, xem `GIAYPHEP.txt`. Các bài GS01 và GS02 của Episteme Lab là liên kết ngoài về cơ sinh học và gãy mâm chày, không đóng gói lại nội dung.
+- **T18** nhập điểm giả cho ca khám, làm bài rồi quay lại. Đối chiếu điểm, phiếu và bản chép. **T19** tải xong bộ ngoại tuyến, ngắt mạng, thử video và liên kết. Chặn riêng video để kiểm tra hình tĩnh và bản chữ. Thử chuyển mức và bên với WebGL bật và tắt.
+
+#### Phiếu thử nghiệm trước phát hành · Chưa có kết quả người dùng
+
+Cần bác sĩ duyệt ca, đáp án, tiêu chí an toàn, video và mức/bên trên 3D. Mời sinh viên dùng dữ liệu giả, ghi riêng theo thiết bị. Không ghi tên hay dữ liệu bệnh nhân.
+
+| Thiết bị và trình duyệt | Hoàn thành trong 5 phút | Nhầm ca thật với mô phỏng | Mục bỏ sót | Hiểu phản hồi và ôn lại | Vướng mắc và đề xuất |
+|---|---|---|---|---|---|
+| Chưa thử | — | — | — | — | — |

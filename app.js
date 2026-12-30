@@ -909,7 +909,7 @@ const NHOMLD=[['Chấn thương và tủy',['bandau','ctco','tuycap','gay','phut
 function trangPhuluc(t){tabPL=['mo','thuoc','tinh'].includes(t)?t:'ld';
   trangTron(mu('Hướng dẫn',{them:`<div class="che" role="group" aria-label="Phần xem">${nutc([['ld','Lưu đồ'],['mo','Đường mổ'],['thuoc','Thuốc'],['tinh','Công cụ tính']],tabPL)}</div>`})+'<div class="nd"></div>');
   batChon($('.mu .che'),k=>{history.replaceState(null,'','#/phuluc'+(k==='ld'?'':'/'+k));di()});const n=$('.nd'),d=(h,t,m,anh='')=>`<li><a href="${h}">${anh}<div><b>${t}</b><span>${m}</span></div>${icon('toi')}</a></li>`;
-  if(tabPL==='ld')n.innerHTML=`<p class="cd-loi"><a href="#/cachdung">Cách dùng app</a><span>Từ 1 phút đến chi tiết</span></p>${NHOMLD.map(([t,ds])=>`<h2>${t}</h2><ul class="muc coanh">${ds.map(id=>LD.find(l=>l.id===id)).filter(Boolean).map(l=>d('#/luudo/'+l.id,l.t,l.ng,oAnh('l-'+l.id))).join('')}</ul>`).join('')}<div class="cuoi"><p class="phu">Lưu đồ tóm tắt từ hướng dẫn ghi ở từng bước; nơi bạn làm có phác đồ riêng thì theo phác đồ đó.</p></div>`;
+  if(tabPL==='ld')n.innerHTML=`<p class="cd-loi"><a href="#/hoc">Luyện tập · OSCE</a><span>Ca mô phỏng và 10 câu định khu</span></p><p class="cd-loi"><a href="#/cachdung">Cách dùng app</a><span>Từ 1 phút đến chi tiết</span></p>${NHOMLD.map(([t,ds])=>`<h2>${t}</h2><ul class="muc coanh">${ds.map(id=>LD.find(l=>l.id===id)).filter(Boolean).map(l=>d('#/luudo/'+l.id,l.t,l.ng,oAnh('l-'+l.id))).join('')}</ul>`).join('')}<div class="cuoi"><p class="phu">Lưu đồ tóm tắt từ hướng dẫn ghi ở từng bước; nơi bạn làm có phác đồ riêng thì theo phác đồ đó.</p></div>`;
   else if(tabPL==='thuoc')n.innerHTML=tabThuoc();
   else if(tabPL==='tinh')n.innerHTML=tabTinh(d);
   else n.innerHTML=`<h2 style="margin-top:1.2rem">Thắt lưng</h2><p class="phu">Mặt cắt ngang qua đĩa L4–L5, bụng ở trên. Túi phúc mạc vẽ như lúc đã đẩy sang phải để thấy khe vào. Chạm vào hướng vào để xem từng thì.</p>${laBan('L')}<h2>Cổ</h2><p class="phu">Mặt cắt ngang qua đĩa C5–C6, phía trước ở trên. Khí quản và bao cảnh vẽ như lúc đã kéo sang hai bên.</p>${laBan('C')}
@@ -1002,8 +1002,23 @@ function trangMo(id){const M=MO.find(x=>x.id===id);if(!M)return trangPhuluc('mo'
 
 /* ---------- điều hướng ---------- */
 function di(){don&&don();don=null;SAN.khiSan=null;$('.tbao')?.remove();$$('dialog[open]').forEach(d=>d.close());document.body.classList.remove('cosan','gd-compact');const [,a='',b,c,k4]=(location.hash||'#/tim').split('/');
-  $$('nav a').forEach(x=>x.dataset.k===(a==='muc'?'':['luudo','mo','thuoc','diemgay','cachdung'].includes(a)?'phuluc':a)?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+  $$('nav a').forEach(x=>x.dataset.k===(a==='muc'?'':['luudo','mo','thuoc','diemgay','cachdung','hoc'].includes(a)?'phuluc':a)?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
   document.title={tim:'Định khu',diem:'Thang điểm',benh:BENH[b]?.[0]||BAI[b]?.t||'Hội chứng và bệnh',phuluc:'Hướng dẫn',luudo:LD.find(x=>x.id===b)?.t,mo:MO.find(x=>x.id===b)?.t,diemgay:'Công cụ tính',cachdung:'Cách dùng',thuoc:b==='nb'?'Thông tin người bệnh':'Thuốc theo triệu chứng'}[a]||'Khám cột sống';scrollTo(0,0);
+  if(a==='hoc'){
+    document.title='Luyện tập · Ca mô phỏng';
+    trangTron('<div class="nd p3"><h1>Đang mở khu luyện tập…</h1></div>');
+    const host=$('.p3',app);
+    const mount=()=>{if(host.isConnected)don=window.LuyenTap(host)};
+    if(window.LuyenTap)mount();
+    else{
+      const script=document.createElement('script'),src=$('#p3-src').content.firstElementChild;
+      script.src=src.src;script.integrity=src.integrity;
+      script.onload=mount;
+      script.onerror=()=>{host.innerHTML='<h1>Chưa tải được bài tập</h1><p><a href="#/tim">Về định khu</a></p>'};
+      document.head.append(script)
+    }
+    return
+  }
   a==='tim'?trangTim():a==='diem'?trangDiem(b):a==='benh'?trangBenh(b):a==='phuluc'?trangPhuluc(b):a==='luudo'?trangLuudo(b):a==='mo'?trangMo(b):a==='diemgay'?trangDiemgay(b):a==='thuoc'?trangThuoc(b):a==='cachdung'?CachDung.trang(b,c):trangMuc(b,c&&decodeURIComponent(c),k4)
   if(a==='tim'&&b==='khan'){
     history.replaceState(null,'','#/tim');
