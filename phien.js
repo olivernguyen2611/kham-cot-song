@@ -154,22 +154,6 @@ const Phien=(()=>{
       return {...x,ly,hang:tach?2:hop.length?1:0}
     }).sort((a,b)=>b.hang-a.hang)
   }
-  function soSanh(re,ds,mo){
-    const box=el('<details class="p1-compare"><summary>So sánh các rễ được gợi ý</summary></details>');
-    for(const x of re){
-      const item=el('<article></article>');
-      const ten=el('<b></b>');ten.textContent=tenKQ(x);item.append(ten);
-      for(const [t,ls] of [['Ủng hộ',x.kh],['Không phù hợp',x.kg]]){
-        const p=el('<p></p>');p.textContent=t+' · '+(ls.join(', ')||'Chưa ghi nhận');item.append(p)
-      }
-      const thieu=ds.filter(y=>y.b===x.b&&!y.v&&y.r[x.k]>=1.6);
-      const p=el('<p></p>');p.textContent='Chưa khám · '+(thieu.map(y=>y.t).join(', ')||'Không còn mục tương ứng trong nhóm');item.append(p);
-      if(thieu.length)item.append(nut('Khám '+thuong(thieu[0].t),()=>mo(thieu[0])));
-      const why=nut('Giải thích vị trí và dấu khám',()=>KhamLai.giaiThich(x,ds,why));
-      item.append(why);box.append(item)
-    }
-    return box
-  }
   function baoCao(loai,ds){
     const r=timMuc(D),nguy=[...r.alerts,...canhBaoCoDo(D).luu];
     const thieu=ds.filter(x=>!x.v).map(x=>x.t);
@@ -226,10 +210,11 @@ const Phien=(()=>{
     }
     if(boQua.size)box.append(nut('Xét lại mục đã bỏ qua',()=>{boQua.clear();ve(nd,r,nhap)}));
     const ket=$('.p1-report',nd);
-    const dangMo=$('details',ket)?.open;
     ket.replaceChildren();
-    if(re.length){
-      const bang=soSanh(re,ds,mo);bang.open=!!dangMo;ket.append(bang)
+    for(const x of re){
+      const why=nut('Giải thích · '+tenKQ(x),()=>KhamLai.giaiThich(x,ds,why));
+      why.className='p1-explain';
+      ket.append(why)
     }
     ket.append(el('<h3>Xem trước và sao chép</h3>'));
     for(const t of ['Báo cáo nhanh','Bệnh án','Bàn giao trực'])ket.append(nut(t,()=>baoCao(t,ds)));

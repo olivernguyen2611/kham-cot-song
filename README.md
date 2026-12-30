@@ -26,7 +26,7 @@ Trang tĩnh, không cần cài gì để chạy: `python3 -m http.server` rồi 
 - `data.js` nội dung từng mức và bệnh cảnh, `tinh.js` thuật toán, `luudo.js` lưu đồ, `mo.js` đường mổ, `app.js` và `khung.js` giao diện, `giaodien.js` ô chọn một chạm, hình 3D có thanh kéo, thang điểm, mục lục trong trang.
 - `phien.js` điều phối sáu bước, chuyển điểm có xác nhận, gợi ý khám tiếp, mẫu báo cáo và 50 lần thay đổi gần nhất trong RAM.
 - `cachdung.js` trang Cách dùng. Đổi giao diện thì chụp lại hình bằng `cong-cu/chup-cach-dung.py`.
-- `hoc.js` thuật ngữ và thẻ so sánh, `offline.js` kiểm tra tệp và trạng thái ngoại tuyến.
+- `hoc.js` tra cứu thuật ngữ, `offline.js` kiểm tra tệp và trạng thái ngoại tuyến.
 - `sw.js`, số phiên bản và mã kiểm tra (`integrity`) trong `index.html` do `cong-cu/dung.py` tạo ra, không sửa tay. Sửa thẳng trên GitHub thì Actions "Dựng lại mã kiểm tra" tự chạy sau khoảng một phút. Sửa trên máy thì chạy `python3 cong-cu/dung.py` trước khi đẩy lên.
 - Muốn lên số phiên bản lớn (18 thành 19): đổi `VERSION` trong `cong-cu/dung.py`.
 - Đổi tệp trong `3d/` thì tăng `BAN3D` trong `khung.js`. Cách dựng: `3d/nguon/DOC.md`.

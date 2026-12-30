@@ -689,12 +689,6 @@ select.an{width:1px!important;height:1px!important;min-height:0!important;paddin
 .learnContent{overflow:auto;overscroll-behavior:contain;padding:18px 20px calc(20px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
 .learnSheet h2{margin:0 0 8px;font-size:1.35rem;line-height:1.3}
 .learnTag{display:inline-block;padding:3px 10px;background:var(--nhat);color:var(--chinh);border-radius:10px;margin-bottom:10px}
-.learnSheet table{table-layout:fixed;width:100%;margin:16px 0 0;border-collapse:separate;border-spacing:0;font-size:.95rem;line-height:1.5}
-.learnSheet :is(th,td){white-space:normal;min-width:0;padding:10px;vertical-align:top;text-align:left;overflow-wrap:anywhere;border:0}
-.learnSheet thead th{background:var(--ngoc);color:var(--su);width:50%;position:sticky;top:-18px;z-index:1}
-.learnSheet tbody th{background:var(--nhat);color:var(--chinh);font-size:.88rem;padding-block:6px}
-.learnSheet td{background:var(--mat)}
-.learnSheet tr>*+*{border-left:1px solid var(--ke)}
 .learnExample{margin:16px 0 8px;border-left:4px solid var(--chinh);background:var(--mat);border-radius:0 12px 12px 0;padding:12px}
 .learnExample strong{color:var(--chinh)}
 .learnAlert{padding:8px 12px;margin-bottom:12px;border-radius:12px;background:var(--nson);color:var(--son);font-weight:600}
@@ -705,33 +699,31 @@ html:has(.learnSheet[open]){overflow:hidden}
 @media(max-width:600px){
  .learnSheet{width:100%;margin:auto 0 0;border-radius:18px 18px 0 0}
  .learnContent{padding:14px 12px calc(14px + env(safe-area-inset-bottom))}
- .learnSheet :is(th,td){padding:8px}
- .learnSheet thead th{top:-14px}
  .learnBox{font-size:.85rem}
  .learnBox button{padding:6px 10px}
 }
 
 /* Các trang chứa thẻ học cần giữ nút và cảnh báo trong khung nhìn khi tăng chữ. */
 @media(max-width:600px){
- body:has(.learnBox) .gd-warn{min-width:0;flex-wrap:wrap;gap:6px;padding:10px 12px}
- body:has(.learnBox) .gd-wt{flex:1 1 128px;overflow-wrap:anywhere}
- body:has(.learnBox) .gd-wx{margin-left:auto;font-size:min(1rem,19px)}
- body:has(.learnBox) .gd-wi{flex:0 0 1.5rem}
- body:has(.learnBox) nav{padding-inline:2px}
- body:has(.learnBox) nav a{font-size:min(.75rem,3.25vw);min-width:0}
- body:has(.learnBox) .san-dau:has(.lopv){flex-wrap:wrap;gap:5px;padding:6px 8px}
+ body:has(.learnBox,.learnLayout) .gd-warn{min-width:0;flex-wrap:wrap;gap:6px;padding:10px 12px}
+ body:has(.learnBox,.learnLayout) .gd-wt{flex:1 1 128px;overflow-wrap:anywhere}
+ body:has(.learnBox,.learnLayout) .gd-wx{margin-left:auto;font-size:min(1rem,19px)}
+ body:has(.learnBox,.learnLayout) .gd-wi{flex:0 0 1.5rem}
+ body:has(.learnBox,.learnLayout) nav{padding-inline:2px}
+ body:has(.learnBox,.learnLayout) nav a{font-size:min(.75rem,3.25vw);min-width:0}
+ body:has(.learnBox,.learnLayout) .san-dau:has(.lopv){flex-wrap:wrap;gap:5px;padding:6px 8px}
  .san-dau:has(.lopv) .che,.san-dau .lopv{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
  .san-dau:has(.lopv) :is(.che,.vien) button{padding:5px 7px;min-height:44px;font-size:min(1rem,4vw);white-space:nowrap}
  .san-dau:has(.lopv) .san-nut{font-size:min(.88rem,16px);padding:2px}
  .san-dau:has(.lopv) .lookup span{display:none}
  .san-dau:has(.lopv) .lookup{margin-left:0}
  .san-dau:has(.lopv) .moi{min-width:40px}
- .nd:has(.learnBox) .muc.coanh a{grid-template-columns:min(4rem,17vw) minmax(0,1fr) auto;gap:8px;overflow-wrap:anywhere}
- .nd:has(.learnBox) .muc.coanh .anh{height:min(4rem,17vw)}
- .nd:has(.learnBox) .muc.coanh a div,.nd:has(.learnBox) .ok-t{min-width:0;overflow-wrap:anywhere}
- .nd:has(.learnBox) .vtd button{min-width:0;white-space:normal;padding:6px;overflow-wrap:anywhere}
- .nd:has(.learnBox) .o6{grid-template-columns:repeat(auto-fit,minmax(min(7rem,100%),1fr))}
- .nd:has(.learnBox) .o6 a{min-width:0;overflow-wrap:anywhere}
+ .nd:is(:has(.learnBox),.learnLayout) .muc.coanh a{grid-template-columns:min(4rem,17vw) minmax(0,1fr) auto;gap:8px;overflow-wrap:anywhere}
+ .nd:is(:has(.learnBox),.learnLayout) .muc.coanh .anh{height:min(4rem,17vw)}
+ .nd:is(:has(.learnBox),.learnLayout) .muc.coanh a div,.nd:is(:has(.learnBox),.learnLayout) .ok-t{min-width:0;overflow-wrap:anywhere}
+ .nd:is(:has(.learnBox),.learnLayout) .vtd button{min-width:0;white-space:normal;padding:6px;overflow-wrap:anywhere}
+ .nd:is(:has(.learnBox),.learnLayout) .o6{grid-template-columns:repeat(auto-fit,minmax(min(7rem,100%),1fr))}
+ .nd:is(:has(.learnBox),.learnLayout) .o6 a{min-width:0;overflow-wrap:anywhere}
  .learnBox+.nd .cham2{grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr))}
  .learnBox+.nd .cham button{min-width:0;gap:6px;white-space:normal;overflow-wrap:anywhere;padding:8px}
 }
@@ -795,11 +787,10 @@ main:has(.cachdung)~.system a{display:none}
 .p1-head,.p1-progress,.p1-sources,.p1-roots,.p1-report{
   margin:.7rem 0;padding:.85rem;border-radius:.9rem;background:var(--nhat);overflow-wrap:anywhere}
 .p1-head b{font-size:1.1rem}
-.p1-head p,.p1-compare p,.p1-progress p{margin:.35rem 0;font-size:.9rem}
+.p1-head p,.p1-progress p{margin:.35rem 0;font-size:.9rem}
 .p1-head,.p1-roots,.p1-progress,.p1-report,.p1-sources{scroll-margin-block:5rem 10rem}
 .p1-pager button{padding:.25rem;min-width:2.3rem}
 .p1-progress button,.p1-report button{margin:.2rem .25rem .2rem 0}
-.p1-compare article{padding:.8rem;margin:.4rem 0;border-radius:.6rem;background:var(--mat)}
 .p1-report h3{margin:.5rem 0}
 .p1-dialog label{display:flex;align-items:center;gap:.6rem;min-height:48px;border-bottom:1px solid var(--ke)}
 .p1-dialog input{flex:none;width:1.25rem;height:1.25rem}

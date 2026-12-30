@@ -26,7 +26,7 @@ const CachDung=(()=>{
     ['thekham','Cách khám tại ô nhập','Cơ, phản xạ và nghiệm pháp',()=>ul([
       'Chạm tên động tác hoặc phản xạ được gạch chân. Trong phiếu ISNCSCI, chạm ô vận động khi chưa chọn bậc nhanh, rồi chọn Cách khám và ghi kết quả. Đóng thẻ để trở về.',
       'Ở Báo động, dùng hàng Cách khám để xem Hoffmann, Babinski và rung giật. Các nút ghi dấu nằm ở hàng riêng. Mở Tra thêm nghiệm pháp và dáng đi để xem các nghiệm pháp bổ sung.',
-      'Trong Tổng hợp, mở So sánh các rễ được gợi ý rồi chọn Giải thích vị trí và dấu khám. D1 trong ứng dụng tương ứng T1. Mức thần kinh theo ISNCSCI không phải tên rễ.'
+      'Trong Tổng hợp, chọn Giải thích ở rễ cần xem để đọc vị trí và dấu khám. D1 trong ứng dụng tương ứng T1. Mức thần kinh theo ISNCSCI không phải tên rễ.'
     ]),'hoffmann babinski clonus'],
     ['khamlai','Khám lại cùng người bệnh','Chốt lần trước và so sánh',()=>ul([
       'Ở Định khu hoặc Thang điểm, chọn Khám lại. Chỉ giữ hai lần gần nhất trong RAM. Cần chép dữ kiện cần thiết trước khi đổi mốc. Thao tác này xóa lịch sử hoàn tác và đặt lại lựa chọn xử trí.',
